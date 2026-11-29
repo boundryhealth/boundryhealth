@@ -1,8 +1,8 @@
-name: Daily UK Life Science & NHS Data Sync
+name: Daily UK Life Science Data Sync
 
 on:
   schedule:
-    - cron: '0 6 * * *' # Runs automatically every day at 06:00 UTC
+    - cron: '0 6 * * *' # Runs automatically every day at 06:00 GMT
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
 
-      - name: Fetch Direct Biotech ATS, NHS Jobs, Reed UK, NHSBSA & NICE Feeds
+      - name: Fetch Direct Biotech ATS, NHS Jobs, Reed UK & Google Jobs Feeds
         env:
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           REED_API_KEY: ${{ secrets.REED_API_KEY }}
@@ -34,6 +34,9 @@ jobs:
         run: node scripts/sync-uk-data.mjs
 
       - name: Build production bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Deploy to GitHub Pages

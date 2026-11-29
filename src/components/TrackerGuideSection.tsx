@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { UK_CLUSTERS } from '../data/clustersAndJobs';
 import { JobVacancy } from '../types/lifeScience';
+import { formatGmtDateTime } from '../utils/formatSnapshot';
 
 interface TrackerGuideSectionProps {
   vacancies: JobVacancy[];
@@ -27,6 +28,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
       };
     });
 
+    const unspecifiedCount = vacancies.filter((j) => j.clusterId === 'unspecified').length;
     const activeClusters = clusterAggregates.filter((a) => a.vacancyCount > 0);
     const sortedByCount = [...activeClusters].sort((a, b) => b.vacancyCount - a.vacancyCount);
 
@@ -70,6 +72,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
 
     return {
       total,
+      unspecifiedCount,
       activeHubCount: activeClusters.length,
       gtCount,
       gtPct,
@@ -89,15 +92,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
     };
   }, [vacancies]);
 
-  const formattedSyncDate = useMemo(() => {
-    const parsed = lastSyncAt ? new Date(lastSyncAt) : new Date();
-    const safeDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
-    return safeDate.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  }, [lastSyncAt]);
+  const formattedSyncDateTime = useMemo(() => formatGmtDateTime(lastSyncAt), [lastSyncAt]);
 
   return (
     <div className="space-y-8">
@@ -108,15 +103,15 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             Scope, Methodology &amp; Live Takeaways
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            How Boundry UK collects, classifies, and updates UK life science hiring, forecast, and NHS prescribing data.
+            How Boundry UK collects, classifies, and updates UK life science jobs, cluster salaries, and market forecast data.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-xs shrink-0">
           <div>
-            <div className="text-[#78756E]">Snapshot Date</div>
-            <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
-              {formattedSyncDate}
+            <div className="text-[#78756E]">Last updated</div>
+            <div className="font-mono text-base sm:text-lg font-semibold tabular-nums text-[#1C1B18]">
+              {formattedSyncDateTime}
             </div>
           </div>
           <div className="h-8 w-px bg-[#E5E3DC]" aria-hidden="true" />
@@ -137,21 +132,22 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
           </h2>
           <div className="space-y-3 text-sm text-[#57544D] leading-relaxed">
             <p>
-              <strong className="font-medium text-[#1C1B18]">See the shape of the market</strong> — track
-              vacancy volumes across 16 UK biotech, pharma, and medtech hubs, how long listings stay
-              open, graduate vs senior mix, UK Skilled Worker visa sponsorship rates, and GBP base
-              salary benchmarks.
+              <strong className="font-medium text-[#1C1B18]">See the shape of the market:</strong>{' '}
+              track vacancy volumes across 16 UK biotech, pharma, and medtech hubs, how long listings
+              stay open, graduate vs senior mix, UK Skilled Worker visa sponsorship rates, and GBP
+              base salary benchmarks.
             </p>
             <p>
-              <strong className="font-medium text-[#1C1B18]">Read the postings behind any number</strong> — every
-              bubble size and filter bar is a direct count of live UK vacancies you can browse on the
-              Cluster Map: search by title, employer, or skill, filter by hub, discipline, sub-sector,
-              and seniority, and sort by newest or longest-open.
+              <strong className="font-medium text-[#1C1B18]">Read the postings behind any number:</strong>{' '}
+              every bubble size and filter bar is a direct count of live UK vacancies you can browse
+              on the Cluster Map: search by title, employer, or skill, filter by hub, discipline,
+              sub-sector, and seniority, and sort by newest or longest-open.
             </p>
             <p>
-              <strong className="font-medium text-[#1C1B18]">Watch it move</strong> — automated 24-hour refreshes
-              merge direct UK biotech career boards with public job aggregators, pairing daily hiring
-              snapshots with our 2025–2035 forecast and monthly NHS prescribing uptake.
+              <strong className="font-medium text-[#1C1B18]">Watch it move:</strong>{' '}
+              automated 24-hour refreshes merge direct UK biotech career boards with public job
+              aggregators, pairing daily hiring snapshots with our 2025–2035 salary and hiring
+              forecast.
             </p>
           </div>
         </div>
@@ -160,7 +156,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-base font-semibold text-[#1C1B18]">Overview of the map</h2>
             <span className="text-xs font-mono tabular-nums text-[#78756E]">
-              State of {formattedSyncDate}
+              {formattedSyncDateTime}
             </span>
           </div>
           <p className="text-sm text-[#57544D] leading-relaxed">
@@ -199,7 +195,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             Main take-aways of the data
           </h2>
           <span className="text-xs font-mono tabular-nums text-[#78756E]">
-            Live snapshot · {insights.total.toLocaleString('en-GB')} UK postings ({formattedSyncDate})
+            Live snapshot · {insights.total.toLocaleString('en-GB')} UK postings ({formattedSyncDateTime})
           </span>
         </div>
 
@@ -262,7 +258,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
                 <span className="font-mono tabular-nums text-[#1C1B18]">
                   {insights.slowestHub.meanDaysOpen} days
                 </span>{' '}
-                open — reflecting tighter specialist pools in niche R&amp;D and regulatory lines.
+                open, reflecting tighter specialist pools in niche R&amp;D and regulatory lines.
               </>
             ) : (
               'Open role duration reflects local hiring velocity and specialist talent scarcity.'
@@ -336,19 +332,18 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
           </h2>
           <pre className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-[11px] sm:text-xs font-mono text-[#1C1B18] overflow-x-auto leading-relaxed">
 {`Direct UK Biotech ATS      15 public Greenhouse, Lever & Ashby boards (no key)
-Reed UK · Jooble UK        Free UK job APIs queried across 6–8 science keywords
+NHS Jobs UK · Reed UK      Official NHS Jobs XML API + Reed Science UK API
 Google Jobs · Adzuna       SerpAPI (48h cooldown) + Adzuna UK (7-day test guard)
-OpenPrescribing · NICE     5 BNF NHS England drug codes + NICE published TA RSS
         │
         ▼
-server/dataSync.ts         UK location filter, 75 km haversine cluster match,
-        │                  7 role-family + seniority rules, GBP parser, quota log
+server/dataSync.ts         HTML entity decoder, non-UK rejection, 75 km haversine
+        │                  match (else Unspecified UK / Remote), scope + 7 families
         ▼
-.data/live-market-cache    Server JSON cache + per-provider monthly usage counter
-public/data/live-snapshot  Static snapshot rebuilt daily at 06:00 UTC via CI
+public/data/live-snapshot  Daily 06:00 GMT CI snapshot (previous preserved on fail)
+scripts/prerender.ts       Static SEO/GEO HTML, sitemap.xml, llms.txt & public CSVs
         │
         ▼
-Boundry UK React App       GitHub Pages static hosting / optional Node server`}
+Boundry UK React App       GitHub Pages + Supabase (insert-only analytics & signups)`}
           </pre>
         </div>
       </div>
@@ -359,34 +354,31 @@ Boundry UK React App       GitHub Pages static hosting / optional Node server`}
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5 text-xs text-[#57544D] leading-relaxed list-disc pl-4">
           <li>
             <span className="font-mono text-[#1C1B18]">Posting age</span> uses the aggregator or
-            ATS <span className="font-mono text-[#1C1B18]">created / updated_at</span> date —
+            ATS <span className="font-mono text-[#1C1B18]">created / updated_at</span> date,
             when the feed indexed or refreshed the listing rather than when the team first opened
             headcount.
           </li>
           <li>
             Aggregator descriptions are truncated to ~220 characters and direct biotech boards
             (Greenhouse / Ashby) frequently omit pay bands (<span className="font-mono text-[#1C1B18]">Undisclosed</span>).
-            Median salaries reflect disclosed GBP postings only, and skill tags are a floor.
+            Cluster Map median salaries reflect disclosed GBP postings only; Market Forecast bands are modelled full-experience estimates.
           </li>
           <li>
             A posting in the table was live at the last 24-hour refresh. Roles filled or paused
             between syncs remain visible until the next scheduled update.
           </li>
           <li>
-            National <span className="font-mono text-[#1C1B18]">&ldquo;United Kingdom&rdquo;</span>{' '}
-            or <span className="font-mono text-[#1C1B18]">&ldquo;Remote UK&rdquo;</span> ads without
-            town coordinates fall back to keyword matching or the London/Cambridge primary centroid,
-            which can slightly weight South East counts.
+            National <span className="font-mono text-[#1C1B18]">&ldquo;United Kingdom&rdquo;</span>,{' '}
+            <span className="font-mono text-[#1C1B18]">&ldquo;Remote UK&rdquo;</span>, and regional
+            towns more than 75 km outside the 16 hubs (currently{' '}
+            <span className="font-mono text-[#1C1B18]">{insights.unspecifiedCount}</span> roles) are
+            grouped under <span className="font-mono text-[#1C1B18]">Unspecified UK / Remote</span>{' '}
+            and excluded from city bubble counts.
           </li>
           <li>
             Free-tier rate limits shape cadence: Adzuna UK runs at most once every 7 days (skipped
             in CI to protect its 25-call test limit) and SerpAPI Google Jobs runs on a 48-hour
             cooldown under its 250/month cap.
-          </li>
-          <li>
-            Employers advertising the same opening on both a direct ATS career board and Reed or
-            Jooble receive distinct source IDs, so minor cross-source overlap can occur on flagship
-            roles.
           </li>
         </ul>
       </div>

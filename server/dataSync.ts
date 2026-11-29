@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { UK_CLUSTERS, UK_JOB_VACANCIES } from '../src/data/clustersAndJobs.ts';
-import { NICE_NHS_DRUGS } from '../src/data/niceNhsData.ts';
-import type { JobVacancy, NiceDrugRecord, RoleFamily, SeniorityLevel, SubSector } from '../src/types/lifeScience.ts';
+import type { JobVacancy, RoleFamily, SeniorityLevel, SubSector } from '../src/types/lifeScience.ts';
 
 export interface LiveFeedStatus {
   source: string;
@@ -33,8 +32,6 @@ export interface SyncedMarketSnapshot {
   feeds: LiveFeedStatus[];
   apiUsage: ApiUsageItem[];
   vacancies: JobVacancy[];
-  niceDrugs: NiceDrugRecord[];
-  latestNiceFeed: LiveNiceGuidanceItem[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
@@ -64,15 +61,15 @@ const PROVIDER_META: {
   {
     key: 'jooble',
     provider: 'Jooble UK Life Science API',
-    quotaLimit: 'Free tier (~500 calls/day)',
-    guardNote: '8 queries × 2 pages (16 calls per 24h sync)',
-    riskLevel: 'safe',
+    quotaLimit: 'Free tier (~100–500 calls/day)',
+    guardNote: 'Cloudflare WAF blocks datacenter IPs; requires IP allowlist or proxy',
+    riskLevel: 'watch',
   },
   {
     key: 'reed',
     provider: 'Reed.co.uk UK API',
-    quotaLimit: 'Free · No Card (~2,000/mo)',
-    guardNote: '6 queries × 100 results (6 calls per 24h sync)',
+    quotaLimit: 'Free · No Card (~1,000/day)',
+    guardNote: '10 queries × 100 results (10 calls per 24h sync)',
     riskLevel: 'safe',
   },
   {
@@ -86,28 +83,14 @@ const PROVIDER_META: {
     key: 'serpapi',
     provider: 'SerpAPI (Google Jobs / LinkedIn Index)',
     quotaLimit: '250 searches / month',
-    guardNote: '2 calls every 48h (~30/mo unless manually synced)',
+    guardNote: '5 UK queries every 48h (~75/mo, well under 250/mo cap)',
     riskLevel: 'watch',
   },
   {
     key: 'nhsjobs',
     provider: 'NHS Jobs Official UK XML API',
     quotaLimit: 'Unlimited · No Key',
-    guardNote: '4 R&D / Genomics / Biomedical queries every 24h',
-    riskLevel: 'safe',
-  },
-  {
-    key: 'openprescribing',
-    provider: 'NHSBSA English Prescribing Dataset API',
-    quotaLimit: 'Unlimited · No Key',
-    guardNote: '1 metadata + 1 SQL call per 24h sync (monthly NHSBSA EPD)',
-    riskLevel: 'safe',
-  },
-  {
-    key: 'nice',
-    provider: 'NICE Technology Appraisals Feed',
-    quotaLimit: 'Unlimited · No Key',
-    guardNote: '1 request per 24h sync',
+    guardNote: '6 R&D / Genomics / Biomedical queries every 24h',
     riskLevel: 'safe',
   },
 ];
@@ -159,24 +142,9 @@ function recordProviderCalls(increments: Record<string, number>): ApiUsageItem[]
   return buildApiUsageList(usage);
 }
 
-// Verified BNF chemical substance codes in NHSBSA English Prescribing Dataset (zero key)
-const NHSBSA_BNF_MAP: Record<string, { drugId: string; label: string }> = {
-  '0601023AW': { drugId: 'nice-ta875', label: 'Semaglutide' },
-  '0212000AM': { drugId: 'nice-ta733', label: 'Inclisiran' },
-  '0601023AG': { drugId: 'nice-ta775', label: 'Dapagliflozin' },
-  '0407041AD': { drugId: 'nice-ta945', label: 'Rimegepant' },
-  '0601023AZ': { drugId: 'nice-ta1026', label: 'Tirzepatide' },
-};
-
-// Public unauthenticated Greenhouse ATS boards of UK-active life science employers (same feeds syndicated to LinkedIn)
+// Public unauthenticated Greenhouse ATS boards (UK life-science & AI-bio labs)
 const UK_GREENHOUSE_BOARDS: { token: string; employer: string; subSector: SubSector }[] = [
   { token: 'isomorphiclabs', employer: 'Isomorphic Labs', subSector: 'Biotech' },
-  { token: 'oxfordnanoporetechnologies', employer: 'Oxford Nanopore Technologies', subSector: 'MedTech' },
-  { token: 'autolustherapeutics', employer: 'Autolus Therapeutics', subSector: 'Biotech' },
-  { token: 'bicycletherapeutics', employer: 'Bicycle Therapeutics', subSector: 'Biotech' },
-  { token: 'benevolentai', employer: 'BenevolentAI', subSector: 'Biotech' },
-  { token: 'immunocore', employer: 'Immunocore', subSector: 'Biotech' },
-  { token: 'evoxtherapeutics', employer: 'Evox Therapeutics', subSector: 'Biotech' },
   { token: 'compasspathways', employer: 'COMPASS Pathways', subSector: 'Biotech' },
 ];
 
@@ -184,6 +152,7 @@ const UK_GREENHOUSE_BOARDS: { token: string; employer: string; subSector: SubSec
 const UK_LEVER_BOARDS: { token: string; employer: string; subSector: SubSector }[] = [
   { token: 'charlessriver', employer: 'Charles River', subSector: 'CRO / CDMO' },
   { token: 'relationrx', employer: 'Relation Therapeutics', subSector: 'Biotech' },
+  { token: 'healx', employer: 'Healx', subSector: 'Biotech' },
 ];
 
 // Public unauthenticated Ashby ATS boards (UK-headquartered / UK AI-bio labs)
@@ -197,6 +166,179 @@ const UK_ASHBY_BOARDS: { token: string; employer: string; subSector: SubSector }
 let syncInProgress = false;
 let lastSyncAttemptMs = 0;
 
+export const UNSPECIFIED_CLUSTER = {
+  id: 'unspecified',
+  name: 'Unspecified UK / Remote',
+};
+
+const HTML_NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  pound: '£',
+  euro: '€',
+  bull: '•',
+  hellip: '…',
+};
+
+export function decodeHtmlEntities(input?: string | null): string {
+  if (!input) return '';
+  return input
+    .replace(/&([a-z]+);/gi, (m, name: string) => HTML_NAMED_ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/&#(\d+);/g, (_m, dec: string) => {
+      const code = Number(dec);
+      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : '';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const UK_PLACE_COORDS: Record<string, [number, number]> = {
+  // Golden Triangle & South East
+  london: [51.5286, -0.1278],
+  "king's cross": [51.532, -0.1233],
+  'white city': [51.512, -0.224],
+  'canary wharf': [51.5054, -0.0235],
+  paddington: [51.5154, -0.1755],
+  croydon: [51.3762, -0.0982],
+  sutton: [51.3618, -0.1945],
+  kingston: [51.4123, -0.3007],
+  richmond: [51.4613, -0.3037],
+  uxbridge: [51.5465, -0.478],
+  watford: [51.6565, -0.3903],
+  epsom: [51.336, -0.267],
+  cambridge: [52.2053, 0.1218],
+  babraham: [52.126, 0.214],
+  'granta park': [52.115, 0.223],
+  chesterford: [52.063, 0.203],
+  'saffron walden': [52.023, 0.239],
+  royston: [52.047, -0.025],
+  huntingdon: [52.33, -0.184],
+  ely: [52.399, 0.262],
+  newmarket: [52.245, 0.409],
+  cambridgeshire: [52.2053, 0.1218],
+  oxford: [51.752, -1.2577],
+  abingdon: [51.6708, -1.2828],
+  harwell: [51.577, -1.314],
+  didcot: [51.606, -1.241],
+  'milton park': [51.617, -1.287],
+  eynsham: [51.78, -1.375],
+  bicester: [51.901, -1.153],
+  banbury: [52.062, -1.339],
+  oxfordshire: [51.752, -1.2577],
+  stevenage: [51.9022, -0.2026],
+  welwyn: [51.801, -0.206],
+  hatfield: [51.763, -0.228],
+  'st albans': [51.752, -0.339],
+  hertford: [51.797, -0.078],
+  hertfordshire: [51.83, -0.22],
+  'hemel hempstead': [51.753, -0.469],
+  letchworth: [51.978, -0.229],
+  reading: [51.4543, -0.9781],
+  slough: [51.5105, -0.595],
+  bracknell: [51.415, -0.753],
+  maidenhead: [51.522, -0.719],
+  windsor: [51.483, -0.604],
+  wokingham: [51.411, -0.834],
+  berkshire: [51.4543, -0.9781],
+  basingstoke: [51.2665, -1.0873],
+  guildford: [51.2362, -0.5704],
+  farnborough: [51.29, -0.756],
+  camberley: [51.335, -0.743],
+  chertsey: [51.389, -0.506],
+  surrey: [51.27, -0.45],
+  southampton: [50.9097, -1.4044],
+  portsmouth: [50.8198, -1.088],
+  // North West & Cheshire
+  alderley: [53.2683, -2.2388],
+  macclesfield: [53.2587, -2.1257],
+  cheshire: [53.23, -2.5],
+  chester: [53.193, -2.8931],
+  warrington: [53.39, -2.597],
+  runcorn: [53.341, -2.733],
+  wilmslow: [53.328, -2.229],
+  knutsford: [53.303, -2.371],
+  crewe: [53.098, -2.442],
+  flintshire: [53.21, -3.14],
+  deeside: [53.208, -3.028],
+  wrexham: [53.046, -2.993],
+  liverpool: [53.4084, -2.9916],
+  manchester: [53.4668, -2.2339],
+  salford: [53.4875, -2.2901],
+  stockport: [53.4106, -2.1575],
+  cheadle: [53.393, -2.215],
+  bolton: [53.5769, -2.4282],
+  // Scotland
+  edinburgh: [55.9215, -3.1367],
+  roslin: [55.856, -3.163],
+  midlothian: [55.85, -3.11],
+  livingston: [55.883, -3.516],
+  dundee: [56.462, -2.9707],
+  perth: [56.395, -3.431],
+  glasgow: [55.8642, -4.2518],
+  inchinnan: [55.89, -4.432],
+  paisley: [55.845, -4.424],
+  aberdeen: [57.1497, -2.0943],
+  // Midlands & Yorkshire
+  nottingham: [52.9548, -1.1581],
+  beeston: [52.927, -1.214],
+  derby: [52.9225, -1.4746],
+  loughborough: [52.772, -1.206],
+  leicester: [52.6369, -1.1398],
+  birmingham: [52.4508, -1.9305],
+  edgbaston: [52.455, -1.928],
+  solihull: [52.412, -1.778],
+  coventry: [52.4068, -1.5197],
+  warwick: [52.281, -1.584],
+  wolverhampton: [52.587, -2.1288],
+  worcester: [52.1936, -2.2216],
+  leeds: [53.8008, -1.5491],
+  bradford: [53.796, -1.7594],
+  sheffield: [53.3811, -1.4701],
+  york: [53.9591, -1.0815],
+  huddersfield: [53.6458, -1.785],
+  harrogate: [53.992, -1.541],
+  // South West, Wales, Northern Ireland & Outside-Hub UK Towns
+  bristol: [51.4545, -2.5879],
+  bath: [51.3758, -2.3599],
+  swindon: [51.5558, -1.7797],
+  gloucester: [51.8642, -2.2382],
+  cheltenham: [51.8994, -2.0783],
+  cardiff: [51.4816, -3.1791],
+  newport: [51.5842, -2.9977],
+  swansea: [51.6214, -3.9436],
+  belfast: [54.5973, -5.9301],
+  craigavon: [54.447, -6.387],
+  lisburn: [54.516, -6.058],
+  cornwall: [50.266, -5.0527],
+  truro: [50.2632, -5.051],
+  plymouth: [50.3755, -4.1427],
+  exeter: [50.7184, -3.5339],
+  norwich: [52.6309, 1.2974],
+  ipswich: [52.0567, 1.1482],
+  newcastle: [54.9783, -1.6178],
+  durham: [54.7753, -1.5849],
+  hartlepool: [54.686, -1.213],
+  tees: [54.574, -1.235],
+  middlesbrough: [54.5742, -1.235],
+  sunderland: [54.9069, -1.3838],
+  brighton: [50.8225, -0.1372],
+  sussex: [50.92, -0.15],
+};
+
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const R = 6371;
@@ -208,30 +350,73 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function mapLocationToCluster(locationLabel?: string, lat?: number, lon?: number) {
-  if (typeof lat === 'number' && typeof lon === 'number') {
-    let best = UK_CLUSTERS[0];
-    let bestDist = Infinity;
-    for (const c of UK_CLUSTERS) {
-      const d = haversineKm(lat, lon, c.lat, c.lon);
-      if (d < bestDist) {
-        bestDist = d;
-        best = c;
-      }
+function nearestClusterWithin75Km(lat: number, lon: number) {
+  let best = UK_CLUSTERS[0];
+  let bestDist = Infinity;
+  for (const c of UK_CLUSTERS) {
+    const d = haversineKm(lat, lon, c.lat, c.lon);
+    if (d < bestDist) {
+      bestDist = d;
+      best = c;
     }
-    if (bestDist <= 75) return best;
   }
-
-  const label = (locationLabel ?? '').toLowerCase();
-  const matched = UK_CLUSTERS.find(
-    (c) => label.includes(c.name.toLowerCase().split(' ')[0]) || label.includes(c.region.toLowerCase())
-  );
-  return matched ?? UK_CLUSTERS[1];
+  return bestDist <= 75 ? { id: best.id, name: best.name } : UNSPECIFIED_CLUSTER;
 }
 
-function isUkLocation(locationText: string): boolean {
-  const l = locationText.toLowerCase();
-  return /(united kingdom|\buk\b|london|cambridge|oxford|stevenage|manchester|alderley|edinburgh|dundee|glasgow|birmingham|nottingham|bristol|leeds|cardiff|belfast|reading|slough|abingdon|harwell)/.test(
+export function mapLocationToCluster(
+  locationLabel?: string,
+  lat?: number,
+  lon?: number,
+  extraContext?: string
+): { id: string; name: string } {
+  if (typeof lat === 'number' && typeof lon === 'number') {
+    return nearestClusterWithin75Km(lat, lon);
+  }
+
+  const primaryLabel = decodeHtmlEntities(locationLabel).toLowerCase();
+  const secondaryLabel = decodeHtmlEntities(extraContext).toLowerCase();
+
+  // Check primary location text first, then contextual employer/title location hints (never generic "uk" fallback)
+  for (const text of [primaryLabel, secondaryLabel]) {
+    if (!text) continue;
+
+    // Direct 16-cluster name / region match (check specific hubs before regions)
+    for (const c of UK_CLUSTERS) {
+      const shortName = c.name.toLowerCase().split(' ')[0];
+      if (new RegExp(`\\b${shortName}\\b`, 'i').test(text)) {
+        return { id: c.id, name: c.name };
+      }
+    }
+
+    // Known UK town / hospital / science park coordinates checked against 75 km radius
+    const sortedPlaces = Object.keys(UK_PLACE_COORDS).sort((a, b) => b.length - a.length);
+    for (const place of sortedPlaces) {
+      const escaped = place.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`\\b${escaped}\\b`, 'i').test(text)) {
+        const [pLat, pLon] = UK_PLACE_COORDS[place];
+        return nearestClusterWithin75Km(pLat, pLon);
+      }
+    }
+  }
+
+  // Honest fallback: never default unknown/national roles to London
+  return UNSPECIFIED_CLUSTER;
+}
+
+export function isUkLocation(locationText: string): boolean {
+  const l = decodeHtmlEntities(locationText).toLowerCase();
+  if (!l) return false;
+
+  // Explicitly reject non-UK locations such as "Cambridge, MA" or "London, ON"
+  if (
+    /,\s*(ma|ca|ny|nj|pa|tx|wa|il|nc|on|qc|bc)\b|\b(massachusetts|usa|u\.s\.a\.|united states|california|new york|boston|san francisco|san diego|seattle|austin|ontario|canada|germany|munich|berlin|frankfurt|france|paris|switzerland|zurich|basel|geneva|ireland|dublin|netherlands|amsterdam|belgium|spain|italy|australia|singapore|india|us remote|remote - us)\b/i.test(
+      l
+    )
+  ) {
+    return false;
+  }
+
+  return /(united kingdom|\buk\b|great britain|england|scotland|wales|northern ireland|london|cambridge|oxford|stevenage|manchester|alderley|macclesfield|chester|edinburgh|dundee|glasgow|birmingham|nottingham|bristol|bath|leeds|bradford|sheffield|cardiff|belfast|craigavon|reading|slough|abingdon|harwell|liverpool|southampton|cornwall|truro|plymouth|exeter|norwich|newcastle|durham|hartlepool|wolverhampton|flintshire)/i.test(
     l
   );
 }
@@ -249,49 +434,107 @@ function sanitizeHttpUrl(raw?: string): string | undefined {
   }
 }
 
-function classifyRoleFamily(title: string, desc: string): RoleFamily {
-  const txt = `${title} ${desc}`.toLowerCase();
-  if (/(bioinformatic|computational|machine learning|ai |genomic|data scientist|pytorch|ml )/.test(txt)) {
+export function isLifeScienceInScope(title: string, employer: string, desc: string): boolean {
+  const titleClean = decodeHtmlEntities(title).toLowerCase();
+  const full = `${titleClean} ${decodeHtmlEntities(employer)} ${decodeHtmlEntities(desc)}`.toLowerCase();
+
+  // Hard exclusions matching Scope & Method page
+  if (
+    /(general application|register your interest|talent pool|expression of interest|speculative)/i.test(
+      titleClean
+    )
+  ) {
+    return false;
+  }
+  if (
+    /(clinical negligence|solicitor|paralegal|legal counsel|corporate transactions|finance graduate|finance business partner|finance service centre|accountant|van driver|delivery driver|hgv|pipe fitter|welder|servicenow|media strategy|job evaluation|reward specialist|expert witness|talent attraction|recruitment consultant|business manager - life sciences recruitment|construction)/i.test(
+      full
+    )
+  ) {
+    return false;
+  }
+  if (
+    /\b(staff nurse|ward nurse|midwife|paramedic|porter|receptionist|healthcare assistant|support worker|cleaner|catering|chef)\b/i.test(
+      titleClean
+    ) &&
+    !/(clinical trial|research nurse|bioresource|clinical research)/i.test(full)
+  ) {
+    return false;
+  }
+
+  // Require positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
+  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|ml research|research scientist|research engineer|research fellow|phd)/i.test(
+    full
+  );
+}
+
+export function classifyRoleFamily(title: string, desc: string): RoleFamily {
+  const txt = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(desc)}`.toLowerCase();
+  if (
+    /(bioinformatic|computational|machine learning|\bai\b|\bml\b|genomic|data scientist|pytorch|llm|software engineer|research engineer)/i.test(
+      txt
+    )
+  ) {
     return 'Bioinformatics & AI';
   }
-  if (/(bioprocess|cell therapy|gene therapy|viral vector|gmp|upstream|downstream|catapult)/.test(txt)) {
+  if (
+    /(bioprocess|cell therapy|gene therapy|viral vector|gmp|upstream|downstream|catapult|biomanufactur|formulation|\bcmc\b|aseptic|sterile|manufacturing technician|process engineer|process chemist)/i.test(
+      txt
+    )
+  ) {
     return 'Bioprocess & CGT';
   }
-  if (/(regulatory|qa|quality assurance|qp |qualified person|ukca|mhra|ivdr)/.test(txt)) {
+  if (
+    /(regulatory|quality assurance|\bqa\b|quality control|\bqc\b|qualified person|\bqp\b|ukca|mhra|ivdr|validation|gcp|glp)/i.test(
+      txt
+    )
+  ) {
     return 'Regulatory & QA';
   }
-  if (/(heor|market access|medical science liaison|msl|pharmacovigilance|medical affairs)/.test(txt)) {
+  if (
+    /(heor|market access|medical science liaison|\bmsl\b|pharmacovigilance|medical affairs|safety data|medical writer|corporate development|life science.*accounts)/i.test(
+      txt
+    )
+  ) {
     return 'Medical Affairs & HEOR';
   }
-  if (/(clinical trial|clinical operations|biostatistic|clinical data|study manager)/.test(txt)) {
+  if (
+    /(clinical trial|clinical operations|clinical research|biostatistic|clinical data|study manager|trial coordinator|research nurse|genetic counsellor|clinical scientist|clinical.*pharmacist|pharmacist.*clinical|bioresource)/i.test(
+      txt
+    )
+  ) {
     return 'Clinical Trials & Ops';
   }
-  if (/(diagnostic|medtech|robotics|assay|microfluidic|device|ivd|sequencing)/.test(txt)) {
+  if (
+    /(diagnostic|medtech|robotics|assay|microfluidic|device|\bivd\b|sequencing|biomedical scientist|pathology|histology|microbiology|haematology|mechatronics|instrument)/i.test(
+      txt
+    )
+  ) {
     return 'MedTech & Diagnostics';
   }
   return 'Med Chem & DMPK';
 }
 
 function classifySeniority(title: string): SeniorityLevel {
-  const t = title.toLowerCase();
-  if (/(director|principal|head of|vp |chief)/.test(t)) return 'Principal / Director';
-  if (/(senior|lead|staff|manager)/.test(t)) return 'Senior';
-  if (/(junior|graduate|associate|trainee|entry|intern|placement)/.test(t)) return 'Junior';
+  const t = decodeHtmlEntities(title).toLowerCase();
+  if (/(director|principal|head of|\bvp\b|chief)/i.test(t)) return 'Principal / Director';
+  if (/(senior|lead|staff|manager)/i.test(t)) return 'Senior';
+  if (/(junior|graduate|associate|trainee|entry|intern|placement)/i.test(t)) return 'Junior';
   return 'Mid';
 }
 
 function classifySubSector(company: string, desc: string): SubSector {
-  const txt = `${company} ${desc}`.toLowerCase();
-  if (/(astrazeneca|gsk|msd|pfizer|roche|novartis|abbvie|bayer|ucb|johnson|lilly)/.test(txt)) {
+  const txt = `${decodeHtmlEntities(company)} ${decodeHtmlEntities(desc)}`.toLowerCase();
+  if (/(astrazeneca|gsk|msd|pfizer|roche|novartis|abbvie|bayer|ucb|johnson|lilly)/i.test(txt)) {
     return 'Big Pharma';
   }
-  if (/(cro|cdmo|sygnature|quotient|charles river|almac|catsci|iqvia|thermo fisher)/.test(txt)) {
+  if (/(cro|cdmo|sygnature|quotient|charles river|almac|catsci|iqvia|thermo fisher)/i.test(txt)) {
     return 'CRO / CDMO';
   }
-  if (/(university|institute|sanger|crick|catapult|nhs)/.test(txt)) {
+  if (/(university|institute|sanger|crick|catapult|nhs|uk health security|royal marsden|barts|great ormond)/i.test(txt)) {
     return 'Research Inst.';
   }
-  if (/(nanopore|qiagen|randox|diagnostic|medtech|robotics)/.test(txt)) {
+  if (/(nanopore|qiagen|randox|diagnostic|medtech|robotics)/i.test(txt)) {
     return 'MedTech';
   }
   return 'Biotech';
@@ -323,176 +566,6 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutM
   }
 }
 
-async function fetchOpenPrescribingLive(): Promise<{
-  feed: LiveFeedStatus;
-  callsMade: number;
-  enrichments: Record<string, { latestQuarter: string; monthlyItemsK: number; monthlyCostGbpM: number }>;
-}> {
-  const nowIso = new Date().toISOString();
-  const enrichments: Record<string, { latestQuarter: string; monthlyItemsK: number; monthlyCostGbpM: number }> = {};
-  let successCount = 0;
-  let callsMade = 0;
-  let datasetLabel = 'EPD';
-
-  try {
-    callsMade += 1;
-    const pkgRes = await fetchWithTimeout(
-      'https://opendata.nhsbsa.net/api/3/action/package_show?id=english-prescribing-data-epd',
-      {},
-      9000
-    );
-    if (pkgRes.ok) {
-      const pkg = (await pkgRes.json()) as {
-        result?: { resources?: Array<{ id?: string; name?: string }> };
-      };
-      const epdResources = (pkg.result?.resources ?? []).filter((r) =>
-        /^EPD_\d{6}$/.test(r.name ?? '')
-      );
-      const latest = epdResources[epdResources.length - 1];
-      if (latest?.id && latest?.name) {
-        datasetLabel = latest.name;
-        const codesSql = Object.keys(NHSBSA_BNF_MAP)
-          .map((c) => `'${c}'`)
-          .join(',');
-        const sql = `SELECT BNF_CHEMICAL_SUBSTANCE, SUM(ITEMS) AS items, SUM(ACTUAL_COST) AS cost FROM \`${latest.id}\` WHERE BNF_CHEMICAL_SUBSTANCE IN (${codesSql}) GROUP BY BNF_CHEMICAL_SUBSTANCE`;
-        callsMade += 1;
-        const sqlRes = await fetchWithTimeout(
-          `https://opendata.nhsbsa.net/api/3/action/datastore_search_sql?resource_id=${encodeURIComponent(
-            latest.id
-          )}&sql=${encodeURIComponent(sql)}`,
-          {},
-          9000
-        );
-        if (sqlRes.ok) {
-          const sqlJson = (await sqlRes.json()) as {
-            result?: {
-              result?: {
-                records?: Array<{
-                  BNF_CHEMICAL_SUBSTANCE?: string;
-                  items?: number;
-                  cost?: number;
-                }>;
-              };
-            };
-          };
-          const records = sqlJson.result?.result?.records ?? [];
-          for (const row of records) {
-            const code = row.BNF_CHEMICAL_SUBSTANCE ?? '';
-            const meta = NHSBSA_BNF_MAP[code];
-            if (!meta) continue;
-            const monthlyItems = Number(row.items) || 0;
-            const monthlyCost = Number(row.cost) || 0;
-            // Annualised primary-care run-rate in GBP millions from latest NHSBSA month
-            const annualSpendM = Number(((monthlyCost * 12) / 1_000_000).toFixed(1));
-            enrichments[meta.drugId] = {
-              latestQuarter: datasetLabel,
-              monthlyItemsK: Number((monthlyItems / 1000).toFixed(1)),
-              monthlyCostGbpM: annualSpendM,
-            };
-            successCount += 1;
-          }
-        }
-      }
-    }
-  } catch {
-    // Non-blocking fallback to baseline
-  }
-
-  return {
-    feed: {
-      source: 'NHSBSA English Prescribing Dataset API (Monthly · No Key)',
-      status: successCount > 0 ? 'live' : 'cached',
-      lastSyncedAt: nowIso,
-      recordsFetched: successCount,
-      note:
-        successCount > 0
-          ? `Synced ${successCount} primary-care NHS drug trajectories from official NHSBSA ${datasetLabel}.`
-          : 'Using verified cached NHSBSA baseline.',
-    },
-    callsMade,
-    enrichments,
-  };
-}
-
-async function fetchNiceGuidanceFeed(): Promise<{ feed: LiveFeedStatus; callsMade: number; items: LiveNiceGuidanceItem[] }> {
-  const nowIso = new Date().toISOString();
-  try {
-    const res = await fetchWithTimeout(
-      'https://www.nice.org.uk/guidance/published?ndt=Guidance&ngt=Technology+appraisal+guidance&sp=on',
-      {
-        headers: {
-          Accept: 'text/html,application/xhtml+xml',
-        },
-      },
-      9000
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const html = await res.text();
-    const match = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-    const items: LiveNiceGuidanceItem[] = [];
-
-    if (match?.[1]) {
-      const nextData = JSON.parse(match[1]) as {
-        props?: {
-          pageProps?: {
-            results?: {
-              documents?: Array<{
-                guidanceRef?: string;
-                title?: string;
-                url?: string;
-                pathAndQuery?: string;
-                publicationDate?: string;
-              }>;
-            };
-          };
-        };
-      };
-      const docs = [...(nextData.props?.pageProps?.results?.documents ?? [])].sort((a, b) =>
-        (b.publicationDate ?? '').localeCompare(a.publicationDate ?? '')
-      );
-      for (const doc of docs.slice(0, 8)) {
-        if (!doc.title) continue;
-        const refPrefix = doc.guidanceRef ? `${doc.guidanceRef}: ` : '';
-        const cleanUrl =
-          sanitizeHttpUrl(doc.url) ??
-          (doc.pathAndQuery ? `https://www.nice.org.uk${doc.pathAndQuery}` : 'https://www.nice.org.uk/guidance');
-        items.push({
-          title: `${refPrefix}${doc.title.trim()}`,
-          link: cleanUrl,
-          pubDate: (doc.publicationDate ?? nowIso).slice(0, 10),
-        });
-      }
-    }
-
-    return {
-      feed: {
-        source: 'NICE Technology Appraisals Feed (Daily · No Key)',
-        status: items.length > 0 ? 'live' : 'cached',
-        lastSyncedAt: nowIso,
-        recordsFetched: items.length,
-        note:
-          items.length > 0
-            ? `Fetched ${items.length} latest published NICE Technology Appraisals.`
-            : 'Using verified NICE TA baseline.',
-      },
-      callsMade: 1,
-      items,
-    };
-  } catch {
-    return {
-      feed: {
-        source: 'NICE Technology Appraisals Feed (Daily · No Key)',
-        status: 'cached',
-        lastSyncedAt: nowIso,
-        recordsFetched: 0,
-        note: 'Using verified NICE TA dossier cache.',
-      },
-      callsMade: 1,
-      items: [],
-    };
-  }
-}
-
 async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
   const nowIso = new Date().toISOString();
   const jobs: JobVacancy[] = [];
@@ -516,31 +589,33 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
       };
 
       for (const item of json.jobs ?? []) {
-        const loc = item.location?.name ?? '';
+        const loc = decodeHtmlEntities(item.location?.name ?? '');
+        const cleanTitle = decodeHtmlEntities(item.title);
         if (!isUkLocation(loc)) continue;
+        if (!isLifeScienceInScope(cleanTitle, board.employer, loc)) continue;
         const id = `GH-${board.token}-${item.id}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(loc);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
         const updatedMs = Date.parse(item.updated_at || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
 
         jobs.push({
           id,
-          title: item.title.trim(),
+          title: cleanTitle,
           employer: board.employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.title, loc),
+          roleFamily: classifyRoleFamily(cleanTitle, loc),
           subSector: board.subSector,
-          seniority: classifySeniority(item.title),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
           visaSponsorship: true,
           hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [classifyRoleFamily(item.title, loc)],
+          skills: [classifyRoleFamily(cleanTitle, loc)],
           postedSource: 'Direct Career Page',
           applyUrl: sanitizeHttpUrl(item.absolute_url),
           summary: `Direct UK opening indexed from ${board.employer}'s public Greenhouse ATS feed (${loc}).`,
@@ -567,32 +642,35 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
       if (!Array.isArray(items)) continue;
 
       for (const item of items) {
-        const loc = item.categories?.location ?? '';
+        const loc = decodeHtmlEntities(item.categories?.location ?? '');
+        const cleanTitle = decodeHtmlEntities(item.text);
+        const team = decodeHtmlEntities(item.categories?.team ?? '');
         if (!isUkLocation(loc)) continue;
+        if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${team}`)) continue;
         const id = `LV-${board.token}-${item.id}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(loc);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
         const daysOpen = item.createdAt
           ? Math.max(1, Math.round((Date.now() - item.createdAt) / (1000 * 60 * 60 * 24)))
           : 10;
 
         jobs.push({
           id,
-          title: item.text.trim(),
+          title: cleanTitle,
           employer: board.employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.text, item.categories?.team ?? ''),
+          roleFamily: classifyRoleFamily(cleanTitle, team),
           subSector: board.subSector,
-          seniority: classifySeniority(item.text),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
           visaSponsorship: true,
           hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [item.categories?.team || classifyRoleFamily(item.text, loc)],
+          skills: [team || classifyRoleFamily(cleanTitle, loc)],
           postedSource: 'Direct Career Page',
           applyUrl: sanitizeHttpUrl(item.hostedUrl),
           summary: `Direct UK opening indexed from ${board.employer}'s public Lever career board (${loc}).`,
@@ -621,31 +699,34 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
       };
 
       for (const item of json.jobs ?? []) {
-        const loc = item.location ?? '';
+        const loc = decodeHtmlEntities(item.location ?? '');
+        const cleanTitle = decodeHtmlEntities(item.title);
+        const dept = decodeHtmlEntities(item.department ?? '');
         if (!isUkLocation(loc)) continue;
+        if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${dept}`)) continue;
         const id = `ASH-${board.token}-${item.id}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(loc);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
         const updatedMs = Date.parse(item.publishedAt || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
 
         jobs.push({
           id,
-          title: item.title.trim(),
+          title: cleanTitle,
           employer: board.employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.title, item.department ?? ''),
+          roleFamily: classifyRoleFamily(cleanTitle, dept),
           subSector: board.subSector,
-          seniority: classifySeniority(item.title),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
           visaSponsorship: true,
           hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [item.department || classifyRoleFamily(item.title, loc)],
+          skills: [dept || classifyRoleFamily(cleanTitle, loc)],
           postedSource: 'Direct Career Page',
           applyUrl: sanitizeHttpUrl(item.jobUrl),
           summary: `Direct UK opening indexed from ${board.employer}'s public Ashby ATS board (${loc}).`,
@@ -708,18 +789,34 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
   for (const kw of queries) {
     for (const page of ['1', '2']) {
       try {
-        const url = `https://jooble.org/api/${encodeURIComponent(joobleKey)}`;
-        callsMade += 1;
-        const res = await fetchWithTimeout(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page }),
-        });
-        if (res.status === 403) {
-          blocked403 = true;
-          break;
+        const endpoints = [
+          `https://uk.jooble.org/api/${encodeURIComponent(joobleKey)}`,
+          `https://jooble.org/api/${encodeURIComponent(joobleKey)}`,
+        ];
+        let res: Response | null = null;
+        for (const url of endpoints) {
+          callsMade += 1;
+          const attempt = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page }),
+          });
+          if (attempt.ok) {
+            res = attempt;
+            break;
+          }
+          if (attempt.status === 403) {
+            blocked403 = true;
+          }
         }
-        if (!res.ok) continue;
+        if (!res) {
+          if (blocked403) break;
+          continue;
+        }
+        blocked403 = false;
 
       const json = (await res.json()) as {
         jobs?: Array<{
@@ -736,26 +833,30 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
 
       for (const item of json.jobs ?? []) {
         if (!item.title) continue;
-        const id = `JBL-${item.id ?? Buffer.from(item.title + (item.company || '')).toString('base64').slice(0, 10)}`;
+        const cleanTitle = decodeHtmlEntities(item.title.replace(/<[^>]+>/g, ''));
+        const employer = decodeHtmlEntities(item.company) || 'UK Life Science Employer';
+        const snippet = decodeHtmlEntities((item.snippet || '').replace(/<[^>]+>/g, '')).slice(0, 220);
+        const loc = decodeHtmlEntities(item.location ?? '');
+        if (!isLifeScienceInScope(cleanTitle, employer, snippet)) continue;
+
+        const id = `JBL-${item.id ?? Buffer.from(cleanTitle + employer).toString('base64').slice(0, 10)}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(item.location);
-        const employer = item.company?.trim() || 'UK Life Science Employer';
-        const snippet = (item.snippet || '').replace(/<[^>]+>/g, '').trim().slice(0, 220);
-        const salary = parseSalaryRangeGbp(item.salary);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${snippet}`);
+        const salary = parseSalaryRangeGbp(decodeHtmlEntities(item.salary));
         const updatedMs = Date.parse(item.updated || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
 
         jobs.push({
           id,
-          title: item.title.replace(/<[^>]+>/g, '').trim(),
+          title: cleanTitle,
           employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.title, snippet),
+          roleFamily: classifyRoleFamily(cleanTitle, snippet),
           subSector: classifySubSector(employer, snippet),
-          seniority: classifySeniority(item.title),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: salary.min,
           salaryMaxGbp: salary.max,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
@@ -764,7 +865,7 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
           skills: [kw],
           postedSource: 'Jooble UK',
           applyUrl: sanitizeHttpUrl(item.link),
-          summary: snippet || `UK vacancy indexed via Jooble (${item.location || 'United Kingdom'}).`,
+          summary: snippet || `UK vacancy indexed via Jooble (${loc || 'United Kingdom'}).`,
         });
       }
       } catch {
@@ -794,7 +895,14 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
 
 async function fetchNhsJobsUk(): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
   const nowIso = new Date().toISOString();
-  const queries = ['biomedical scientist', 'clinical trial', 'bioinformatics', 'genomics'];
+  const queries = [
+    'biomedical scientist',
+    'clinical trial',
+    'bioinformatics',
+    'genomics',
+    'clinical scientist',
+    'research nurse',
+  ];
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
   let callsMade = 0;
@@ -809,25 +917,27 @@ async function fetchNhsJobsUk(): Promise<{ feed: LiveFeedStatus; callsMade: numb
       const res = await fetchWithTimeout(url);
       if (!res.ok) continue;
       const xml = await res.text();
-      const blocks = [...xml.matchAll(/<vacancyDetails>([\s\S]*?)<\/vacancyDetails>/g)].slice(0, 15);
+      const blocks = [...xml.matchAll(/<vacancyDetails>([\s\S]*?)<\/vacancyDetails>/g)].slice(0, 25);
 
       for (const m of blocks) {
         const block = m[1];
         const rawId = extractTag(block, 'id');
-        const title = extractTag(block, 'title');
+        const title = decodeHtmlEntities(extractTag(block, 'title'));
         if (!title) continue;
+        const employer = decodeHtmlEntities(extractTag(block, 'employer')) || 'NHS Trust / Healthcare Science';
+        const desc = decodeHtmlEntities(extractTag(block, 'description').replace(/<[^>]+>/g, '')).slice(0, 220);
+        if (!isLifeScienceInScope(title, employer, desc)) continue;
+
         const id = `NHS-${rawId || Buffer.from(title).toString('base64').slice(0, 10)}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const employer = extractTag(block, 'employer') || 'NHS Trust / Healthcare Science';
-        const desc = extractTag(block, 'description').replace(/\s+/g, ' ').slice(0, 220);
-        const salaryText = extractTag(block, 'salary');
+        const salaryText = decodeHtmlEntities(extractTag(block, 'salary'));
         const salary = parseSalaryRangeGbp(salaryText);
-        const loc = extractTag(block, 'location') || 'United Kingdom';
+        const loc = decodeHtmlEntities(extractTag(block, 'location')) || 'United Kingdom';
         const postDate = extractTag(block, 'postDate');
         const postUrl = sanitizeHttpUrl(extractTag(block, 'url'));
-        const cluster = mapLocationToCluster(loc);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, `${employer} ${desc}`);
         const postedMs = Date.parse(postDate || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - postedMs) / (1000 * 60 * 60 * 24)));
 
@@ -898,6 +1008,10 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
     'clinical trials',
     'graduate scientist',
     'biomedical scientist',
+    'pharmacology',
+    'molecular biology',
+    'pharmacovigilance',
+    'cell therapy',
   ];
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
@@ -923,23 +1037,27 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
       };
 
       for (const item of json.results ?? []) {
+        const cleanTitle = decodeHtmlEntities(item.jobTitle);
+        const employer = decodeHtmlEntities(item.employerName) || 'UK Life Science Employer';
+        const desc = decodeHtmlEntities((item.jobDescription || '').replace(/<[^>]+>/g, '')).slice(0, 220);
+        const loc = decodeHtmlEntities(item.locationName ?? '');
+        if (!isLifeScienceInScope(cleanTitle, employer, desc)) continue;
+
         const id = `REED-${item.jobId}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(item.locationName);
-        const employer = item.employerName?.trim() || 'UK Life Science Employer';
-        const desc = (item.jobDescription || '').replace(/<[^>]+>/g, '').trim().slice(0, 220);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${desc}`);
 
         jobs.push({
           id,
-          title: item.jobTitle.trim(),
+          title: cleanTitle,
           employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.jobTitle, desc),
+          roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(item.jobTitle),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: item.minimumSalary ? Math.round(item.minimumSalary) : null,
           salaryMaxGbp: item.maximumSalary ? Math.round(item.maximumSalary) : null,
           daysOpen: 7,
@@ -948,7 +1066,7 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
           skills: [kw],
           postedSource: 'Reed Science',
           applyUrl: sanitizeHttpUrl(item.jobUrl),
-          summary: desc || 'Live UK posting indexed from Reed.co.uk API.',
+          summary: desc || `Live UK posting indexed from Reed.co.uk API (${loc || 'United Kingdom'}).`,
         });
       }
     } catch {
@@ -1011,7 +1129,13 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
     }
   }
 
-  const queries = ['biotech scientist graduate uk', 'bioinformatics life science uk'];
+  const queries = [
+    'biotech scientist graduate uk',
+    'bioinformatics data scientist uk',
+    'clinical trial associate research uk',
+    'regulatory affairs quality assurance pharma uk',
+    'bioprocess cell gene therapy uk',
+  ];
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
   let callsMade = 0;
@@ -1038,30 +1162,34 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
       };
 
       for (const item of json.jobs_results ?? []) {
-        const id = `GJOB-${(item.job_id || `${item.title}-${item.company_name || ''}`).slice(0, 36)}`;
+        const cleanTitle = decodeHtmlEntities(item.title);
+        const employer = decodeHtmlEntities(item.company_name) || 'UK Life Science Employer';
+        const desc = decodeHtmlEntities(item.description || '').slice(0, 220);
+        const loc = decodeHtmlEntities(item.location ?? '');
+        if (!isLifeScienceInScope(cleanTitle, employer, desc)) continue;
+
+        const id = `GJOB-${(item.job_id || `${cleanTitle}-${employer}`).slice(0, 36)}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const cluster = mapLocationToCluster(item.location);
-        const employer = item.company_name?.trim() || 'UK Life Science Employer';
-        const desc = (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+        const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${desc}`);
         const rawUrl = item.apply_options?.[0]?.link || item.share_link;
 
         jobs.push({
           id,
-          title: item.title.trim(),
+          title: cleanTitle,
           employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.title, desc),
+          roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(item.title),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen: 5,
           visaSponsorship: /visa|sponsorship/i.test(desc),
           hybridPolicy: /remote/i.test(desc) ? 'Remote UK' : /hybrid/i.test(desc) ? 'Hybrid 3d' : 'On-site Lab',
-          skills: [item.via ? item.via.replace(/^via\s+/i, '') : 'Google Jobs'],
+          skills: [item.via ? decodeHtmlEntities(item.via).replace(/^via\s+/i, '') : 'Google Jobs'],
           postedSource: 'Google Jobs (LinkedIn)',
           applyUrl: sanitizeHttpUrl(rawUrl),
           summary: desc || `Indexed from Google Jobs UK (${item.via || 'employer board'}).`,
@@ -1173,29 +1301,32 @@ async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus;
 
       for (const item of json.results ?? []) {
         if (!item.title) continue;
-        const id = `ADZ-${item.id ?? Buffer.from(item.title).toString('base64').slice(0, 10)}`;
-        const locName = item.location?.display_name ?? 'United Kingdom';
-        const cluster = mapLocationToCluster(locName, item.latitude, item.longitude);
-        const employer = item.company?.display_name?.trim() || 'UK Life Science Employer';
-        const desc = (item.description || '').replace(/<[^>]+>/g, '').trim().slice(0, 220);
+        const cleanTitle = decodeHtmlEntities(item.title.replace(/<[^>]+>/g, ''));
+        const employer = decodeHtmlEntities(item.company?.display_name) || 'UK Life Science Employer';
+        const desc = decodeHtmlEntities((item.description || '').replace(/<[^>]+>/g, '')).slice(0, 220);
+        const locName = decodeHtmlEntities(item.location?.display_name ?? 'United Kingdom');
+        if (!isLifeScienceInScope(cleanTitle, employer, desc)) continue;
+
+        const id = `ADZ-${item.id ?? Buffer.from(cleanTitle).toString('base64').slice(0, 10)}`;
+        const cluster = mapLocationToCluster(locName, item.latitude, item.longitude, `${cleanTitle} ${desc}`);
         const createdMs = Date.parse(item.created || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - createdMs) / (1000 * 60 * 60 * 24)));
 
         jobs.push({
           id,
-          title: item.title.replace(/<[^>]+>/g, '').trim(),
+          title: cleanTitle,
           employer,
           clusterId: cluster.id,
           clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(item.title, desc),
+          roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(item.title),
+          seniority: classifySeniority(cleanTitle),
           salaryMinGbp: item.salary_min ? Math.round(item.salary_min) : null,
           salaryMaxGbp: item.salary_max ? Math.round(item.salary_max) : null,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
           visaSponsorship: /visa|sponsorship/i.test(desc),
           hybridPolicy: /remote/i.test(desc) ? 'Remote UK' : /hybrid/i.test(desc) ? 'Hybrid 3d' : 'On-site Lab',
-          skills: [classifyRoleFamily(item.title, desc)],
+          skills: [classifyRoleFamily(cleanTitle, desc)],
           postedSource: 'Adzuna UK',
           applyUrl: sanitizeHttpUrl(item.redirect_url),
           summary: desc || `UK opening indexed from Adzuna (${locName}).`,
@@ -1294,25 +1425,9 @@ export function getCachedSnapshot(): SyncedMarketSnapshot {
         recordsFetched: 0,
         note: 'Baseline loaded; background refresh scheduled.',
       },
-      {
-        source: 'NHSBSA English Prescribing Dataset API (Monthly · No Key)',
-        status: 'cached',
-        lastSyncedAt: now.toISOString(),
-        recordsFetched: 0,
-        note: 'Baseline loaded; background refresh scheduled.',
-      },
-      {
-        source: 'NICE Technology Appraisals Feed (Daily · No Key)',
-        status: 'cached',
-        lastSyncedAt: now.toISOString(),
-        recordsFetched: 0,
-        note: 'Baseline loaded; background refresh scheduled.',
-      },
     ],
     apiUsage: usageList,
     vacancies: UK_JOB_VACANCIES,
-    niceDrugs: NICE_NHS_DRUGS,
-    latestNiceFeed: [],
   };
 }
 
@@ -1328,10 +1443,8 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
   lastSyncAttemptMs = Date.now();
 
   try {
-    const [opResult, niceResult, atsResult, nhsJobsResult, joobleResult, reedResult, adzunaResult, googleJobsResult] =
+    const [atsResult, nhsJobsResult, joobleResult, reedResult, adzunaResult, googleJobsResult] =
       await Promise.all([
-        fetchOpenPrescribingLive(),
-        fetchNiceGuidanceFeed(),
         fetchDirectAtsFeeds(),
         fetchNhsJobsUk(),
         fetchJoobleUkJobs(),
@@ -1347,17 +1460,6 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       reed: reedResult.callsMade,
       adzuna: adzunaResult.callsMade,
       serpapi: googleJobsResult.callsMade,
-      openprescribing: opResult.callsMade,
-      nice: niceResult.callsMade,
-    });
-
-    const enrichedDrugs: NiceDrugRecord[] = NICE_NHS_DRUGS.map((drug) => {
-      const live = opResult.enrichments[drug.id];
-      if (!live || live.monthlyCostGbpM <= 0) return drug;
-      return {
-        ...drug,
-        annualSpendGbpM: live.monthlyCostGbpM,
-      };
     });
 
     const rawLiveJobs = [
@@ -1382,9 +1484,21 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       dedupedLiveJobs.push(job);
     }
 
-    // Use purely live listings whenever feeds succeed so closed/dead jobs are auto-removed on every sync
-    const combinedVacancies =
-      dedupedLiveJobs.length >= 25 ? dedupedLiveJobs : UK_JOB_VACANCIES;
+    // Preserve previous valid cached snapshot if live feeds fail (< 25 live jobs) so the real date stays intact
+    if (dedupedLiveJobs.length < 25) {
+      if (fs.existsSync(CACHE_FILE)) {
+        const prev = getCachedSnapshot();
+        if (prev.vacancies.length >= 25) {
+          return prev;
+        }
+      }
+      return {
+        ...getCachedSnapshot(),
+        vacancies: UK_JOB_VACANCIES,
+      };
+    }
+
+    const combinedVacancies = dedupedLiveJobs;
 
     const now = new Date();
     let next: Date;
@@ -1407,13 +1521,9 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
         reedResult.feed,
         adzunaResult.feed,
         googleJobsResult.feed,
-        opResult.feed,
-        niceResult.feed,
       ],
       apiUsage,
       vacancies: combinedVacancies,
-      niceDrugs: enrichedDrugs,
-      latestNiceFeed: niceResult.items,
     };
 
     if (!fs.existsSync(DATA_DIR)) {

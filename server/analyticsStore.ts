@@ -52,8 +52,7 @@ function createEmptyStore(): AnalyticsStoreData {
     viewsByModule: {
       clusters: 0,
       forecast: 0,
-      'nice-nhs': 0,
-      guide: 0,
+      scope: 0,
     },
     clusterClicks: {},
     drugClicks: {},

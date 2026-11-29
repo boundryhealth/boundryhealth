@@ -56,7 +56,7 @@ export const UK_CLUSTERS: UKCluster[] = [
     labSpaceSqFtK: 3900,
     vcSharePct: 21.2,
     summary:
-      'Deep-tech spin-out powerhouse spanning sequencing hardware, T-cell receptor therapies, structural biology, and Harwell synchrotron research.',
+      'University spin-out hub spanning sequencing hardware, T-cell receptor therapies, structural biology, and Harwell synchrotron research.',
   },
   {
     id: 'stevenage',
@@ -159,7 +159,7 @@ export const UK_CLUSTERS: UKCluster[] = [
     labSpaceSqFtK: 890,
     vcSharePct: 0.9,
     summary:
-      'Integrated CRO/CDMO powerhouse for early-phase formulation, translational pharmaceutics, and synthetic chemistry.',
+      'Integrated CRO and CDMO cluster for early-phase formulation, translational pharmaceutics, and synthetic chemistry.',
   },
   {
     id: 'birmingham',

@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
-import type { NewsletterTrack } from '../../server/newsletterStore';
+import { subscribeNewsletter, type SubscriberListPreference } from '../utils/newsletterClient';
 
-export const NewsletterSignup: React.FC = () => {
+interface NewsletterSignupProps {
+  onOpenPrivacy: () => void;
+}
+
+export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({ onOpenPrivacy }) => {
   const [email, setEmail] = useState('');
-  const [track, setTrack] = useState<NewsletterTrack>('both');
+  const [listPreference, setListPreference] = useState<SubscriberListPreference>('Both');
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -13,25 +17,20 @@ export const NewsletterSignup: React.FC = () => {
     setStatusMessage(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/newsletter/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, track }),
-      });
-      const json = (await res.json()) as { ok?: boolean; alreadySubscribed?: boolean; error?: string };
-      if (!res.ok || !json.ok) {
-        setStatusMessage({ type: 'error', text: json.error || 'Could not subscribe right now.' });
+      const sourcePage = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
+      const res = await subscribeNewsletter(email, listPreference, sourcePage);
+      if (!res.ok) {
+        setStatusMessage({ type: 'error', text: res.error || 'Could not subscribe right now.' });
         return;
       }
       setEmail('');
       setStatusMessage({
         type: 'success',
-        text: json.alreadySubscribed
-          ? 'Preferences updated. You are subscribed to Boundry UK updates.'
-          : 'Subscribed. Weekly UK graduate & biotech role digests arrive every Monday.',
+        text:
+          res.status === 'already_confirmed_updated'
+            ? 'Preferences updated for your Boundry UK brief.'
+            : 'Saved. Confirmation email (double opt-in) will verify your address before Monday sends start.',
       });
-    } catch {
-      setStatusMessage({ type: 'error', text: 'Network error. Please try again.' });
     } finally {
       setSubmitting(false);
     }
@@ -42,42 +41,58 @@ export const NewsletterSignup: React.FC = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="max-w-xl">
           <h2 className="text-base font-semibold text-[#1C1B18]">
-            Boundry UK Weekly Job & NHS Access Brief
+            Boundry UK Weekly Graduate &amp; Market Brief
           </h2>
           <p className="mt-1 text-xs text-[#57544D] leading-relaxed">
-            Built for UK life science students, graduates, and job applicants. Get new entry-level biotech openings, salary benchmarks, and monthly NICE-to-NHS commercial takeaways in one concise email.
+            Every Monday: top 10 live UK life science roles, salary benchmarks, and 3 market forecast headlines.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <select
-            aria-label="Newsletter digest focus"
-            value={track}
-            onChange={(e) => setTrack(e.target.value as NewsletterTrack)}
-            className="px-3 py-2 text-xs font-medium bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF] cursor-pointer"
-          >
-            <option value="both">Jobs + NICE-to-NHS</option>
-            <option value="jobs">Graduate & Biotech Jobs</option>
-            <option value="nice-nhs">NICE-to-NHS Brief</option>
-          </select>
+        <div className="w-full lg:w-auto space-y-2">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <select
+              aria-label="Newsletter list preference"
+              value={listPreference}
+              onChange={(e) => setListPreference(e.target.value as SubscriberListPreference)}
+              className="px-3 py-2 text-xs font-medium bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF] cursor-pointer"
+            >
+              <option value="Both">Both (Jobs + Forecast)</option>
+              <option value="Jobs">Jobs</option>
+              <option value="Forecast">Market Forecast</option>
+            </select>
 
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@university.ac.uk or email"
-            className="sm:w-64 px-3 py-2 text-xs bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-          />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@university.ac.uk or email"
+              className="sm:w-64 px-3 py-2 text-xs bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+            />
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {submitting ? 'Subscribing...' : 'Subscribe Free'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {submitting ? 'Saving...' : 'Subscribe Free'}
+            </button>
+          </form>
+          <p className="text-[11px] text-[#78756E]">
+            We store your email only to send this brief. Unsubscribe any time. See our{' '}
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPrivacy();
+              }}
+              className="underline hover:text-[#1C1B18]"
+            >
+              privacy policy
+            </a>
+            .
+          </p>
+        </div>
       </div>
 
       {statusMessage && (

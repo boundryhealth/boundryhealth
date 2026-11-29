@@ -1,0 +1,392 @@
+// Supabase Edge Function: send-weekly-brief
+// Scheduled every Monday at 07:00 GMT via Supabase pg_cron + pg_net.
+// Naive-design editorial newsletter featuring:
+//   1. Top 10 live UK life science roles from boundry.space/data/live-snapshot.json
+//   2. 3 life science job market forecast headlines
+//   3. Embedded hiring index chart (2022-2035) rendered cleanly for email clients
+//
+// Required Edge Function Secrets:
+//   SUPABASE_URL
+//   SUPABASE_SERVICE_ROLE_KEY
+//   RESEND_API_KEY
+//   NEWSLETTER_FROM_EMAIL (e.g. "Boundry UK <brief@boundry.space>")
+//   CRON_SECRET (shared bearer token verified on invocation)
+
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+interface SnapshotJob {
+  id: string;
+  title: string;
+  employer: string;
+  clusterName: string;
+  roleFamily: string;
+  seniority: string;
+  salaryMinGbp: number | null;
+  salaryMaxGbp: number | null;
+  daysOpen: number;
+  applyUrl?: string;
+}
+
+interface SnapshotPayload {
+  lastSyncAt: string;
+  vacancies: SnapshotJob[];
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatGbp(min: number | null, max: number | null): string {
+  if (min === null || max === null) return 'Undisclosed';
+  if (min === max) return `£${Math.round(min).toLocaleString('en-GB')}`;
+  return `£${Math.round(min).toLocaleString('en-GB')}–£${Math.round(max).toLocaleString('en-GB')}`;
+}
+
+function buildForecastChartUrl(): string {
+  // Crisp naive-editorial Chart.js PNG rendered at 2x DPI via QuickChart so Gmail/Apple Mail/Outlook display it reliably
+  const config = {
+    type: 'line',
+    data: {
+      labels: ['2022', '2023', '2024', '2025', '2026', '2027*', '2028*', '2030*', '2032*', '2035*'],
+      datasets: [
+        {
+          label: 'AI & Bioinformatics (+14.8% CAGR)',
+          data: [100, 112, 129, 154, 181, 208, 236, 289, 338, 405],
+          borderColor: '#1E40AF',
+          backgroundColor: 'rgba(30,64,175,0.08)',
+          borderWidth: 2.5,
+          pointRadius: 2.5,
+          fill: true,
+          tension: 0.25,
+        },
+        {
+          label: 'Cell & Gene Therapy (+11.2% CAGR)',
+          data: [100, 108, 116, 128, 141, 156, 173, 209, 244, 292],
+          borderColor: '#1C1B18',
+          borderWidth: 2,
+          pointRadius: 2,
+          fill: false,
+          tension: 0.25,
+        },
+        {
+          label: 'Regulatory & HEOR (+8.6% CAGR)',
+          data: [100, 106, 114, 124, 136, 148, 160, 185, 208, 238],
+          borderColor: '#78756E',
+          borderDash: [4, 3],
+          borderWidth: 1.75,
+          pointRadius: 0,
+          fill: false,
+          tension: 0.25,
+        },
+        {
+          label: 'Wet-Lab Chemistry (+1.9% CAGR)',
+          data: [100, 93, 89, 91, 94, 96, 98, 101, 103, 106],
+          borderColor: '#B5B1A7',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: false,
+          tension: 0.25,
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { boxWidth: 12, font: { size: 10 }, color: '#3E3C37' },
+        },
+        title: {
+          display: true,
+          text: 'UK Life Science Hiring Index (2022 = 100 · *Modelled 2027–2035)',
+          color: '#1C1B18',
+          font: { size: 12, weight: 'bold' },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#57544D', font: { size: 10 } } },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#E5E3DC' },
+          ticks: { color: '#57544D', font: { size: 10 } },
+        },
+      },
+    },
+  };
+
+  return `https://quickchart.io/chart?w=560&h=290&bkg=%23FAF9F6&devicePixelRatio=2&c=${encodeURIComponent(
+    JSON.stringify(config)
+  )}`;
+}
+
+function buildNaiveNewsletterHtml(params: {
+  top10: SnapshotJob[];
+  totalVacancies: number;
+  medianDisclosedGbp: number;
+  disclosedCount: number;
+  issueDateGmt: string;
+  listPreference: string;
+  unsubscribeUrl: string;
+}): string {
+  const {
+    top10,
+    totalVacancies,
+    medianDisclosedGbp,
+    disclosedCount,
+    issueDateGmt,
+    listPreference,
+    unsubscribeUrl,
+  } = params;
+
+  const showJobs = listPreference === 'Jobs' || listPreference === 'Both';
+  const showForecast = listPreference === 'Forecast' || listPreference === 'Both';
+  const chartUrl = buildForecastChartUrl();
+
+  const rolesRows = top10
+    .map((job, idx) => {
+      const link = job.applyUrl || 'https://boundry.space/cluster-map';
+      const salaryLabel = formatGbp(job.salaryMinGbp, job.salaryMaxGbp);
+      return `<tr>
+        <td style="padding:10px 8px;border-bottom:1px solid #E5E3DC;vertical-align:top;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;width:24px;">${String(
+          idx + 1
+        ).padStart(2, '0')}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #E5E3DC;vertical-align:top;">
+          <a href="${escapeHtml(
+            link
+          )}" style="font-size:13px;font-weight:600;color:#1C1B18;text-decoration:underline;">${escapeHtml(
+        job.title
+      )}</a>
+          <div style="margin-top:2px;font-size:12px;color:#57544D;">${escapeHtml(
+            job.employer
+          )} &middot; ${escapeHtml(job.clusterName)} &middot; ${escapeHtml(job.roleFamily)}</div>
+        </td>
+        <td style="padding:10px 8px;border-bottom:1px solid #E5E3DC;vertical-align:top;text-align:right;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#1E40AF;font-weight:600;">${escapeHtml(
+          salaryLabel
+        )}</td>
+      </tr>`;
+    })
+    .join('\n');
+
+  return `<!doctype html>
+<html lang="en-GB">
+<body style="margin:0;padding:24px 12px;background:#FAF9F6;color:#1C1B18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#FFFFFF;border:1px solid #1C1B18;">
+    <!-- Naive Masthead -->
+    <tr>
+      <td style="padding:20px 24px;border-bottom:1px solid #1C1B18;background:#FAF9F6;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#1C1B18;">Boundry UK</td>
+            <td style="text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#57544D;">MONDAY BRIEF &middot; ${escapeHtml(
+              issueDateGmt
+            )}</td>
+          </tr>
+        </table>
+        <div style="margin-top:10px;font-size:13px;color:#57544D;line-height:1.5;">
+          ${totalVacancies} verified UK life science roles active today &middot; Median disclosed pay: <strong style="color:#1C1B18;">£${medianDisclosedGbp.toLocaleString(
+    'en-GB'
+  )}</strong> (n=${disclosedCount})
+        </div>
+      </td>
+    </tr>
+
+    ${
+      showJobs
+        ? `<!-- Section 1: Top 10 Roles -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">01 / CLUSTER MAP</div>
+        <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">Top 10 UK Life Science Roles This Week</h2>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #1C1B18;">
+          ${rolesRows}
+        </table>
+        <div style="margin-top:14px;">
+          <a href="https://boundry.space/cluster-map" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Browse all ${totalVacancies} UK roles on the Cluster Map &rarr;</a>
+        </div>
+      </td>
+    </tr>`
+        : ''
+    }
+
+    ${
+      showForecast
+        ? `<!-- Section 2: 3 Market Forecast Headlines -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">02 / MARKET FORECAST</div>
+        <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">3 UK Life Science Job Market Headlines</h2>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
+              <div style="font-size:13px;font-weight:600;color:#1C1B18;">1. AI &amp; Bioinformatics leads 10-year hiring growth (+14.8% CAGR)</div>
+              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Modelled demand rises from index 154 in 2025 to 405 by 2035, with Golden Triangle P25–P75 pay reaching £56k–£98k.</div>
+            </td>
+          </tr>
+          <tr><td style="height:8px;"></td></tr>
+          <tr>
+            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
+              <div style="font-size:13px;font-weight:600;color:#1C1B18;">2. Cell &amp; Gene Therapy biomanufacturing expands outside London (+11.2% CAGR)</div>
+              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Commercial CAR-T and GMP scale-up in Stevenage, Oxford, and Edinburgh pushes entry-level ATMP share to 11.2%.</div>
+            </td>
+          </tr>
+          <tr><td style="height:8px;"></td></tr>
+          <tr>
+            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
+              <div style="font-size:13px;font-weight:600;color:#1C1B18;">3. Regional wet-lab &amp; diagnostic roles close the pay-transparency gap</div>
+              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Alderley Park, Manchester, and Nottingham CRO hubs disclose pay on 61% of postings vs 46% in frontier AI biotech.</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- Section 3: Embedded Hiring Index Graph -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:8px;">03 / 2022–2035 HIRING TRAJECTORY (BOUNDARY ESTIMATE)</div>
+        <img src="${chartUrl}" alt="UK Life Science Hiring Index 2022 to 2035 chart" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #E5E3DC;background:#FAF9F6;" />
+        <div style="margin-top:10px;">
+          <a href="https://boundry.space/market-forecast" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Inspect interactive salary &amp; forecast charts &rarr;</a>
+        </div>
+      </td>
+    </tr>`
+        : ''
+    }
+
+    <!-- Footer -->
+    <tr>
+      <td style="padding:16px 24px;font-size:11px;color:#78756E;line-height:1.6;">
+        <div>Boundry UK &middot; UK life science jobs, cluster salaries and hiring forecast.</div>
+        <div style="margin-top:4px;">
+          Preference: <strong>${escapeHtml(
+            listPreference
+          )}</strong> &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy policy</a>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+serve(async (req: Request) => {
+  if (req.method !== 'POST') {
+    return new Response('Method Not Allowed', { status: 405 });
+  }
+
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const authHeader = req.headers.get('authorization') || '';
+  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const resendKey = Deno.env.get('RESEND_API_KEY');
+  const fromEmail = Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>';
+
+  if (!supabaseUrl || !serviceKey || !resendKey) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'Missing required environment secrets' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
+  // 1. Fetch latest snapshot from boundry.space
+  const snapRes = await fetch('https://boundry.space/data/live-snapshot.json');
+  if (!snapRes.ok) {
+    return new Response(JSON.stringify({ ok: false, error: 'Could not fetch live-snapshot.json' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  const snap = (await snapRes.json()) as SnapshotPayload;
+  const vacancies = Array.isArray(snap.vacancies) ? snap.vacancies : [];
+
+  const salaries = vacancies
+    .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+    .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2)
+    .sort((a, b) => a - b);
+  const medianDisclosedGbp =
+    salaries.length > 0 ? Math.round(salaries[Math.floor(salaries.length / 2)]) : 0;
+
+  // Rank Top 10: prefer recent + graduate/mid roles with disclosed salary
+  const top10 = [...vacancies]
+    .sort((a, b) => {
+      const aHasPay = a.salaryMinGbp !== null ? 1 : 0;
+      const bHasPay = b.salaryMinGbp !== null ? 1 : 0;
+      if (aHasPay !== bHasPay) return bHasPay - aHasPay;
+      if (a.daysOpen !== b.daysOpen) return a.daysOpen - b.daysOpen;
+      return (b.salaryMaxGbp ?? 0) - (a.salaryMaxGbp ?? 0);
+    })
+    .slice(0, 10);
+
+  const issueDateGmt = new Date(snap.lastSyncAt || Date.now()).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'GMT',
+  });
+
+  // 2. Load confirmed, active subscribers
+  const supabase = createClient(supabaseUrl, serviceKey);
+  const { data: subscribers, error } = await supabase
+    .from('newsletter_subscribers')
+    .select('email, list_preference, unsubscribe_token')
+    .eq('confirmed', true)
+    .is('unsubscribed_at', null);
+
+  if (error) {
+    return new Response(JSON.stringify({ ok: false, error: error.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  let sentCount = 0;
+  for (const sub of subscribers ?? []) {
+    const unsubscribeUrl = `https://boundry.space/?unsubscribe=${encodeURIComponent(
+      sub.unsubscribe_token
+    )}`;
+    const html = buildNaiveNewsletterHtml({
+      top10,
+      totalVacancies: vacancies.length,
+      medianDisclosedGbp,
+      disclosedCount: salaries.length,
+      issueDateGmt,
+      listPreference: sub.list_preference || 'Both',
+      unsubscribeUrl,
+    });
+
+    const mailRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [sub.email],
+        subject: `Boundry UK Monday Brief: Top 10 roles & market forecast (${issueDateGmt})`,
+        html,
+        headers: {
+          'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        },
+      }),
+    });
+
+    if (mailRes.ok) {
+      sentCount += 1;
+    }
+  }
+
+  return new Response(
+    JSON.stringify({ ok: true, sentCount, totalEligible: subscribers?.length ?? 0 }),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+});

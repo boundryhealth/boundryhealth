@@ -3,65 +3,263 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Download, Menu, X } from 'lucide-react';
 import type {
   ApiUsageItem,
   LiveFeedStatus,
-  LiveNiceGuidanceItem,
   SyncedMarketSnapshot,
 } from '../server/dataSync';
-import { AnalyticsAndPipelineView } from './components/AnalyticsAndPipelineView';
 import { ClusterMapView } from './components/ClusterMapView';
-import { MarketForecastView } from './components/MarketForecastView';
+import { ConsentBanner } from './components/ConsentBanner';
 import { NewsletterSignup } from './components/NewsletterSignup';
-import { NiceNhsTrackerView } from './components/NiceNhsTrackerView';
-import { TrackerGuideSection } from './components/TrackerGuideSection';
-import { UK_JOB_VACANCIES } from './data/clustersAndJobs';
+import { UK_CLUSTERS, UK_JOB_VACANCIES } from './data/clustersAndJobs';
 import { SALARY_BENCHMARKS_GBP } from './data/marketForecastData';
-import { NICE_NHS_DRUGS } from './data/niceNhsData';
-import { JobVacancy, NiceDrugRecord } from './types/lifeScience';
-import { trackEvent } from './utils/analyticsClient';
+import { JobVacancy, RoleFamily } from './types/lifeScience';
+import { detectAiReferrer, trackEvent } from './utils/analyticsClient';
 import { downloadCsv } from './utils/exportCsv';
+import { SALARY_BRACKETS, SLUG_TO_ROLE_FAMILY } from './utils/formatSnapshot';
+import { confirmSubscriptionToken, unsubscribeByToken } from './utils/newsletterClient';
 
-type PublicModule = 'clusters' | 'forecast' | 'nice-nhs' | 'scope';
+const MarketForecastView = lazy(() =>
+  import('./components/MarketForecastView').then((m) => ({ default: m.MarketForecastView }))
+);
+const TrackerGuideSection = lazy(() =>
+  import('./components/TrackerGuideSection').then((m) => ({ default: m.TrackerGuideSection }))
+);
+const PrivacyPolicyView = lazy(() =>
+  import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView }))
+);
+const AnalyticsAndPipelineView = lazy(() =>
+  import('./components/AnalyticsAndPipelineView').then((m) => ({
+    default: m.AnalyticsAndPipelineView,
+  }))
+);
 
-const NAV_ITEMS: { id: PublicModule; label: string }[] = [
-  { id: 'clusters', label: 'Cluster Map' },
-  { id: 'forecast', label: 'Market Forecast' },
-  { id: 'nice-nhs', label: 'NICE-to-NHS' },
-  { id: 'scope', label: 'Scope & Method' },
+type PublicModule = 'clusters' | 'forecast' | 'scope' | 'privacy';
+
+interface ParsedRoute {
+  isOwner: boolean;
+  module: PublicModule;
+  clusterId: string | null;
+  roleFamily: RoleFamily | 'All';
+  salarySlug: string | null;
+  canonicalPath: string;
+}
+
+const DESKTOP_NAV_ITEMS: { id: Exclude<PublicModule, 'privacy'>; label: string; href: string }[] = [
+  { id: 'clusters', label: 'Cluster Map', href: '/cluster-map' },
+  { id: 'forecast', label: 'Market Forecast', href: '/market-forecast' },
+  { id: 'scope', label: 'Scope & Method', href: '/methodology' },
 ];
 
-function isOwnerAnalyticsPath(): boolean {
-  if (typeof window === 'undefined') return false;
-  const p = window.location.pathname.replace(/\/+$/, '');
-  const h = window.location.hash.replace(/\/+$/, '');
-  return (
-    p === '/owner-analytics' ||
-    p.endsWith('/owner-analytics') ||
-    h === '#/owner-analytics' ||
-    h === '#owner-analytics'
-  );
+function parseAppRoute(): ParsedRoute {
+  if (typeof window === 'undefined') {
+    return {
+      isOwner: false,
+      module: 'clusters',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/',
+    };
+  }
+  const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const rawHash = window.location.hash.replace(/\/+$/, '');
+
+  if (
+    rawPath === '/owner-analytics' ||
+    rawPath.endsWith('/owner-analytics') ||
+    rawHash === '#/owner-analytics' ||
+    rawHash === '#owner-analytics'
+  ) {
+    return {
+      isOwner: true,
+      module: 'clusters',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/owner-analytics',
+    };
+  }
+
+  if (rawPath === '/market-forecast') {
+    return {
+      isOwner: false,
+      module: 'forecast',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/market-forecast',
+    };
+  }
+
+  if (rawPath === '/methodology') {
+    return {
+      isOwner: false,
+      module: 'scope',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/methodology',
+    };
+  }
+
+  if (rawPath === '/privacy') {
+    return {
+      isOwner: false,
+      module: 'privacy',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/privacy',
+    };
+  }
+
+  if (rawPath.startsWith('/clusters/')) {
+    const slug = rawPath.slice('/clusters/'.length);
+    const match = UK_CLUSTERS.find((c) => c.id === slug);
+    if (match) {
+      return {
+        isOwner: false,
+        module: 'clusters',
+        clusterId: match.id,
+        roleFamily: 'All',
+        salarySlug: null,
+        canonicalPath: `/clusters/${match.id}`,
+      };
+    }
+  }
+
+  if (rawPath.startsWith('/roles/')) {
+    const slug = rawPath.slice('/roles/'.length);
+    const rf = SLUG_TO_ROLE_FAMILY[slug];
+    if (rf) {
+      return {
+        isOwner: false,
+        module: 'clusters',
+        clusterId: null,
+        roleFamily: rf,
+        salarySlug: null,
+        canonicalPath: `/roles/${slug}`,
+      };
+    }
+  }
+
+  if (rawPath.startsWith('/salaries/')) {
+    const slug = rawPath.slice('/salaries/'.length);
+    const bracket = SALARY_BRACKETS.find((b) => b.slug === slug);
+    if (bracket) {
+      return {
+        isOwner: false,
+        module: 'clusters',
+        clusterId: null,
+        roleFamily: 'All',
+        salarySlug: bracket.slug,
+        canonicalPath: `/salaries/${bracket.slug}`,
+      };
+    }
+  }
+
+  if (rawPath === '/cluster-map') {
+    return {
+      isOwner: false,
+      module: 'clusters',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      canonicalPath: '/cluster-map',
+    };
+  }
+
+  return {
+    isOwner: false,
+    module: 'clusters',
+    clusterId: null,
+    roleFamily: 'All',
+    salarySlug: null,
+    canonicalPath: '/',
+  };
+}
+
+function getRouteDocumentMeta(route: ParsedRoute): { title: string; description: string } {
+  if (route.isOwner) {
+    return {
+      title: 'Owner Analytics | Boundry UK',
+      description: 'Boundry UK internal pipeline and analytics console.',
+    };
+  }
+  if (route.clusterId) {
+    const cluster = UK_CLUSTERS.find((c) => c.id === route.clusterId);
+    const name = cluster?.name ?? route.clusterId;
+    return {
+      title: `${name} Life Science Jobs | Boundry UK`,
+      description: `Live UK life science job openings, anchor employers, and disclosed salaries in ${name}, tracked daily by Boundry UK.`,
+    };
+  }
+  if (route.roleFamily !== 'All') {
+    return {
+      title: `${route.roleFamily} Jobs UK & Pay | Boundry UK`,
+      description: `Live UK ${route.roleFamily} vacancies and graduate-to-senior salary benchmarks tracked by Boundry UK.`,
+    };
+  }
+  if (route.salarySlug) {
+    const bracket = SALARY_BRACKETS.find((b) => b.slug === route.salarySlug);
+    const label = bracket?.label ?? 'UK Life Science Jobs by Salary';
+    return {
+      title: `${label} | Boundry UK`,
+      description: `Verified ${label.toLowerCase()} across UK biotech, pharma, and research hubs from Boundry UK.`,
+    };
+  }
+  switch (route.module) {
+    case 'forecast':
+      return {
+        title: 'UK Life Science Market Forecast 2025-2035 | Boundry UK',
+        description:
+          'UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and skill demand projections by Boundry UK.',
+      };
+    case 'scope':
+      return {
+        title: 'Scope, Method & Sources | Boundry UK',
+        description:
+          'Data scope, 75km cluster classification rules, salary methodology, and live feed diagnostics for Boundry UK.',
+      };
+    case 'privacy':
+      return {
+        title: 'Privacy Policy | Boundry UK',
+        description:
+          'How Boundry UK stores newsletter emails, double opt-in tokens, and anonymous session analytics.',
+      };
+    case 'clusters':
+    default:
+      return {
+        title: 'Boundry UK: UK life science jobs & salary forecast',
+        description:
+          'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2025-2035 hiring forecast.',
+      };
+  }
 }
 
 export default function App() {
-  const [activeModule, setActiveModule] = useState<PublicModule>('clusters');
-  const [showHiddenOwnerPage, setShowHiddenOwnerPage] = useState<boolean>(isOwnerAnalyticsPath);
+  const [route, setRoute] = useState<ParsedRoute>(parseAppRoute);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [vacancies, setVacancies] = useState<JobVacancy[]>(UK_JOB_VACANCIES);
-  const [niceDrugs, setNiceDrugs] = useState<NiceDrugRecord[]>(NICE_NHS_DRUGS);
   const [filteredJobs, setFilteredJobs] = useState<JobVacancy[]>(UK_JOB_VACANCIES);
-  const [filteredDrugs, setFilteredDrugs] = useState<NiceDrugRecord[]>(NICE_NHS_DRUGS);
   const [feeds, setFeeds] = useState<LiveFeedStatus[]>([]);
   const [apiUsage, setApiUsage] = useState<ApiUsageItem[]>([]);
-  const [lastSyncAt, setLastSyncAt] = useState<string>(new Date().toISOString());
-  const [nextScheduledSyncAt, setNextScheduledSyncAt] = useState<string>(
-    new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-  );
-  const [latestNiceFeed, setLatestNiceFeed] = useState<LiveNiceGuidanceItem[]>([]);
+  const [lastSyncAt, setLastSyncAt] = useState<string>('');
+  const [nextScheduledSyncAt, setNextScheduledSyncAt] = useState<string>('');
+  const [, setConsentTick] = useState(0);
+  const [subscriptionNotice, setSubscriptionNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
-    const syncRoute = () => setShowHiddenOwnerPage(isOwnerAnalyticsPath());
+    const syncRoute = () => {
+      setRoute(parseAppRoute());
+      setMobileMenuOpen(false);
+    };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
     return () => {
@@ -70,19 +268,55 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const confirmToken = params.get('confirm');
+    const unsubToken = params.get('unsubscribe');
+
+    if (confirmToken) {
+      void confirmSubscriptionToken(confirmToken).then((res) => {
+        setSubscriptionNotice(
+          res.ok
+            ? {
+                type: 'success',
+                text: `Subscription confirmed for ${res.listPreference ?? 'Both'} updates.`,
+              }
+            : { type: 'error', text: res.error || 'Could not confirm subscription token.' }
+        );
+      });
+    } else if (unsubToken) {
+      void unsubscribeByToken(unsubToken).then((res) => {
+        setSubscriptionNotice(
+          res.ok
+            ? {
+                type: 'success',
+                text: 'You have been unsubscribed from Boundry UK emails.',
+              }
+            : { type: 'error', text: res.error || 'Invalid unsubscribe link.' }
+        );
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const meta = getRouteDocumentMeta(route);
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.description);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', `https://boundry.space${route.canonicalPath}`);
+  }, [route]);
+
   const loadLiveMarketData = async () => {
     const applySnapshot = (snap: SyncedMarketSnapshot) => {
       if (Array.isArray(snap.vacancies) && snap.vacancies.length > 0) {
         setVacancies(snap.vacancies);
       }
-      if (Array.isArray(snap.niceDrugs) && snap.niceDrugs.length > 0) {
-        setNiceDrugs(snap.niceDrugs);
-      }
       if (Array.isArray(snap.feeds)) setFeeds(snap.feeds);
       if (Array.isArray(snap.apiUsage)) setApiUsage(snap.apiUsage);
       if (snap.lastSyncAt) setLastSyncAt(snap.lastSyncAt);
       if (snap.nextScheduledSyncAt) setNextScheduledSyncAt(snap.nextScheduledSyncAt);
-      if (Array.isArray(snap.latestNiceFeed)) setLatestNiceFeed(snap.latestNiceFeed);
     };
 
     try {
@@ -96,7 +330,7 @@ export default function App() {
     }
 
     try {
-      const staticRes = await fetch('./data/live-snapshot.json');
+      const staticRes = await fetch('/data/live-snapshot.json');
       if (staticRes.ok) {
         applySnapshot((await staticRes.json()) as SyncedMarketSnapshot);
       }
@@ -110,10 +344,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!showHiddenOwnerPage) {
-      trackEvent('page_view', activeModule);
+    if (!route.isOwner) {
+      const aiTool = detectAiReferrer();
+      if (aiTool) {
+        trackEvent('ai_referral', aiTool, { path: route.canonicalPath });
+      }
+      trackEvent('page_view', route.canonicalPath);
     }
-  }, [activeModule, showHiddenOwnerPage]);
+  }, [route.canonicalPath, route.isOwner]);
+
+  const navigateTo = (path: string) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setRoute(parseAppRoute());
+    setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const handleRefreshSync = async (token: string) => {
     const res = await fetch('/api/sync/refresh', {
@@ -124,32 +373,18 @@ export default function App() {
       const json = (await res.json()) as { snapshot?: SyncedMarketSnapshot };
       if (json.snapshot) {
         setVacancies(json.snapshot.vacancies);
-        setNiceDrugs(json.snapshot.niceDrugs);
         setFeeds(json.snapshot.feeds);
         if (Array.isArray(json.snapshot.apiUsage)) setApiUsage(json.snapshot.apiUsage);
         setLastSyncAt(json.snapshot.lastSyncAt);
         setNextScheduledSyncAt(json.snapshot.nextScheduledSyncAt);
-        setLatestNiceFeed(json.snapshot.latestNiceFeed);
       }
     }
   };
 
-  const handleNavigateModule = (mod: PublicModule) => {
-    if (showHiddenOwnerPage) {
-      window.history.pushState({}, '', '/');
-      setShowHiddenOwnerPage(false);
-    }
-    setActiveModule(mod);
-  };
-
-  const handleExitHiddenView = () => {
-    window.history.pushState({}, '', '/');
-    setShowHiddenOwnerPage(false);
-  };
-
   const handlePrimaryExport = () => {
-    if (activeModule === 'clusters' || activeModule === 'scope') {
-      trackEvent('csv_export', activeModule);
+    setMobileMenuOpen(false);
+    if (route.module === 'clusters' || route.module === 'scope' || route.module === 'privacy') {
+      trackEvent('csv_export', route.module);
       downloadCsv(
         'boundry-uk-life-science-vacancies.csv',
         [
@@ -184,44 +419,6 @@ export default function App() {
       return;
     }
 
-    if (activeModule === 'nice-nhs') {
-      trackEvent('csv_export', 'nice-nhs');
-      downloadCsv(
-        'boundry-nice-to-nhs-drug-tracker.csv',
-        [
-          'NICE TA',
-          'Brand',
-          'Generic',
-          'Manufacturer',
-          'Therapy Area',
-          'NICE Outcome',
-          'Decision Date',
-          'Eligible Pop (k)',
-          'Treated 12m (k)',
-          'Annual Spend (GBP m)',
-          'ICB Adoption %',
-          'Uptake Velocity',
-          'Commercial Takeaway',
-        ],
-        filteredDrugs.map((d) => [
-          d.taRef,
-          d.brandName,
-          d.genericName,
-          d.manufacturer,
-          d.therapyArea,
-          d.niceOutcome,
-          d.decisionDate,
-          d.eligiblePopulationK,
-          d.patientsTreated12mK,
-          d.annualSpendGbpM,
-          d.icbAdoptionPct,
-          d.uptakeVelocity,
-          d.commercialTakeaway,
-        ])
-      );
-      return;
-    }
-
     trackEvent('csv_export', 'forecast');
     downloadCsv(
       'boundry-uk-life-science-salary-benchmarks.csv',
@@ -244,32 +441,43 @@ export default function App() {
     );
   };
 
+  const mobileSubActive = useMemo(
+    () => !route.isOwner && (route.module === 'scope' || route.module === 'privacy'),
+    [route.isOwner, route.module]
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C1B18]">
-      {/* Strict 3-Zone Top Bar */}
+      {/* Top Bar: Desktop keeps 3-zone layout centered on Cluster Map & Market Forecast; Mobile (< md) uses 2 tabs + menu */}
       <header className="sticky top-0 z-40 bg-white border-b border-[#E5E3DC]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
-          <button
-            type="button"
-            onClick={() => handleNavigateModule('clusters')}
+        <div className="hidden md:flex max-w-[1440px] mx-auto px-6 h-14 items-center justify-between gap-8">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('/');
+            }}
             className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#1C1B18] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <img
-              src="./assets/aistudio/image0_c88c1611.png"
+              src="/assets/aistudio/image0_c88c1611.png"
               alt="Boundry UK logo"
               className="w-8 h-8 object-contain shrink-0"
             />
             <span>Boundry UK</span>
-          </button>
+          </a>
 
-          <nav className="flex items-center gap-6 overflow-x-auto">
-            {NAV_ITEMS.map((item) => {
-              const isActive = !showHiddenOwnerPage && activeModule === item.id;
+          <nav aria-label="Main navigation" className="flex items-center gap-6 overflow-x-auto">
+            {DESKTOP_NAV_ITEMS.map((item) => {
+              const isActive = !route.isOwner && route.module === item.id;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => handleNavigateModule(item.id)}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(item.href);
+                  }}
                   className={`py-1 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'border-[#1E40AF] text-[#1C1B18]'
@@ -277,7 +485,7 @@ export default function App() {
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -293,54 +501,230 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {/* Mobile Header Only (< md): Cluster Map + Market Forecast + Menu */}
+        <div className="flex md:hidden px-4 h-14 items-center justify-between gap-3 relative">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('/');
+            }}
+            className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-[#1C1B18] whitespace-nowrap shrink-0"
+          >
+            <img
+              src="/assets/aistudio/image0_c88c1611.png"
+              alt="Boundry UK logo"
+              className="w-7 h-7 object-contain shrink-0"
+            />
+            <span>Boundry UK</span>
+          </a>
+
+          <nav aria-label="Mobile navigation" className="flex items-center gap-4">
+            <a
+              href="/cluster-map"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/cluster-map');
+              }}
+              className={`py-1 text-xs font-medium border-b-2 whitespace-nowrap ${
+                !route.isOwner && route.module === 'clusters'
+                  ? 'border-[#1E40AF] text-[#1C1B18]'
+                  : 'border-transparent text-[#57544D]'
+              }`}
+            >
+              Cluster Map
+            </a>
+            <a
+              href="/market-forecast"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/market-forecast');
+              }}
+              className={`py-1 text-xs font-medium border-b-2 whitespace-nowrap ${
+                !route.isOwner && route.module === 'forecast'
+                  ? 'border-[#1E40AF] text-[#1C1B18]'
+                  : 'border-transparent text-[#57544D]'
+              }`}
+            >
+              Market Forecast
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-label="Open more pages and CSV export"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border shrink-0 cursor-pointer ${
+              mobileSubActive
+                ? 'border-[#1E40AF] text-[#1E40AF] bg-[#EFF6FF]'
+                : 'border-[#D6D3CB] text-[#1C1B18] bg-white'
+            }`}
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <span>Menu</span>
+          </button>
+
+          {mobileMenuOpen && (
+            <div className="absolute right-4 top-14 w-56 bg-white border border-[#E5E3DC] rounded-lg shadow-sm py-2 z-50">
+              <a
+                href="/methodology"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/methodology');
+                }}
+                className="block px-4 py-2 text-xs font-medium text-[#1C1B18] hover:bg-[#FAF9F6]"
+              >
+                Scope &amp; Method
+              </a>
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/privacy');
+                }}
+                className="block px-4 py-2 text-xs font-medium text-[#1C1B18] hover:bg-[#FAF9F6]"
+              >
+                Privacy Policy
+              </a>
+              <div className="my-1 border-t border-[#E5E3DC]" />
+              <button
+                type="button"
+                onClick={handlePrimaryExport}
+                className="w-full text-left px-4 py-2 text-xs font-medium text-[#1E40AF] hover:bg-[#FAF9F6] inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8">
-        {showHiddenOwnerPage ? (
-          <AnalyticsAndPipelineView
-            feeds={feeds}
-            apiUsage={apiUsage}
-            lastSyncAt={lastSyncAt}
-            nextScheduledSyncAt={nextScheduledSyncAt}
-            latestNiceFeed={latestNiceFeed}
-            onRefreshSync={handleRefreshSync}
-            onExitHiddenView={handleExitHiddenView}
-          />
-        ) : (
-          <>
-            {activeModule === 'clusters' && (
-              <ClusterMapView
-                vacancies={vacancies}
-                onFilteredJobsChange={setFilteredJobs}
-              />
-            )}
-            {activeModule === 'forecast' && <MarketForecastView />}
-            {activeModule === 'nice-nhs' && (
-              <NiceNhsTrackerView
-                drugs={niceDrugs}
-                onFilteredDrugsChange={setFilteredDrugs}
-              />
-            )}
-            {activeModule === 'scope' && (
-              <TrackerGuideSection vacancies={vacancies} lastSyncAt={lastSyncAt} />
-            )}
-          </>
+        {subscriptionNotice && (
+          <div
+            className={`mb-6 px-4 py-3 rounded-lg border text-xs flex items-center justify-between gap-4 ${
+              subscriptionNotice.type === 'success'
+                ? 'bg-white border-[#BBF7D0] text-[#15803D]'
+                : 'bg-white border-[#FECACA] text-[#B91C1C]'
+            }`}
+          >
+            <span>{subscriptionNotice.text}</span>
+            <button
+              type="button"
+              onClick={() => setSubscriptionNotice(null)}
+              className="text-[#57544D] hover:text-[#1C1B18] underline cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
         )}
+
+        <Suspense
+          fallback={<div className="py-12 text-xs text-[#78756E]">Loading section...</div>}
+        >
+          {route.isOwner ? (
+            <AnalyticsAndPipelineView
+              feeds={feeds}
+              apiUsage={apiUsage}
+              lastSyncAt={lastSyncAt}
+              nextScheduledSyncAt={nextScheduledSyncAt}
+              onRefreshSync={handleRefreshSync}
+              onExitHiddenView={() => navigateTo('/')}
+            />
+          ) : (
+            <>
+              {route.module === 'clusters' && (
+                <ClusterMapView
+                  vacancies={vacancies}
+                  lastSyncAt={lastSyncAt}
+                  initialClusterId={route.clusterId}
+                  initialRoleFamily={route.roleFamily}
+                  initialSalarySlug={route.salarySlug}
+                  onFilteredJobsChange={setFilteredJobs}
+                  onOpenPrivacy={() => navigateTo('/privacy')}
+                  onOpenMethodology={() => navigateTo('/methodology')}
+                  onNavigateRoute={navigateTo}
+                />
+              )}
+              {route.module === 'forecast' && (
+                <MarketForecastView
+                  vacancies={vacancies}
+                  lastSyncAt={lastSyncAt}
+                  onOpenMethodology={() => navigateTo('/methodology')}
+                />
+              )}
+              {route.module === 'scope' && (
+                <TrackerGuideSection vacancies={vacancies} lastSyncAt={lastSyncAt} />
+              )}
+              {route.module === 'privacy' && (
+                <PrivacyPolicyView onBackToMap={() => navigateTo('/cluster-map')} />
+              )}
+            </>
+          )}
+        </Suspense>
       </main>
 
-      {!showHiddenOwnerPage && <NewsletterSignup />}
+      {!route.isOwner && <NewsletterSignup onOpenPrivacy={() => navigateTo('/privacy')} />}
 
-      {/* Clean Public Footer (no link to hidden /owner-analytics route) */}
       <footer className="border-t border-[#E5E3DC] bg-white">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#78756E]">
           <div>
-            Boundry UK — Open UK Life Science Cluster, Market Forecast & NICE-to-NHS Intelligence.
+            Boundry UK: UK life science jobs, cluster salaries and hiring forecast.
           </div>
-          <div>
-            Open Data: Direct UK Biotech ATS · Jooble UK · Reed UK · OpenPrescribing · NICE
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/cluster-map"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/cluster-map');
+              }}
+              className="hover:text-[#1C1B18]"
+            >
+              Cluster Map
+            </a>
+            <a
+              href="/market-forecast"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/market-forecast');
+              }}
+              className="hover:text-[#1C1B18]"
+            >
+              Market Forecast
+            </a>
+            <a
+              href="/methodology"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/methodology');
+              }}
+              className="hover:text-[#1C1B18]"
+            >
+              Scope &amp; Method
+            </a>
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/privacy');
+              }}
+              className="hover:text-[#1C1B18]"
+            >
+              Privacy
+            </a>
           </div>
         </div>
       </footer>
+
+      {!route.isOwner && (
+        <ConsentBanner
+          onOpenPrivacy={() => navigateTo('/privacy')}
+          onConsentChange={() => setConsentTick((n) => n + 1)}
+        />
+      )}
     </div>
   );
 }

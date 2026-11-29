@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Check, ChevronRight, Copy, Download, Lock, RefreshCw, XCircle } from 'lucide-react';
-import type { ApiUsageItem, LiveFeedStatus, LiveNiceGuidanceItem } from '../../server/dataSync';
+import type { ApiUsageItem, LiveFeedStatus } from '../../server/dataSync';
 import type { NewsletterSubscriber, NewsletterTrack } from '../../server/newsletterStore';
 import { downloadCsv } from '../utils/exportCsv';
+import { formatGmtDateTime } from '../utils/formatSnapshot';
 
 interface AnalyticsSummary {
   totalViews: number;
@@ -11,7 +12,6 @@ interface AnalyticsSummary {
   csvExports: number;
   viewsByModule: Record<string, number>;
   topClusters: { name: string; clicks: number }[];
-  topDrugs: { name: string; clicks: number }[];
   dailySeries: { date: string; views: number; exports: number }[];
   lastUpdatedAt: string;
 }
@@ -27,12 +27,11 @@ interface AnalyticsAndPipelineViewProps {
   apiUsage: ApiUsageItem[];
   lastSyncAt: string;
   nextScheduledSyncAt?: string;
-  latestNiceFeed: LiveNiceGuidanceItem[];
   onRefreshSync: (token: string) => Promise<void>;
   onExitHiddenView: () => void;
 }
 
-const GITHUB_WORKFLOW_SNIPPET = `name: Daily UK Life Science & NHS Data Sync
+const GITHUB_WORKFLOW_SNIPPET = `name: Daily UK Life Science Data Sync
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -70,7 +69,6 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   apiUsage,
   lastSyncAt,
   nextScheduledSyncAt,
-  latestNiceFeed,
   onRefreshSync,
   onExitHiddenView,
 }) => {
@@ -172,16 +170,12 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const formatTs = (iso?: string) => {
-    if (!iso) return 'Not yet synced';
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-GB');
-  };
+  const formatTs = (iso?: string) => formatGmtDateTime(iso);
 
   const formatCountdown = (iso?: string) => {
-    if (!iso) return 'Scheduled 06:00 UTC';
+    if (!iso) return 'Scheduled 06:00 GMT';
     const targetMs = Date.parse(iso);
-    if (!Number.isFinite(targetMs)) return 'Scheduled 06:00 UTC';
+    if (!Number.isFinite(targetMs)) return 'Scheduled 06:00 GMT';
     const diffMs = targetMs - Date.now();
     if (diffMs <= 0) return 'Due now';
     const hours = Math.floor(diffMs / (1000 * 60 * 60));
@@ -223,7 +217,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
             newsletter exports cannot run directly on static GitHub Pages.
           </p>
           <p>
-            To unlock live Owner Analytics right now, open your Node-hosted server URL at{' '}
+            To open live Owner Analytics right now, use your Node-hosted server URL at{' '}
             <span className="font-mono text-[#1C1B18]">/#/owner-analytics</span>, or deploy this
             repo on a Node host (Render / Railway / Fly.io running{' '}
             <span className="font-mono text-[#1C1B18]">npm start</span>) and point{' '}
@@ -304,7 +298,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 ? 'Verifying...'
                 : authStatus?.needsSetup
                 ? 'Claim Passcode & Enter'
-                : 'Unlock Analytics'}
+                : 'Sign In'}
             </button>
           </div>
         </form>
@@ -312,15 +306,8 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     );
   }
 
-  const niceFeed = feeds.find((f) => f.source.includes('NICE'));
-  const opFeed = feeds.find(
-    (f) => f.source.includes('NHSBSA') || f.source.includes('OpenPrescribing')
-  );
   const atsFeed = feeds.find((f) => f.source.includes('Direct UK Biotech ATS'));
-  const jobFeeds = feeds.filter(
-    (f) => !f.source.includes('NICE') && !f.source.includes('NHSBSA') && !f.source.includes('OpenPrescribing')
-  );
-  const liveJobFeedsOk = jobFeeds.some((f) => f.status === 'live' && f.recordsFetched > 0);
+  const liveJobFeedsOk = feeds.some((f) => f.status === 'live' && f.recordsFetched > 0);
   const jobFeedTs = atsFeed?.lastSyncedAt || lastSyncAt;
   const syncAgeHours = (Date.now() - Date.parse(lastSyncAt || '')) / (1000 * 60 * 60);
   const syncIsRecent = Number.isFinite(syncAgeHours) && syncAgeHours <= 36;
@@ -362,24 +349,6 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       source: 'Regional Pay Benchmarks & Live Role Demand',
       isOk: syncIsRecent,
       statusLabel: syncIsRecent ? 'OK' : 'Stale',
-    },
-    {
-      page: 'NICE-to-NHS',
-      tile: 'NICE Technology Appraisals & Guidance',
-      updated: formatTs(niceFeed?.lastSyncedAt || lastSyncAt),
-      cadence: 'Every 24h',
-      source: 'NICE Technology Appraisals Feed',
-      isOk: niceFeed?.status === 'live',
-      statusLabel: niceFeed?.status === 'live' ? 'OK' : 'Fallback',
-    },
-    {
-      page: 'NICE-to-NHS',
-      tile: 'Actual NHS Prescribing & Divergence Chart',
-      updated: formatTs(opFeed?.lastSyncedAt || lastSyncAt),
-      cadence: 'Monthly NHSBSA',
-      source: 'NHSBSA English Prescribing Dataset API',
-      isOk: opFeed?.status === 'live',
-      statusLabel: opFeed?.status === 'live' ? 'OK' : 'Fallback',
     },
     {
       page: 'Scope & Method',
@@ -548,15 +517,6 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 </span>
               </div>
             ))}
-            {latestNiceFeed.length > 0 && (
-              <div className="pt-2 text-[#57544D]">
-                <span className="font-medium text-[#1C1B18]">Latest NICE TAs:</span>{' '}
-                {latestNiceFeed
-                  .slice(0, 3)
-                  .map((i) => i.title)
-                  .join(' · ')}
-              </div>
-            )}
           </div>
         </details>
 
@@ -620,13 +580,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
           <summary className="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-[#FAF9F6] text-xs font-medium text-[#1C1B18]">
             <span className="inline-flex items-center gap-2">
               <ChevronRight className="w-3.5 h-3.5 text-[#78756E] transition-transform group-open:rotate-90" />
-              Visitor Breakdown (Tools, Top Clusters &amp; Drugs)
+              Visitor Breakdown (Tools &amp; Top Clusters)
             </span>
             <span className="font-mono text-[11px] text-[#78756E]">
               {analytics?.totalEvents ?? 0} interactions
             </span>
           </summary>
-          <div className="px-4 py-3 border-t border-[#E5E3DC] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div className="px-4 py-3 border-t border-[#E5E3DC] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
               <h3 className="font-medium text-[#1C1B18] mb-1.5">Views by Tool</h3>
               {analytics &&
@@ -650,19 +610,6 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 <p className="text-[#78756E]">None recorded yet.</p>
               )}
             </div>
-            <div>
-              <h3 className="font-medium text-[#1C1B18] mb-1.5">Most Inspected Drugs</h3>
-              {analytics?.topDrugs.length ? (
-                analytics.topDrugs.map((d) => (
-                  <div key={d.name} className="flex justify-between py-1 border-b border-[#EFECE5]">
-                    <span className="text-[#57544D] truncate pr-2">{d.name}</span>
-                    <span className="font-mono tabular-nums">{d.clicks}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-[#78756E]">None recorded yet.</p>
-              )}
-            </div>
           </div>
         </details>
 
@@ -673,7 +620,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               Newsletter Subscribers ({newsletter?.totalSubscribers ?? 0})
             </span>
             <span className="font-mono text-[11px] text-[#78756E]">
-              Jobs: {newsletter?.byTrack.jobs ?? 0} · NICE: {newsletter?.byTrack['nice-nhs'] ?? 0} · Both:{' '}
+              Jobs: {newsletter?.byTrack.jobs ?? 0} · Forecast: {newsletter?.byTrack.forecast ?? 0} · Both:{' '}
               {newsletter?.byTrack.both ?? 0}
             </span>
           </summary>
@@ -717,7 +664,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               <ChevronRight className="w-3.5 h-3.5 text-[#78756E] transition-transform group-open:rotate-90" />
               GitHub Actions Daily Sync YAML (boundry.space)
             </span>
-            <span className="font-mono text-[11px] text-[#78756E]">06:00 UTC</span>
+            <span className="font-mono text-[11px] text-[#78756E]">06:00 GMT</span>
           </summary>
           <div className="border-t border-[#E5E3DC]">
             <div className="px-4 py-2 bg-[#F3F2EE] flex justify-end">

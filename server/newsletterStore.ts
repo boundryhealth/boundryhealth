@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-export type NewsletterTrack = 'jobs' | 'nice-nhs' | 'both';
+export type NewsletterTrack = 'jobs' | 'forecast' | 'both';
 
 export interface NewsletterSubscriber {
   email: string;
@@ -13,7 +13,7 @@ const DATA_DIR = path.resolve(process.cwd(), '.data');
 const SUBSCRIBERS_FILE = path.join(DATA_DIR, 'newsletter-subscribers.json');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const VALID_TRACKS = new Set<NewsletterTrack>(['jobs', 'nice-nhs', 'both']);
+const VALID_TRACKS = new Set<NewsletterTrack>(['jobs', 'forecast', 'both']);
 
 function readSubscribers(): NewsletterSubscriber[] {
   try {
@@ -71,7 +71,7 @@ export function getNewsletterSummary(): {
   const list = readSubscribers();
   const byTrack: Record<NewsletterTrack, number> = {
     jobs: 0,
-    'nice-nhs': 0,
+    forecast: 0,
     both: 0,
   };
   for (const sub of list) {

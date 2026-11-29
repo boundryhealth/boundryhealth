@@ -1,0 +1,78 @@
+import type { RoleFamily } from '../types/lifeScience';
+
+export function formatGmtDateTime(iso?: string): string {
+  if (!iso) return 'Pending sync';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return 'Pending sync';
+  const datePart = parsed.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'GMT',
+  });
+  const timePart = parsed.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'GMT',
+  });
+  return `${datePart}, ${timePart} GMT`;
+}
+
+export function formatLongGmtDate(iso?: string): string {
+  if (!iso) return 'latest snapshot';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return 'latest snapshot';
+  return parsed.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'GMT',
+  });
+}
+
+export const ROLE_FAMILY_SLUGS: Record<RoleFamily, string> = {
+  'Bioinformatics & AI': 'bioinformatics-ai',
+  'Bioprocess & CGT': 'bioprocess-cgt',
+  'Clinical Trials & Ops': 'clinical-trials-ops',
+  'Regulatory & QA': 'regulatory-qa',
+  'Med Chem & DMPK': 'med-chem-dmpk',
+  'Medical Affairs & HEOR': 'medical-affairs-heor',
+  'MedTech & Diagnostics': 'medtech-diagnostics',
+};
+
+export const SLUG_TO_ROLE_FAMILY: Record<string, RoleFamily> = Object.fromEntries(
+  Object.entries(ROLE_FAMILY_SLUGS).map(([rf, slug]) => [slug, rf as RoleFamily])
+) as Record<string, RoleFamily>;
+
+export interface SalaryBracketDef {
+  slug: string;
+  label: string;
+  shortLabel: string;
+  minGbp: number;
+  maxGbp: number | null;
+}
+
+export const SALARY_BRACKETS: SalaryBracketDef[] = [
+  {
+    slug: 'entry-level-under-35k',
+    label: 'UK Life Science Jobs Under £35,000',
+    shortLabel: 'Under £35,000',
+    minGbp: 0,
+    maxGbp: 34999,
+  },
+  {
+    slug: 'mid-35k-to-55k',
+    label: 'UK Life Science Jobs £35,000 to £55,000',
+    shortLabel: '£35,000 – £55,000',
+    minGbp: 35000,
+    maxGbp: 55000,
+  },
+  {
+    slug: 'senior-55k-plus',
+    label: 'UK Life Science Jobs £55,000+',
+    shortLabel: '£55,000+',
+    minGbp: 55001,
+    maxGbp: null,
+  },
+];

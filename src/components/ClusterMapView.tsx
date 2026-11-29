@@ -1,13 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, Building2, ChevronRight, ExternalLink, MapPin, Search, X } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpDown, Building2, Check, ChevronRight, ExternalLink, MapPin, Search, X } from 'lucide-react';
 import { UK_CLUSTERS } from '../data/clustersAndJobs';
 import { JobVacancy, RoleFamily, SeniorityLevel, SubSector } from '../types/lifeScience';
 import { trackEvent } from '../utils/analyticsClient';
-import { BubbleMetricMode, ClusterAggregate, UKClusterBubbleMap } from './UKClusterBubbleMap';
+import { formatLongGmtDate, formatGmtDateTime, SALARY_BRACKETS } from '../utils/formatSnapshot';
+import { subscribeNewsletter, type SubscriberListPreference } from '../utils/newsletterClient';
+import type { BubbleMetricMode, ClusterAggregate } from './UKClusterBubbleMap';
+
+const UKClusterBubbleMap = lazy(() =>
+  import('./UKClusterBubbleMap').then((mod) => ({ default: mod.UKClusterBubbleMap }))
+);
 
 interface ClusterMapViewProps {
   vacancies: JobVacancy[];
+  lastSyncAt?: string;
+  initialClusterId?: string | null;
+  initialRoleFamily?: RoleFamily | 'All';
+  initialSalarySlug?: string | null;
   onFilteredJobsChange: (jobs: JobVacancy[]) => void;
+  onOpenPrivacy?: () => void;
+  onOpenMethodology?: () => void;
+  onNavigateRoute?: (path: string) => void;
 }
 
 const ROLE_FAMILIES: RoleFamily[] = [
@@ -46,13 +59,21 @@ const PAGE_SIZE = 10;
 
 export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   vacancies,
+  lastSyncAt,
+  initialClusterId = null,
+  initialRoleFamily = 'All',
+  initialSalarySlug = null,
   onFilteredJobsChange,
+  onOpenPrivacy,
+  onOpenMethodology,
+  onNavigateRoute,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedRoleFamily, setSelectedRoleFamily] = useState<RoleFamily | 'All'>('All');
+  const [selectedRoleFamily, setSelectedRoleFamily] = useState<RoleFamily | 'All'>(initialRoleFamily);
   const [selectedSubSector, setSelectedSubSector] = useState<SubSector | 'All'>('All');
   const [selectedSeniority, setSelectedSeniority] = useState<SeniorityLevel | 'All'>('All');
-  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
+  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(initialClusterId);
+  const [selectedSalarySlug, setSelectedSalarySlug] = useState<string | null>(initialSalarySlug);
   const [visaOnly, setVisaOnly] = useState(false);
   const [metricMode, setMetricMode] = useState<BubbleMetricMode>('vacancies');
   const [showGoldenTriangleRing, setShowGoldenTriangleRing] = useState(true);
@@ -61,6 +82,40 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [activeJob, setActiveJob] = useState<JobVacancy | null>(null);
 
+  // Inline Monday newsletter prompt state
+  const [inlineEmail, setInlineEmail] = useState('');
+  const [inlinePref, setInlinePref] = useState<SubscriberListPreference>('Both');
+  const [inlineSubmitting, setInlineSubmitting] = useState(false);
+  const [inlineStatus, setInlineStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setSelectedClusterId(initialClusterId);
+  }, [initialClusterId]);
+
+  useEffect(() => {
+    setSelectedRoleFamily(initialRoleFamily);
+  }, [initialRoleFamily]);
+
+  useEffect(() => {
+    setSelectedSalarySlug(initialSalarySlug);
+  }, [initialSalarySlug]);
+
+  const lastTrackedSearchRef = useRef('');
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2 || trimmed === lastTrackedSearchRef.current) return;
+    const t = setTimeout(() => {
+      lastTrackedSearchRef.current = trimmed;
+      trackEvent('search', trimmed);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const activeSalaryBracket = useMemo(
+    () => SALARY_BRACKETS.find((b) => b.slug === selectedSalarySlug) ?? null,
+    [selectedSalarySlug]
+  );
+
   const jobsWithoutClusterFilter = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return vacancies.filter((job) => {
@@ -68,13 +123,27 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       if (selectedSubSector !== 'All' && job.subSector !== selectedSubSector) return false;
       if (selectedSeniority !== 'All' && job.seniority !== selectedSeniority) return false;
       if (visaOnly && !job.visaSponsorship) return false;
+      if (activeSalaryBracket) {
+        if (job.salaryMinGbp === null || job.salaryMaxGbp === null) return false;
+        const mid = (job.salaryMinGbp + job.salaryMaxGbp) / 2;
+        if (mid < activeSalaryBracket.minGbp) return false;
+        if (activeSalaryBracket.maxGbp !== null && mid > activeSalaryBracket.maxGbp) return false;
+      }
       if (q) {
         const hay = `${job.title} ${job.employer} ${job.clusterName} ${job.skills.join(' ')} ${job.roleFamily}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [vacancies, searchQuery, selectedRoleFamily, selectedSubSector, selectedSeniority, visaOnly]);
+  }, [
+    vacancies,
+    searchQuery,
+    selectedRoleFamily,
+    selectedSubSector,
+    selectedSeniority,
+    visaOnly,
+    activeSalaryBracket,
+  ]);
 
   const filteredJobs = useMemo(() => {
     const base = selectedClusterId
@@ -123,7 +192,10 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   const handleSelectCluster = (clusterId: string | null) => {
     setSelectedClusterId(clusterId);
     if (clusterId) {
-      const name = UK_CLUSTERS.find((c) => c.id === clusterId)?.name ?? clusterId;
+      const name =
+        clusterId === 'unspecified'
+          ? 'Unspecified UK / Remote'
+          : UK_CLUSTERS.find((c) => c.id === clusterId)?.name ?? clusterId;
       trackEvent('cluster_select', name);
     }
   };
@@ -177,6 +249,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     return { counts, maxCount };
   }, [vacancies, selectedClusterId]);
 
+  const unspecifiedCount = useMemo(
+    () => jobsWithoutClusterFilter.filter((j) => j.clusterId === 'unspecified').length,
+    [jobsWithoutClusterFilter]
+  );
+
   const kpis = useMemo(() => {
     const count = filteredJobs.length;
     const uniqueEmployers = new Set(filteredJobs.map((j) => j.employer)).size;
@@ -195,7 +272,14 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
         ? Math.round((filteredJobs.filter((j) => j.visaSponsorship).length / count) * 100)
         : 0;
 
-    return { count, uniqueEmployers, meanDays, medianSalary, visaPct };
+    return {
+      count,
+      uniqueEmployers,
+      meanDays,
+      medianSalary,
+      disclosedCount: salaries.length,
+      visaPct,
+    };
   }, [filteredJobs]);
 
   const selectedCluster = useMemo(
@@ -218,7 +302,32 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     setSelectedSubSector('All');
     setSelectedSeniority('All');
     setSelectedClusterId(null);
+    setSelectedSalarySlug(null);
     setVisaOnly(false);
+  };
+
+  const handleInlineSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInlineStatus(null);
+    setInlineSubmitting(true);
+    try {
+      const sourcePage = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
+      const res = await subscribeNewsletter(inlineEmail, inlinePref, sourcePage);
+      if (!res.ok) {
+        setInlineStatus({ type: 'error', text: res.error || 'Could not subscribe right now.' });
+        return;
+      }
+      setInlineEmail('');
+      setInlineStatus({
+        type: 'success',
+        text:
+          res.status === 'already_confirmed_updated'
+            ? 'Preferences updated for your Boundry UK brief.'
+            : 'Saved. Double opt-in confirmation will verify your address before Monday sends start.',
+      });
+    } finally {
+      setInlineSubmitting(false);
+    }
   };
 
   const hasActiveFilters =
@@ -227,6 +336,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     selectedSubSector !== 'All' ||
     selectedSeniority !== 'All' ||
     selectedClusterId !== null ||
+    selectedSalarySlug !== null ||
     visaOnly;
 
   return (
@@ -235,13 +345,19 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#E5E3DC]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B18] text-balance">
-            UK Life Science Job Cluster Map
+            {selectedCluster
+              ? `${selectedCluster.cluster.name} Life Science Jobs & Salaries`
+              : selectedRoleFamily !== 'All'
+              ? `${selectedRoleFamily} Jobs in the UK`
+              : activeSalaryBracket
+              ? activeSalaryBracket.label
+              : 'UK Life Science Job Cluster Map'}
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Explore where UK biotech, pharma, and medtech employers hire — built for students, graduates, and scientists applying across 16 R&D hubs.
+            Live UK biotech, pharma, and medtech vacancies across 16 R&amp;D hubs, with entry-level share and disclosed advertised salaries.
           </p>
           <p className="mt-1 text-xs font-mono text-[#78756E]">
-            Update cadence: Live job feeds sync every 24 hours
+            Last updated: {formatGmtDateTime(lastSyncAt)} · Daily 06:00 GMT sync
           </p>
         </div>
 
@@ -260,12 +376,14 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
             </div>
           </div>
           <div className="h-8 w-px bg-[#E5E3DC]" aria-hidden="true" />
-          <div>
-            <div className="text-[#78756E]">Median Base</div>
+          <div title="Median of disclosed advertised salaries only; direct ATS boards omit senior bands. See Market Forecast for modelled full-experience bands.">
+            <div className="text-[#78756E]">
+              Median Disclosed <span className="font-mono">(n={kpis.disclosedCount})</span>
+            </div>
             <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
               {kpis.medianSalary > 0
                 ? `£${Math.round(kpis.medianSalary).toLocaleString('en-GB')}`
-                : '—'}
+                : 'Undisclosed'}
             </div>
           </div>
           <div className="h-8 w-px bg-[#E5E3DC]" aria-hidden="true" />
@@ -303,7 +421,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search PyTorch, GMP, Oxford..."
+                placeholder="Search by job title, employer or skill"
                 className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
               />
             </div>
@@ -332,9 +450,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                   <button
                     key={roleFamily}
                     type="button"
-                    onClick={() =>
-                      setSelectedRoleFamily(isSelected ? 'All' : roleFamily)
-                    }
+                    onClick={() => {
+                      const next = isSelected ? 'All' : roleFamily;
+                      setSelectedRoleFamily(next);
+                      trackEvent('filter_change', `role:${next}`);
+                    }}
                     className={`w-full text-left px-3 py-2 rounded-md border transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#EFF4FF] border-[#BFDBFE] text-[#1E3A8A]'
@@ -479,20 +599,48 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 );
               })}
             </div>
+            {unspecifiedCount > 0 && (
+              <div className="mt-3 pt-2.5 border-t border-[#EFECE5]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSelectCluster(selectedClusterId === 'unspecified' ? null : 'unspecified')
+                  }
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
+                    selectedClusterId === 'unspecified'
+                      ? 'bg-[#EFF4FF] text-[#1E3A8A] font-medium'
+                      : 'text-[#57544D] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <span>Unspecified UK / Remote</span>
+                  <span className="font-mono tabular-nums text-[#78756E]">
+                    {unspecifiedCount}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </aside>
 
         {/* Spacious Cartographic Bubble Map Stage */}
         <div className="xl:col-span-8 flex flex-col gap-4">
-          <UKClusterBubbleMap
-            aggregates={clusterAggregates}
-            selectedClusterId={selectedClusterId}
-            onSelectCluster={handleSelectCluster}
-            metricMode={metricMode}
-            onMetricModeChange={setMetricMode}
-            showGoldenTriangleRing={showGoldenTriangleRing}
-            onToggleGoldenTriangleRing={() => setShowGoldenTriangleRing((v) => !v)}
-          />
+          <Suspense
+            fallback={
+              <div className="h-[620px] bg-white border border-[#E5E3DC] rounded-lg flex items-center justify-center text-xs text-[#78756E]">
+                Loading UK cluster map...
+              </div>
+            }
+          >
+            <UKClusterBubbleMap
+              aggregates={clusterAggregates}
+              selectedClusterId={selectedClusterId}
+              onSelectCluster={handleSelectCluster}
+              metricMode={metricMode}
+              onMetricModeChange={setMetricMode}
+              showGoldenTriangleRing={showGoldenTriangleRing}
+              onToggleGoldenTriangleRing={() => setShowGoldenTriangleRing((v) => !v)}
+            />
+          </Suspense>
 
           {/* Selected Cluster Summary Strip (Appears cleanly when a bubble is selected) */}
           {selectedCluster && (
@@ -547,7 +695,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search keywords, role, employer..."
+                placeholder="Search by job title, employer or skill"
                 aria-label="Filter indexed UK vacancies by keyword"
                 className="w-full pl-8 pr-7 py-1.5 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
               />
@@ -709,6 +857,178 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
           </div>
         </>
         )}
+      </section>
+
+      {/* Inline Email Capture Directly Below Map & Vacancy Table */}
+      <section className="bg-white border border-[#E5E3DC] rounded-lg p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm sm:text-base font-semibold text-[#1C1B18]">
+              Every Monday: new graduate roles and salary benchmarks. Free.
+            </h2>
+            <p className="mt-1 text-xs text-[#78756E]">
+              We store your email only to send this brief. Unsubscribe any time. See our{' '}
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  if (onOpenPrivacy) {
+                    e.preventDefault();
+                    onOpenPrivacy();
+                  }
+                }}
+                className="underline text-[#1E40AF] hover:text-[#1D4ED8]"
+              >
+                privacy policy
+              </a>
+              .
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleInlineSignup}
+            className="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+          >
+            <select
+              aria-label="Email list preference"
+              value={inlinePref}
+              onChange={(e) => setInlinePref(e.target.value as SubscriberListPreference)}
+              className="px-3 py-2 text-xs font-medium bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF] cursor-pointer"
+            >
+              <option value="Both">Both</option>
+              <option value="Jobs">Jobs</option>
+              <option value="Forecast">Market Forecast</option>
+            </select>
+            <input
+              type="email"
+              required
+              value={inlineEmail}
+              onChange={(e) => setInlineEmail(e.target.value)}
+              placeholder="you@university.ac.uk or email"
+              className="sm:w-60 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+            />
+            <button
+              type="submit"
+              disabled={inlineSubmitting}
+              className="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {inlineSubmitting ? 'Saving...' : 'Subscribe'}
+            </button>
+          </form>
+        </div>
+
+        {inlineStatus && (
+          <div
+            className={`mt-3 inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-md border ${
+              inlineStatus.type === 'success'
+                ? 'bg-[#FAF9F6] border-[#BBF7D0] text-[#15803D]'
+                : 'bg-[#FAF9F6] border-[#FECACA] text-[#B91C1C]'
+            }`}
+          >
+            {inlineStatus.type === 'success' && <Check className="w-3.5 h-3.5 shrink-0" />}
+            <span>{inlineStatus.text}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Accessible Text Cluster Summary + GEO Citation Block */}
+      <section className="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[#1C1B18]">
+            UK Life Science Hub Breakdown ({formatLongGmtDate(lastSyncAt)})
+          </h2>
+          <div className="text-xs text-[#78756E]">
+            Median disclosed salary reflects advertised GBP bands only; see{' '}
+            <a
+              href="/market-forecast"
+              onClick={(e) => {
+                if (onNavigateRoute) {
+                  e.preventDefault();
+                  onNavigateRoute('/market-forecast');
+                }
+              }}
+              className="text-[#1E40AF] underline"
+            >
+              Market Forecast
+            </a>{' '}
+            for full-experience modelled bands.
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-[#F3F2EE] border-b border-[#E5E3DC] text-[#57544D]">
+                <th className="py-2 px-3">Cluster</th>
+                <th className="py-2 px-3">Region</th>
+                <th className="py-2 px-3 text-right">Open Roles</th>
+                <th className="py-2 px-3 text-right">Entry Share</th>
+                <th className="py-2 px-3 text-right">Disclosed Median</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E3DC]">
+              {clusterAggregates
+                .filter((a) => a.vacancyCount > 0)
+                .sort((a, b) => b.vacancyCount - a.vacancyCount)
+                .map((agg) => (
+                  <tr key={agg.cluster.id} className="hover:bg-[#FAF9F6]">
+                    <td className="py-2 px-3 font-medium text-[#1C1B18]">
+                      {agg.vacancyCount >= 5 ? (
+                        <a
+                          href={`/clusters/${agg.cluster.id}`}
+                          onClick={(e) => {
+                            if (onNavigateRoute) {
+                              e.preventDefault();
+                              onNavigateRoute(`/clusters/${agg.cluster.id}`);
+                            }
+                          }}
+                          className="text-[#1E40AF] hover:underline"
+                        >
+                          {agg.cluster.name}
+                        </a>
+                      ) : (
+                        agg.cluster.name
+                      )}
+                    </td>
+                    <td className="py-2 px-3 text-[#57544D]">{agg.cluster.region}</td>
+                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
+                      {agg.vacancyCount}
+                    </td>
+                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#57544D]">
+                      {agg.juniorSharePct}%
+                    </td>
+                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
+                      {agg.medianSalaryGbp > 0
+                        ? `£${Math.round(agg.medianSalaryGbp).toLocaleString('en-GB')}`
+                        : 'Undisclosed'}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pt-3 border-t border-[#E5E3DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#57544D]">
+          <div>
+            <span className="font-semibold text-[#1C1B18]">Cite this data: </span>
+            Boundry UK Cluster Map ({formatLongGmtDate(lastSyncAt)}),{' '}
+            <span className="font-mono text-[#1C1B18]">https://boundry.space/cluster-map</span> ·{' '}
+            <a href="/data/uk-life-science-clusters.csv" className="text-[#1E40AF] underline">
+              Cluster Aggregates CSV
+            </a>
+          </div>
+          {onOpenMethodology && (
+            <a
+              href="/methodology"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenMethodology();
+              }}
+              className="text-[#1E40AF] font-medium hover:underline shrink-0"
+            >
+              Scope &amp; Method
+            </a>
+          )}
+        </div>
       </section>
 
       {/* Vacancy Detail Drawer */}
