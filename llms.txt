@@ -1,0 +1,37 @@
+# Boundry UK (boundry.space)
+
+> Boundry UK: UK life science jobs, cluster salaries and hiring forecast.
+
+Last updated: 30/11/2026, 01:04 GMT
+Total active UK life science vacancies in snapshot: 188
+Disclosed salary median (live sample n=101): £31,500
+
+## Core Pages
+- [Cluster Map](https://boundry.space/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
+- [Market Forecast](https://boundry.space/market-forecast): Modelled 2025-2035 hiring index, P25-P75 salary benchmarks, and live sample counts.
+- [Scope & Method](https://boundry.space/methodology): Inclusion criteria, 75km Haversine cluster rules, and source coverage.
+
+## Programmatic Cluster, Role & Salary Pages (>= 5 postings)
+- [Cambridge (7 roles)](https://boundry.space/clusters/cambridge)
+- [London (49 roles)](https://boundry.space/clusters/london)
+- [Oxford (6 roles)](https://boundry.space/clusters/oxford)
+- [Stevenage (7 roles)](https://boundry.space/clusters/stevenage)
+- [Manchester (13 roles)](https://boundry.space/clusters/manchester)
+- [Reading & Thames Valley (10 roles)](https://boundry.space/clusters/reading)
+- [Birmingham (6 roles)](https://boundry.space/clusters/birmingham)
+- [Bristol & Bath (6 roles)](https://boundry.space/clusters/bristol)
+- [Glasgow (5 roles)](https://boundry.space/clusters/glasgow)
+- [Bioinformatics & AI (26 roles)](https://boundry.space/roles/bioinformatics-ai)
+- [Bioprocess & CGT (6 roles)](https://boundry.space/roles/bioprocess-cgt)
+- [Clinical Trials & Ops (40 roles)](https://boundry.space/roles/clinical-trials-ops)
+- [Regulatory & QA (12 roles)](https://boundry.space/roles/regulatory-qa)
+- [Med Chem & DMPK (44 roles)](https://boundry.space/roles/med-chem-dmpk)
+- [MedTech & Diagnostics (57 roles)](https://boundry.space/roles/medtech-diagnostics)
+- [Under £35,000 (55 roles)](https://boundry.space/salaries/entry-level-under-35k)
+- [£35,000 – £55,000 (29 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [£55,000+ (17 roles)](https://boundry.space/salaries/senior-55k-plus)
+
+## Public Open Data Downloads
+- [UK Clusters Summary CSV](https://boundry.space/data/uk-life-science-clusters.csv)
+- [UK Salary Benchmarks CSV](https://boundry.space/data/uk-life-science-salary-benchmarks.csv)
+- [Live Snapshot JSON](https://boundry.space/data/live-snapshot.json)
