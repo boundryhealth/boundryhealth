@@ -1,20 +1,20 @@
 {
-  "lastSyncAt": "2026-11-30T09:20:54.236Z",
+  "lastSyncAt": "2026-11-30T09:51:05.710Z",
   "nextScheduledSyncAt": "2026-12-01T06:00:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T09:20:50.757Z",
+      "lastSyncedAt": "2026-11-30T09:51:02.158Z",
       "recordsFetched": 25,
       "note": "Synced 25 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T09:20:50.804Z",
-      "recordsFetched": 35,
-      "note": "Merged 35 live UK NHS biomedical, clinical trial & genomics roles."
+      "lastSyncedAt": "2026-11-30T09:51:02.192Z",
+      "recordsFetched": 34,
+      "note": "Merged 34 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
@@ -26,21 +26,21 @@
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T09:20:50.813Z",
+      "lastSyncedAt": "2026-11-30T09:51:02.200Z",
       "recordsFetched": 125,
       "note": "Merged 125 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T09:20:50.815Z",
+      "lastSyncedAt": "2026-11-30T09:51:02.202Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T09:20:50.815Z",
+      "lastSyncedAt": "2026-11-30T09:51:02.202Z",
       "recordsFetched": 28,
       "note": "Merged 28 live UK roles from Google Jobs (including LinkedIn-indexed posts)."
     }
@@ -664,27 +664,6 @@
       "summary": "Biomedical Scientist Wolverhampton Hospital | Pathology | Fixed Term Maternity Cover | Part Time | Up to £38,000 per annum pro rata depending on exper..."
     },
     {
-      "id": "NHS-5745086",
-      "title": "Biomedical Scientist/Specialist Biomedical Scientist",
-      "employer": "Public Health Wales",
-      "clusterId": "cardiff",
-      "clusterName": "Cardiff",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 40559,
-      "salaryMaxGbp": 48841,
-      "daysOpen": 7,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9028-26-00008",
-      "summary": "An exciting opportunity has arisen to join the Specialist Antimicrobial Chemotherapy Unit (SACU) in Cardiff, delivering specialist services and suppor..."
-    },
-    {
       "id": "NHS-5740525",
       "title": "Biomedical Scientist/Specialist Biomedical Scientist",
       "employer": "North Tees & Hartlepool NHS Foundation Trust",
@@ -704,6 +683,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9345-26-00010",
       "summary": "Advert may close early due to a high volume of applications, The pathology departments at NTH and STH are working collaboratively to develop a joint s..."
+    },
+    {
+      "id": "NHS-5745086",
+      "title": "Biomedical Scientist/Specialist Biomedical Scientist",
+      "employer": "Public Health Wales",
+      "clusterId": "cardiff",
+      "clusterName": "Cardiff",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 40559,
+      "salaryMaxGbp": 48841,
+      "daysOpen": 7,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9028-26-00008",
+      "summary": "An exciting opportunity has arisen to join the Specialist Antimicrobial Chemotherapy Unit (SACU) in Cardiff, delivering specialist services and suppor..."
     },
     {
       "id": "NHS-5702204",
@@ -769,48 +769,6 @@
       "summary": "We are seeking a Biomedical Scientist (Advanced) Band 7 to cover a long term assignment in Birmingham to deliver quality Lead and quality assurance wi..."
     },
     {
-      "id": "NHS-5754923",
-      "title": "Biomedical Scientist",
-      "employer": "Barts Health NHS Trust",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 47951,
-      "salaryMaxGbp": 56863,
-      "daysOpen": 4,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9259-26-00047",
-      "summary": "An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership's (ESEL) Haematology Department. We are looking to ..."
-    },
-    {
-      "id": "NHS-5751297",
-      "title": "Biomedical Scientist",
-      "employer": "UK Health Security Agency",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/K9919-26-00010",
-      "summary": "The Rare and Imported Pathogens Laboratory (RIPL) provide a front-line diagnostic service for the detection of Viral Haemorrhagic Fever viruses (Ebola..."
-    },
-    {
       "id": "NHS-5385024",
       "title": "Specialist Biomedical Scientist",
       "employer": "NHS Professionals Limited",
@@ -830,6 +788,48 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-89321",
       "summary": "We have an exciting opportunity for a Specialist Biomedical Scientist for a Haematology role in South Tees Hospitals NHS Trust to join the Haematology..."
+    },
+    {
+      "id": "NHS-5591987",
+      "title": "Biomedical Scientist Histopathology",
+      "employer": "NHS Professionals Limited",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 81,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-91085",
+      "summary": "We have an exciting opportunity for a Biomedical Scientist in Histopathology at Nottingham University Hospitals NHS Trust to join the Histopathology D..."
+    },
+    {
+      "id": "NHS-5741426",
+      "title": "Biochemistry Biomedical Scientist",
+      "employer": "Barts Health NHS Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 45953,
+      "salaryMaxGbp": 54254,
+      "daysOpen": 10,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9259-26-00025",
+      "summary": "An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership (ESEL) Automated Clinical Biochemistry Department f..."
     },
     {
       "id": "NHS-5756268",
@@ -1210,27 +1210,6 @@
       "summary": "The North East Thames Regional Genetics Service, based at Great Ormond Street Hospital, is seeking a Registered Genetic Counsellor to join our multidi..."
     },
     {
-      "id": "NHS-5721810",
-      "title": "Consultant in Clinical Genetics",
-      "employer": "Royal Devon University Healthcare NHS Foundation Trust",
-      "clusterId": "bristol",
-      "clusterName": "Bristol & Bath",
-      "roleFamily": "Bioinformatics & AI",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 113565,
-      "salaryMaxGbp": 150569,
-      "daysOpen": 12,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "genomics"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C0023-26-1390",
-      "summary": "Shape the future of genomics in the South West. Are you a Consultant in Clinical Genetics, or a Specialty Registrar nearing the end of your training, ..."
-    },
-    {
       "id": "NHS-5709990",
       "title": "Consultant in Clinical Genetics",
       "employer": "Oxford University Hospitals NHS Foundation Trust",
@@ -1250,6 +1229,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9321-26-2090",
       "summary": "We are seeking an enthusiastic, motivated, and dedicated colleague to join the Consultant team at the Oxford Centre for Genomic Medicine, Oxford Unive..."
+    },
+    {
+      "id": "NHS-5721810",
+      "title": "Consultant in Clinical Genetics",
+      "employer": "Royal Devon University Healthcare NHS Foundation Trust",
+      "clusterId": "bristol",
+      "clusterName": "Bristol & Bath",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 113565,
+      "salaryMaxGbp": 150569,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "genomics"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C0023-26-1390",
+      "summary": "Shape the future of genomics in the South West. Are you a Consultant in Clinical Genetics, or a Specialty Registrar nearing the end of your training, ..."
     },
     {
       "id": "NHS-5753749",
@@ -1334,27 +1334,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9200-26-00000",
       "summary": "1. Clinical and Research. Act as a role model for excellence in clinical research Work autonomously to manage his/her caseload of patients, whilst wor..."
-    },
-    {
-      "id": "NHS-5742755",
-      "title": "Clinical Research Nurse",
-      "employer": "Guy's and St Thomas' NHS Foundation Trust",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 47951,
-      "salaryMaxGbp": 56863,
-      "daysOpen": 10,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "research nurse"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9196-26-00010",
-      "summary": "We are looking for an experienced, enthusiastic and motivatedResearch Nurse to join the Urology Research Team within the Oncology and Haematology Clin..."
     },
     {
       "id": "JBL--7368764211310607000",
@@ -6397,27 +6376,6 @@
       "summary": "An opportunity has arisen for an Associate to join a highly regarded intellectual property practice with an established international client base across the life sciences and technology sectors. The firm is recognised fo"
     },
     {
-      "id": "REED-57620714",
-      "title": "Life Science Development Underwriter",
-      "employer": "IPS Group",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Biotech",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 3,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biotechnology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/life-science-development-underwriter/57620714",
-      "summary": "Development Underwriter – Life Sciences Location: Home-Based / UK Wide IPS Group are working closely with a well known Insurer who have an opportunity to join them as a Life Science Development Underwriter. This is an ex"
-    },
-    {
       "id": "REED-57537824",
       "title": "Cell Biology Inside Sales & Applications Specialist",
       "employer": "taylorollinson Ltd",
@@ -6437,6 +6395,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/cell-biology-inside-sales-applications-specialist/57537824",
       "summary": "Cell Biology Inside Sales & Applications Specialist Office based – Buckinghamshire Salary: ~ 35,000 + benefits Are you a Cell Biologist with hands-on laboratory experience looking to take your scientific knowledge into a"
+    },
+    {
+      "id": "REED-57620714",
+      "title": "Life Science Development Underwriter",
+      "employer": "IPS Group",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotechnology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/life-science-development-underwriter/57620714",
+      "summary": "Development Underwriter – Life Sciences Location: Home-Based / UK Wide IPS Group are working closely with a well known Insurer who have an opportunity to join them as a Life Science Development Underwriter. This is an ex"
     },
     {
       "id": "REED-57594057",

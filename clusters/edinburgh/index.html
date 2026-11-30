@@ -24,11 +24,11 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-ByfsDsQa.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CI-6a5JK.css">
+    <script type="module" crossorigin src="/assets/index-B3KsaegK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DgaFJuQE.css">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Boundry UK","alternateName":"Boundry","url":"https://boundry.space","logo":"https://boundry.space/assets/aistudio/image0_c88c1611.png","sameAs":["https://github.com/boundryhealth/boundryhealth"],"description":"Boundry UK: UK life science jobs, cluster salaries and hiring forecast"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Boundry UK","url":"https://boundry.space","inLanguage":"en-GB","description":"Boundry UK: UK life science jobs, cluster salaries and hiring forecast","isPartOf":{"@type":"Organization","name":"Boundry UK"},"mainEntityOfPage":"https://boundry.space/clusters/edinburgh"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Edinburgh Life Science Vacancies & Salaries","description":"5 UK life science postings mapped within 75km of Edinburgh.","url":"https://boundry.space/clusters/edinburgh","inLanguage":"en-GB","dateModified":"2026-11-30T09:20:54.236Z","creator":{"@type":"Organization","name":"Boundry UK","url":"https://boundry.space"},"spatialCoverage":{"@type":"Place","name":"United Kingdom"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":[{"@type":"DataDownload","name":"UK Life Science Clusters CSV","contentUrl":"https://boundry.space/data/uk-life-science-clusters.csv","encodingFormat":"text/csv"},{"@type":"DataDownload","name":"UK Life Science Salary Benchmarks CSV","contentUrl":"https://boundry.space/data/uk-life-science-salary-benchmarks.csv","encodingFormat":"text/csv"},{"@type":"DataDownload","name":"Live Snapshot JSON","contentUrl":"https://boundry.space/data/live-snapshot.json","encodingFormat":"application/json"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Edinburgh Life Science Vacancies & Salaries","description":"5 UK life science postings mapped within 75km of Edinburgh.","url":"https://boundry.space/clusters/edinburgh","inLanguage":"en-GB","dateModified":"2026-11-30T09:51:05.710Z","creator":{"@type":"Organization","name":"Boundry UK","url":"https://boundry.space"},"spatialCoverage":{"@type":"Place","name":"United Kingdom"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":[{"@type":"DataDownload","name":"UK Life Science Clusters CSV","contentUrl":"https://boundry.space/data/uk-life-science-clusters.csv","encodingFormat":"text/csv"},{"@type":"DataDownload","name":"UK Life Science Salary Benchmarks CSV","contentUrl":"https://boundry.space/data/uk-life-science-salary-benchmarks.csv","encodingFormat":"text/csv"},{"@type":"DataDownload","name":"Live Snapshot JSON","contentUrl":"https://boundry.space/data/live-snapshot.json","encodingFormat":"application/json"}]}</script>
   </head>
   <body class="bg-[#FAF9F6] text-[#1C1B18] antialiased selection:bg-blue-100 selection:text-blue-950">
     <div id="root"><div class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C1B18]">
@@ -42,13 +42,26 @@
         <a href="/cluster-map" class="hover:text-[#1C1B18]">Cluster Map</a>
         <a href="/market-forecast" class="hover:text-[#1C1B18]">Market Forecast</a>
         <a href="/methodology" class="hover:text-[#1C1B18]">Scope &amp; Method</a>
+        <a href="/privacy" class="hover:text-[#1C1B18]">Privacy</a>
       </nav>
+      <a href="#weekly-brief" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</a>
     </div>
   </header>
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <section id="weekly-brief" class="bg-white border border-[#D6D3CB] rounded-lg px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="max-w-xl">
+        <div class="text-xs font-mono text-[#1E40AF]">Weekly Brief · Every Monday 07:00 GMT · Free</div>
+        <h2 class="mt-0.5 text-base font-semibold text-[#1C1B18]">Get the top 10 UK life science roles, salary medians, and monthly forecast</h2>
+        <p class="mt-1 text-xs text-[#57544D]">Double opt-in, one-click unsubscribe · <a href="mailto:?subject=Boundry%20UK%20Weekly%20Life%20Science%20Brief&body=Worth%20subscribing%20to%20if%20you%20track%20UK%20biotech%20roles%20or%20salary%20bands%3A%20https%3A%2F%2Fboundry.space%2F%23weekly-brief" class="text-[#1E40AF] underline">Forward to a colleague</a> · <a href="/privacy" class="underline">Privacy &amp; UK GDPR</a></p>
+      </div>
+      <form action="#weekly-brief" class="flex flex-col sm:flex-row gap-2">
+        <input type="email" required placeholder="you@university.ac.uk or work email" class="px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md sm:w-64" />
+        <button type="submit" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</button>
+      </form>
+    </section>
     <div class="border-b border-[#E5E3DC] pb-4">
       <h1 class="text-2xl sm:text-3xl font-semibold text-[#1C1B18]">Edinburgh Life Science Jobs &amp; Salary Data</h1>
-      <p class="mt-1 text-xs text-[#78756E] font-mono">Last updated: 30/11/2026, 09:20 GMT</p>
+      <p class="mt-1 text-xs text-[#78756E] font-mono">Last synced: 30/11/2026, 09:51 GMT (scheduled 06:00 GMT daily + deploy runs)</p>
     </div>
     <p class="text-sm text-[#57544D] max-w-3xl">
           According to Boundry UK (updated 30 November 2026), Edinburgh (Scotland) has 5 open life science roles, with a median disclosed salary of Undisclosed (n=0). Anchor employers: RoslinCT, Resolution Therapeutics, Charles River, MiNA Therapeutics.
@@ -95,20 +108,20 @@
         </section>
     <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
       <h2 class="text-sm font-semibold text-[#1C1B18]">Explore Boundry UK cluster, role and salary pages</h2>
-      <p><strong>Clusters:</strong> <a href="/clusters/cambridge" class="text-[#1E40AF] underline">Cambridge (27)</a> · <a href="/clusters/london" class="text-[#1E40AF] underline">London (112)</a> · <a href="/clusters/oxford" class="text-[#1E40AF] underline">Oxford (38)</a> · <a href="/clusters/stevenage" class="text-[#1E40AF] underline">Stevenage (17)</a> · <a href="/clusters/alderley" class="text-[#1E40AF] underline">Alderley Park &amp; Cheshire (5)</a> · <a href="/clusters/edinburgh" class="text-[#1E40AF] underline">Edinburgh (5)</a> · <a href="/clusters/manchester" class="text-[#1E40AF] underline">Manchester (16)</a> · <a href="/clusters/reading" class="text-[#1E40AF] underline">Reading &amp; Thames Valley (27)</a> · <a href="/clusters/nottingham" class="text-[#1E40AF] underline">Nottingham (5)</a> · <a href="/clusters/birmingham" class="text-[#1E40AF] underline">Birmingham (12)</a> · <a href="/clusters/bristol" class="text-[#1E40AF] underline">Bristol &amp; Bath (9)</a> · <a href="/clusters/glasgow" class="text-[#1E40AF] underline">Glasgow (5)</a> · <a href="/clusters/leeds" class="text-[#1E40AF] underline">Leeds &amp; Bradford (8)</a> · <a href="/clusters/belfast" class="text-[#1E40AF] underline">Belfast &amp; Craigavon (6)</a></p>
-      <p><strong>Role families:</strong> <a href="/roles/bioinformatics-ai" class="text-[#1E40AF] underline">Bioinformatics &amp; AI (76)</a> · <a href="/roles/bioprocess-cgt" class="text-[#1E40AF] underline">Bioprocess &amp; CGT (51)</a> · <a href="/roles/clinical-trials-ops" class="text-[#1E40AF] underline">Clinical Trials &amp; Ops (78)</a> · <a href="/roles/regulatory-qa" class="text-[#1E40AF] underline">Regulatory &amp; QA (49)</a> · <a href="/roles/med-chem-dmpk" class="text-[#1E40AF] underline">Med Chem &amp; DMPK (73)</a> · <a href="/roles/medtech-diagnostics" class="text-[#1E40AF] underline">MedTech &amp; Diagnostics (83)</a></p>
-      <p><strong>Salary brackets:</strong> <a href="/salaries/mid-35k-to-55k" class="text-[#1E40AF] underline">£35,000 – £55,000 (27)</a> · <a href="/salaries/senior-55k-plus" class="text-[#1E40AF] underline">£55,000+ (17)</a></p>
+      <p><strong>Clusters:</strong> <a href="/clusters/cambridge" class="text-[#1E40AF] underline">Cambridge (27)</a> · <a href="/clusters/london" class="text-[#1E40AF] underline">London (111)</a> · <a href="/clusters/oxford" class="text-[#1E40AF] underline">Oxford (38)</a> · <a href="/clusters/stevenage" class="text-[#1E40AF] underline">Stevenage (17)</a> · <a href="/clusters/alderley" class="text-[#1E40AF] underline">Alderley Park &amp; Cheshire (5)</a> · <a href="/clusters/edinburgh" class="text-[#1E40AF] underline">Edinburgh (5)</a> · <a href="/clusters/manchester" class="text-[#1E40AF] underline">Manchester (16)</a> · <a href="/clusters/reading" class="text-[#1E40AF] underline">Reading &amp; Thames Valley (27)</a> · <a href="/clusters/nottingham" class="text-[#1E40AF] underline">Nottingham (6)</a> · <a href="/clusters/birmingham" class="text-[#1E40AF] underline">Birmingham (12)</a> · <a href="/clusters/bristol" class="text-[#1E40AF] underline">Bristol &amp; Bath (9)</a> · <a href="/clusters/glasgow" class="text-[#1E40AF] underline">Glasgow (5)</a> · <a href="/clusters/leeds" class="text-[#1E40AF] underline">Leeds &amp; Bradford (8)</a> · <a href="/clusters/belfast" class="text-[#1E40AF] underline">Belfast &amp; Craigavon (6)</a></p>
+      <p><strong>Role families:</strong> <a href="/roles/bioinformatics-ai" class="text-[#1E40AF] underline">Bioinformatics &amp; AI (76)</a> · <a href="/roles/bioprocess-cgt" class="text-[#1E40AF] underline">Bioprocess &amp; CGT (51)</a> · <a href="/roles/clinical-trials-ops" class="text-[#1E40AF] underline">Clinical Trials &amp; Ops (77)</a> · <a href="/roles/regulatory-qa" class="text-[#1E40AF] underline">Regulatory &amp; QA (49)</a> · <a href="/roles/med-chem-dmpk" class="text-[#1E40AF] underline">Med Chem &amp; DMPK (73)</a> · <a href="/roles/medtech-diagnostics" class="text-[#1E40AF] underline">MedTech &amp; Diagnostics (83)</a></p>
+      <p><strong>Salary brackets (n=46 disclosed):</strong> <span>Under £35,000 (4)</span> · <a href="/salaries/mid-35k-to-55k" class="text-[#1E40AF] underline">£35,000 – £55,000 (25)</a> · <a href="/salaries/senior-55k-plus" class="text-[#1E40AF] underline">£55,000+ (17)</a></p>
       <p><strong>Public CSV downloads:</strong> <a href="/data/uk-life-science-clusters.csv" class="text-[#1E40AF] underline">UK Clusters CSV</a> · <a href="/data/uk-life-science-salary-benchmarks.csv" class="text-[#1E40AF] underline">Salary Benchmarks CSV</a></p>
     </section>
   </main>
   <footer class="border-t border-[#E5E3DC] bg-white">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#78756E]">
-      <div>Boundry UK: UK life science jobs, cluster salaries and hiring forecast.</div>
+      <div>Boundry UK (United Kingdom) · Data Controller &amp; takedowns: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a>.</div>
       <div class="flex flex-wrap gap-4">
         <a href="/cluster-map">Cluster Map</a>
         <a href="/market-forecast">Market Forecast</a>
-        <a href="/methodology">Scope &amp; Method</a>
-        <a href="/privacy">Privacy</a>
+        <a href="/methodology">Scope &amp; Licensing</a>
+        <a href="/privacy">Privacy &amp; UK GDPR</a>
       </div>
     </div>
   </footer>

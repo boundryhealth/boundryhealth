@@ -1,6 +1,6 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
 cambridge,Cambridge,East of England,27,4,60570,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
-london,London,Greater London,112,13,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
+london,London,Greater London,111,12,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
 oxford,Oxford,South East,38,5,40500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
 stevenage,Stevenage,East of England,17,2,73279,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
 alderley,Alderley Park & Cheshire,North West,5,2,37750,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
@@ -8,11 +8,11 @@ edinburgh,Edinburgh,Scotland,5,0,,RoslinCT; Resolution Therapeutics; Charles Riv
 manchester,Manchester,North West,16,3,80000,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
 reading,Reading & Thames Valley,South East,27,0,,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
 dundee,Dundee,Scotland,0,0,,Recursion / Exscientia UK; Ubiquigent; Concept Life Sciences; Cellexus
-nottingham,Nottingham,East Midlands,5,0,,Sygnature Discovery; Quotient Sciences; Source BioScience
+nottingham,Nottingham,East Midlands,6,0,,Sygnature Discovery; Quotient Sciences; Source BioScience
 birmingham,Birmingham,West Midlands,12,2,45279,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
 bristol,Bristol & Bath,South West,9,3,52951,Carbometrics; Rosa Biotech; Imophoron; CytoSeek
 glasgow,Glasgow,Scotland,5,0,,Thermo Fisher Inchinnan; BioClavis; Precision Medicine Scotland
 leeds,Leeds & Bradford,Yorkshire,8,0,,DePuy Synthes (J&J); Tissue Regenix; LabCorp Leeds
 belfast,Belfast & Craigavon,Northern Ireland,6,0,,Almac Group; Randox Laboratories; Fusion Antibodies
 cardiff,Cardiff,Wales,1,1,44700,CatSci; Simbec-Orion; PCI Pharma Services
-unspecified,Unspecified UK / Remote,UK-wide,121,13,39000,National / Remote
+unspecified,Unspecified UK / Remote,UK-wide,120,12,39548,National / Remote
