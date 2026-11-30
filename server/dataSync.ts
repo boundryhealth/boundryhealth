@@ -781,6 +781,8 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
     'pharmaceutical',
     'bioprocess',
   ];
+  const joobleProxyUrl = process.env.JOOBLE_PROXY_URL?.trim();
+  const joobleProxySecret = process.env.JOOBLE_PROXY_SECRET?.trim();
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
   let callsMade = 0;
@@ -789,19 +791,25 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
   for (const kw of queries) {
     for (const page of ['1', '2']) {
       try {
-        const endpoints = [
-          `https://uk.jooble.org/api/${encodeURIComponent(joobleKey)}`,
-          `https://jooble.org/api/${encodeURIComponent(joobleKey)}`,
-        ];
+        const endpoints = joobleProxyUrl
+          ? [joobleProxyUrl]
+          : [
+              `https://uk.jooble.org/api/${encodeURIComponent(joobleKey)}`,
+              `https://jooble.org/api/${encodeURIComponent(joobleKey)}`,
+            ];
         let res: Response | null = null;
         for (const url of endpoints) {
           callsMade += 1;
+          const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          };
+          if (joobleProxyUrl && joobleProxySecret) {
+            headers.Authorization = `Bearer ${joobleProxySecret}`;
+          }
           const attempt = await fetchWithTimeout(url, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
+            headers,
             body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page }),
           });
           if (attempt.ok) {
