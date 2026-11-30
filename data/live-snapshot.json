@@ -1,46 +1,46 @@
 {
-  "lastSyncAt": "2026-11-30T01:20:10.876Z",
+  "lastSyncAt": "2026-11-30T01:28:56.526Z",
   "nextScheduledSyncAt": "2026-11-30T06:00:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:20:07.709Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.664Z",
       "recordsFetched": 25,
       "note": "Synced 25 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:20:07.735Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.702Z",
       "recordsFetched": 35,
       "note": "Merged 35 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T01:20:07.737Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.703Z",
       "recordsFetched": 0,
-      "note": "Jooble blocked server IP with Cloudflare 403; Direct ATS, NHS Jobs & Reed cover UK roles."
+      "note": "JOOBLE_API_KEY configured; awaiting reachable network response."
     },
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:20:07.739Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.706Z",
       "recordsFetched": 126,
       "note": "Merged 126 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T01:20:07.740Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.707Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:20:07.740Z",
+      "lastSyncedAt": "2026-11-30T01:28:51.707Z",
       "recordsFetched": 27,
       "note": "Merged 27 live UK roles from Google Jobs (including LinkedIn-indexed posts)."
     }
@@ -56,8 +56,8 @@
     },
     {
       "provider": "Jooble UK Life Science API",
-      "callsThisMonth": 37,
-      "callsTotal": 37,
+      "callsThisMonth": 51,
+      "callsTotal": 51,
       "quotaLimit": "Free tier (~100–500 calls/day)",
       "guardNote": "Cloudflare WAF blocks datacenter IPs; requires IP allowlist or proxy",
       "riskLevel": "watch"
@@ -149,7 +149,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 48,
+      "daysOpen": 49,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -254,7 +254,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 26,
+      "daysOpen": 27,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -622,46 +622,25 @@
       "summary": "Direct UK opening indexed from Owkin's public Ashby ATS board (UK)."
     },
     {
-      "id": "NHS-5745362",
+      "id": "NHS-5746367",
       "title": "Biomedical Scientist",
-      "employer": "Nuffield Health",
-      "clusterId": "birmingham",
-      "clusterName": "Birmingham",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 6,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/E0302-26-00023",
-      "summary": "Biomedical Scientist Wolverhampton Hospital | Pathology | Fixed Term Maternity Cover | Part Time | Up to £38,000 per annum pro rata depending on exper..."
-    },
-    {
-      "id": "NHS-5740525",
-      "title": "Biomedical Scientist/Specialist Biomedical Scientist",
-      "employer": "North Tees & Hartlepool NHS Foundation Trust",
+      "employer": "Royal Cornwall Hospitals Trust",
       "clusterId": "unspecified",
       "clusterName": "Unspecified UK / Remote",
       "roleFamily": "MedTech & Diagnostics",
       "subSector": "Research Inst.",
       "seniority": "Mid",
       "salaryMinGbp": 32073,
-      "salaryMaxGbp": 48117,
-      "daysOpen": 10,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 5,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9345-26-00010",
-      "summary": "Advert may close early due to a high volume of applications, The pathology departments at NTH and STH are working collaboratively to develop a joint s..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9156-8306388",
+      "summary": "The Royal Cornwall Hospitals NHS Trust is looking for a highly motivated and experienced Biomedical Scientist to join our busy, friendly and professio..."
     },
     {
       "id": "NHS-5745086",
@@ -685,88 +664,67 @@
       "summary": "An exciting opportunity has arisen to join the Specialist Antimicrobial Chemotherapy Unit (SACU) in Cardiff, delivering specialist services and suppor..."
     },
     {
-      "id": "NHS-5746367",
-      "title": "Biomedical Scientist",
-      "employer": "Royal Cornwall Hospitals Trust",
+      "id": "NHS-5740525",
+      "title": "Biomedical Scientist/Specialist Biomedical Scientist",
+      "employer": "North Tees & Hartlepool NHS Foundation Trust",
       "clusterId": "unspecified",
       "clusterName": "Unspecified UK / Remote",
       "roleFamily": "MedTech & Diagnostics",
       "subSector": "Research Inst.",
       "seniority": "Mid",
       "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 5,
+      "salaryMaxGbp": 48117,
+      "daysOpen": 10,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9156-8306388",
-      "summary": "The Royal Cornwall Hospitals NHS Trust is looking for a highly motivated and experienced Biomedical Scientist to join our busy, friendly and professio..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9345-26-00010",
+      "summary": "Advert may close early due to a high volume of applications, The pathology departments at NTH and STH are working collaboratively to develop a joint s..."
     },
     {
-      "id": "NHS-5702204",
-      "title": "Biomedical Scientist Mircrobiology",
-      "employer": "NHS Professionals Limited",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 27,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-92067",
-      "summary": "We have an exciting opportunity for a Biomedical Scientist Microbiology at Buckinghamshire Healthcare NHS Trust to join the Microbiology Department at..."
-    },
-    {
-      "id": "NHS-5751572",
-      "title": "Biomedical Scientist, Histology",
-      "employer": "University Hospitals Coventry and Warwickshire NHS Trust",
+      "id": "NHS-5745362",
+      "title": "Biomedical Scientist",
+      "employer": "Nuffield Health",
       "clusterId": "birmingham",
       "clusterName": "Birmingham",
       "roleFamily": "MedTech & Diagnostics",
       "subSector": "Research Inst.",
       "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 4,
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9218-26-00036",
-      "summary": "Coventry and Warwickshire Pathology Services (CWPS) offer a range of diagnostics tests across a number of departments. The Cellular Pathology service ..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/E0302-26-00023",
+      "summary": "Biomedical Scientist Wolverhampton Hospital | Pathology | Fixed Term Maternity Cover | Part Time | Up to £38,000 per annum pro rata depending on exper..."
     },
     {
-      "id": "NHS-5751297",
-      "title": "Biomedical Scientist",
-      "employer": "UK Health Security Agency",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "MedTech & Diagnostics",
+      "id": "NHS-5742982",
+      "title": "Biomedical Scientist Quality Lead",
+      "employer": "Honeybeerecruitment.com Ltd. trading as Military Medical Personnel (MMP)",
+      "clusterId": "birmingham",
+      "clusterName": "Birmingham",
+      "roleFamily": "Regulatory & QA",
       "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 5,
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 9,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/K9919-26-00010",
-      "summary": "The Rare and Imported Pathogens Laboratory (RIPL) provide a front-line diagnostic service for the detection of Viral Haemorrhagic Fever viruses (Ebola..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/Q0004-26-00002",
+      "summary": "We are seeking a Biomedical Scientist (Advanced) Band 7 to cover a long term assignment in Birmingham to deliver quality Lead and quality assurance wi..."
     },
     {
       "id": "NHS-5754923",
@@ -788,6 +746,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9259-26-00047",
       "summary": "An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership's (ESEL) Haematology Department. We are looking to ..."
+    },
+    {
+      "id": "NHS-5751297",
+      "title": "Biomedical Scientist",
+      "employer": "UK Health Security Agency",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32073,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/K9919-26-00010",
+      "summary": "The Rare and Imported Pathogens Laboratory (RIPL) provide a front-line diagnostic service for the detection of Viral Haemorrhagic Fever viruses (Ebola..."
     },
     {
       "id": "NHS-5385024",
@@ -830,6 +809,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-91085",
       "summary": "We have an exciting opportunity for a Biomedical Scientist in Histopathology at Nottingham University Hospitals NHS Trust to join the Histopathology D..."
+    },
+    {
+      "id": "NHS-5741426",
+      "title": "Biochemistry Biomedical Scientist",
+      "employer": "Barts Health NHS Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 45953,
+      "salaryMaxGbp": 54254,
+      "daysOpen": 10,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9259-26-00025",
+      "summary": "An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership (ESEL) Automated Clinical Biochemistry Department f..."
     },
     {
       "id": "NHS-5756268",
@@ -1052,7 +1052,7 @@
       "seniority": "Senior",
       "salaryMinGbp": 66274,
       "salaryMaxGbp": 73496,
-      "daysOpen": 4,
+      "daysOpen": 5,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1262,7 +1262,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 3,
+      "daysOpen": 4,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
