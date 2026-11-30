@@ -4,6 +4,7 @@ import type { ApiUsageItem, LiveFeedStatus } from '../../server/dataSync';
 import type { NewsletterSubscriber, NewsletterTrack } from '../../server/newsletterStore';
 import { downloadCsv } from '../utils/exportCsv';
 import { formatGmtDateTime } from '../utils/formatSnapshot';
+import { isSupabaseConfigured, SUPABASE_URL } from '../lib/supabaseClient';
 
 interface AnalyticsSummary {
   totalViews: number;
@@ -28,9 +29,7 @@ interface NewsletterSummary {
   subscribers: SubscriberRow[];
 }
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
-const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
-const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const HAS_SUPABASE = isSupabaseConfigured;
 
 interface AnalyticsAndPipelineViewProps {
   feeds: LiveFeedStatus[];
