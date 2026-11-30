@@ -12,15 +12,25 @@ interface AnalyticsSummary {
   csvExports: number;
   viewsByModule: Record<string, number>;
   topClusters: { name: string; clicks: number }[];
+  topSearches?: { term: string; count: number }[];
   dailySeries: { date: string; views: number; exports: number }[];
   lastUpdatedAt: string;
 }
 
+interface SubscriberRow extends NewsletterSubscriber {
+  confirmed?: boolean;
+}
+
 interface NewsletterSummary {
   totalSubscribers: number;
+  confirmedCount?: number;
   byTrack: Record<NewsletterTrack, number>;
-  subscribers: NewsletterSubscriber[];
+  subscribers: SubscriberRow[];
 }
+
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
+const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 interface AnalyticsAndPipelineViewProps {
   feeds: LiveFeedStatus[];
@@ -72,10 +82,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   onRefreshSync,
   onExitHiddenView,
 }) => {
-  // Bearer token held strictly in React memory (never persisted to localStorage/sessionStorage)
+  // Bearer token / passcode held strictly in React memory (never persisted to localStorage/sessionStorage)
   const [ownerToken, setOwnerToken] = useState<string | null>(null);
+  const [backendMode, setBackendMode] = useState<'loading' | 'express' | 'supabase' | 'unconfigured'>('loading');
   const [authStatus, setAuthStatus] = useState<{ needsSetup: boolean; envConfigured: boolean } | null>(null);
-  const [isStaticHost, setIsStaticHost] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -90,16 +100,61 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       .then(async (res) => {
         const ct = res.headers.get('content-type') || '';
         if (!res.ok || !ct.includes('application/json')) {
-          setIsStaticHost(true);
+          if (HAS_SUPABASE) {
+            setBackendMode('supabase');
+            setAuthStatus({ needsSetup: false, envConfigured: true });
+          } else {
+            setBackendMode('unconfigured');
+          }
           return;
         }
         const data = (await res.json()) as { needsSetup: boolean; envConfigured: boolean };
+        setBackendMode('express');
         setAuthStatus(data);
       })
-      .catch(() => setIsStaticHost(true));
+      .catch(() => {
+        if (HAS_SUPABASE) {
+          setBackendMode('supabase');
+          setAuthStatus({ needsSetup: false, envConfigured: true });
+        } else {
+          setBackendMode('unconfigured');
+        }
+      });
   }, []);
 
+  const fetchSupabaseOwnerAnalytics = async (passcode: string) => {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/owner-analytics`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ passcode }),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      analytics?: AnalyticsSummary;
+      newsletter?: NewsletterSummary;
+    };
+    if (!res.ok || !json.ok || !json.analytics || !json.newsletter) {
+      throw new Error(json.error || 'Authentication failed.');
+    }
+    setAnalytics(json.analytics);
+    setNewsletter(json.newsletter);
+  };
+
   const loadAnalytics = async (token: string) => {
+    if (backendMode === 'supabase') {
+      try {
+        await fetchSupabaseOwnerAnalytics(token);
+      } catch (err) {
+        setOwnerToken(null);
+        setAuthError(err instanceof Error ? err.message : 'Session expired. Please sign in again.');
+      }
+      return;
+    }
     try {
       const [resAnalytics, resSubs] = await Promise.all([
         fetch('/api/analytics/summary', { headers: { Authorization: `Bearer ${token}` } }),
@@ -122,16 +177,23 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   };
 
   useEffect(() => {
-    if (ownerToken) {
+    if (ownerToken && backendMode === 'express') {
       void loadAnalytics(ownerToken);
     }
-  }, [ownerToken]);
+  }, [ownerToken, backendMode]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
     setAuthSubmitting(true);
     try {
+      if (backendMode === 'supabase') {
+        const entered = passcodeInput;
+        await fetchSupabaseOwnerAnalytics(entered);
+        setPasscodeInput('');
+        setOwnerToken(entered);
+        return;
+      }
       const endpoint = authStatus?.needsSetup ? '/api/owner/setup' : '/api/owner/login';
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -146,8 +208,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       setPasscodeInput('');
       setOwnerToken(json.token);
       setAuthStatus((prev) => (prev ? { ...prev, needsSetup: false } : prev));
-    } catch {
-      setAuthError('Network error while verifying passcode.');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Network error while verifying passcode.'
+      );
     } finally {
       setAuthSubmitting(false);
     }
@@ -157,7 +221,9 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     if (!ownerToken) return;
     setSyncing(true);
     try {
-      await onRefreshSync(ownerToken);
+      if (backendMode === 'express') {
+        await onRefreshSync(ownerToken);
+      }
       await loadAnalytics(ownerToken);
     } finally {
       setSyncing(false);
@@ -183,14 +249,14 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     return `in ${hours}h ${mins}m`;
   };
 
-  if (isStaticHost) {
+  if (backendMode === 'unconfigured') {
     return (
       <div className="max-w-lg mx-auto my-8 bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-4">
         <div className="flex items-start justify-between gap-4 pb-3 border-b border-[#E5E3DC]">
           <div>
             <div className="text-xs font-mono text-[#78756E]">Static GitHub Pages · boundry.space</div>
             <h1 className="text-lg font-semibold text-[#1C1B18] mt-1">
-              Owner Analytics Requires Node Host
+              Connect Supabase for Live Owner Analytics
             </h1>
           </div>
           <Lock className="w-4 h-4 text-[#78756E] shrink-0 mt-1" />
@@ -213,15 +279,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
 
         <div className="space-y-2 text-xs text-[#57544D] leading-relaxed">
           <p>
-            GitHub Pages serves static files only, so passcode login, visitor counters, and live
-            newsletter exports cannot run directly on static GitHub Pages.
-          </p>
-          <p>
-            To open live Owner Analytics right now, use your Node-hosted server URL at{' '}
-            <span className="font-mono text-[#1C1B18]">/#/owner-analytics</span>, or deploy this
-            repo on a Node host (Render / Railway / Fly.io running{' '}
-            <span className="font-mono text-[#1C1B18]">npm start</span>) and point{' '}
-            <span className="font-mono text-[#1C1B18]">boundry.space</span> there.
+            To unlock live Owner Analytics right here at{' '}
+            <span className="font-mono text-[#1C1B18]">boundry.space/#/owner-analytics</span>, add{' '}
+            <span className="font-mono text-[#1C1B18]">VITE_SUPABASE_URL</span> and{' '}
+            <span className="font-mono text-[#1C1B18]">VITE_SUPABASE_ANON_KEY</span> to GitHub
+            Repository Secrets, deploy the{' '}
+            <span className="font-mono text-[#1C1B18]">owner-analytics</span> Edge Function in
+            Supabase, and re-run the GitHub Actions build.
           </p>
         </div>
 
@@ -381,7 +445,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1C1B18] text-white rounded-md hover:bg-[#3E3C37] disabled:opacity-60 transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Run Live Sync'}
+            {syncing
+              ? backendMode === 'supabase'
+                ? 'Refreshing...'
+                : 'Syncing...'
+              : backendMode === 'supabase'
+              ? 'Refresh Analytics'
+              : 'Run Live Sync'}
           </button>
           <button
             type="button"
@@ -586,7 +656,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               {analytics?.totalEvents ?? 0} interactions
             </span>
           </summary>
-          <div className="px-4 py-3 border-t border-[#E5E3DC] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="px-4 py-3 border-t border-[#E5E3DC] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
               <h3 className="font-medium text-[#1C1B18] mb-1.5">Views by Tool</h3>
               {analytics &&
@@ -610,6 +680,19 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 <p className="text-[#78756E]">None recorded yet.</p>
               )}
             </div>
+            <div>
+              <h3 className="font-medium text-[#1C1B18] mb-1.5">Top Searches</h3>
+              {analytics?.topSearches?.length ? (
+                analytics.topSearches.map((s) => (
+                  <div key={s.term} className="flex justify-between py-1 border-b border-[#EFECE5]">
+                    <span className="text-[#57544D]">{s.term}</span>
+                    <span className="font-mono tabular-nums">{s.count}</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-[#78756E]">None recorded yet.</p>
+              )}
+            </div>
           </div>
         </details>
 
@@ -617,7 +700,11 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
           <summary className="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-[#FAF9F6] text-xs font-medium text-[#1C1B18]">
             <span className="inline-flex items-center gap-2">
               <ChevronRight className="w-3.5 h-3.5 text-[#78756E] transition-transform group-open:rotate-90" />
-              Newsletter Subscribers ({newsletter?.totalSubscribers ?? 0})
+              Newsletter Subscribers ({newsletter?.totalSubscribers ?? 0}
+              {typeof newsletter?.confirmedCount === 'number'
+                ? ` · ${newsletter.confirmedCount} Confirmed`
+                : ''}
+              )
             </span>
             <span className="font-mono text-[11px] text-[#78756E]">
               Jobs: {newsletter?.byTrack.jobs ?? 0} · Forecast: {newsletter?.byTrack.forecast ?? 0} · Both:{' '}
@@ -632,8 +719,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                   onClick={() =>
                     downloadCsv(
                       'boundry-newsletter-subscribers.csv',
-                      ['Email', 'Track', 'Subscribed At'],
-                      newsletter.subscribers.map((s) => [s.email, s.track, s.subscribedAt])
+                      ['Email', 'Track', 'Status', 'Subscribed At'],
+                      newsletter.subscribers.map((s) => [
+                        s.email,
+                        s.track,
+                        s.confirmed === false ? 'Pending' : 'Confirmed',
+                        s.subscribedAt,
+                      ])
                     )
                   }
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#D6D3CB] rounded text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer"
@@ -646,6 +738,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                     <div key={sub.email} className="py-1.5 flex justify-between gap-3">
                       <span className="font-medium text-[#1C1B18]">{sub.email}</span>
                       <span className="font-mono text-[#78756E]">
+                        {sub.confirmed === false ? 'pending · ' : 'confirmed · '}
                         {sub.track} · {sub.subscribedAt.slice(0, 10)}
                       </span>
                     </div>

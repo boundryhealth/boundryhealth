@@ -7,7 +7,7 @@
 //   NEWSLETTER_FROM_EMAIL (e.g. "Boundry UK <brief@boundry.space>")
 //   WEBHOOK_SECRET (optional shared secret header x-webhook-secret)
 
-import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 
 interface WebhookPayload {
   record?: {
@@ -26,7 +26,7 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
