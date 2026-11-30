@@ -1,6 +1,9 @@
 name: Daily UK Life Science Data Sync
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     - cron: '0 6 * * *' # Runs automatically every day at 06:00 GMT
   workflow_dispatch:
