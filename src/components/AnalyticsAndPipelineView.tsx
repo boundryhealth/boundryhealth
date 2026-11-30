@@ -127,19 +127,18 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
       body: JSON.stringify({ passcode }),
     });
     const json = (await res.json().catch(() => ({}))) as {
       ok?: boolean;
       error?: string;
+      message?: string;
       analytics?: AnalyticsSummary;
       newsletter?: NewsletterSummary;
     };
     if (!res.ok || !json.ok || !json.analytics || !json.newsletter) {
-      throw new Error(json.error || 'Authentication failed.');
+      throw new Error(json.error || json.message || `Sign-in failed (HTTP ${res.status}).`);
     }
     setAnalytics(json.analytics);
     setNewsletter(json.newsletter);
@@ -200,9 +199,27 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcodeInput }),
       });
-      const json = (await res.json()) as { ok?: boolean; token?: string; error?: string };
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        if (HAS_SUPABASE) {
+          const entered = passcodeInput;
+          setBackendMode('supabase');
+          await fetchSupabaseOwnerAnalytics(entered);
+          setPasscodeInput('');
+          setOwnerToken(entered);
+          return;
+        }
+        setAuthError(`Auth endpoint unavailable (HTTP ${res.status}).`);
+        return;
+      }
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        token?: string;
+        error?: string;
+        message?: string;
+      };
       if (!res.ok || !json.token) {
-        setAuthError(json.error || 'Authentication failed.');
+        setAuthError(json.error || json.message || `Sign-in failed (HTTP ${res.status}).`);
         return;
       }
       setPasscodeInput('');
