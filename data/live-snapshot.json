@@ -1,46 +1,46 @@
 {
-  "lastSyncAt": "2026-11-30T01:04:20.347Z",
+  "lastSyncAt": "2026-11-30T01:09:53.379Z",
   "nextScheduledSyncAt": "2026-11-30T06:00:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:04:17.277Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.181Z",
       "recordsFetched": 25,
       "note": "Synced 25 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:04:17.315Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.251Z",
       "recordsFetched": 35,
       "note": "Merged 35 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T01:04:17.317Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.252Z",
       "recordsFetched": 0,
       "note": "Jooble blocked server IP with Cloudflare 403; Direct ATS, NHS Jobs & Reed cover UK roles."
     },
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:04:17.320Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.255Z",
       "recordsFetched": 126,
       "note": "Merged 126 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T01:04:17.322Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.256Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T01:04:17.322Z",
+      "lastSyncedAt": "2026-11-30T01:09:51.256Z",
       "recordsFetched": 27,
       "note": "Merged 27 live UK roles from Google Jobs (including LinkedIn-indexed posts)."
     }
@@ -622,27 +622,6 @@
       "summary": "Direct UK opening indexed from Owkin's public Ashby ATS board (UK)."
     },
     {
-      "id": "NHS-5746367",
-      "title": "Biomedical Scientist",
-      "employer": "Royal Cornwall Hospitals Trust",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9156-8306388",
-      "summary": "The Royal Cornwall Hospitals NHS Trust is looking for a highly motivated and experienced Biomedical Scientist to join our busy, friendly and professio..."
-    },
-    {
       "id": "NHS-5745362",
       "title": "Biomedical Scientist",
       "employer": "Nuffield Health",
@@ -704,6 +683,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9028-26-00008",
       "summary": "An exciting opportunity has arisen to join the Specialist Antimicrobial Chemotherapy Unit (SACU) in Cardiff, delivering specialist services and suppor..."
+    },
+    {
+      "id": "NHS-5746367",
+      "title": "Biomedical Scientist",
+      "employer": "Royal Cornwall Hospitals Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32073,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9156-8306388",
+      "summary": "The Royal Cornwall Hospitals NHS Trust is looking for a highly motivated and experienced Biomedical Scientist to join our busy, friendly and professio..."
     },
     {
       "id": "NHS-5702204",
@@ -769,27 +769,6 @@
       "summary": "The Rare and Imported Pathogens Laboratory (RIPL) provide a front-line diagnostic service for the detection of Viral Haemorrhagic Fever viruses (Ebola..."
     },
     {
-      "id": "NHS-5742982",
-      "title": "Biomedical Scientist Quality Lead",
-      "employer": "Honeybeerecruitment.com Ltd. trading as Military Medical Personnel (MMP)",
-      "clusterId": "birmingham",
-      "clusterName": "Birmingham",
-      "roleFamily": "Regulatory & QA",
-      "subSector": "Research Inst.",
-      "seniority": "Senior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 9,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/Q0004-26-00002",
-      "summary": "We are seeking a Biomedical Scientist (Advanced) Band 7 to cover a long term assignment in Birmingham to deliver quality Lead and quality assurance wi..."
-    },
-    {
       "id": "NHS-5754923",
       "title": "Biomedical Scientist",
       "employer": "Barts Health NHS Trust",
@@ -832,6 +811,27 @@
       "summary": "We have an exciting opportunity for a Specialist Biomedical Scientist for a Haematology role in South Tees Hospitals NHS Trust to join the Haematology..."
     },
     {
+      "id": "NHS-5591987",
+      "title": "Biomedical Scientist Histopathology",
+      "employer": "NHS Professionals Limited",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 80,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-91085",
+      "summary": "We have an exciting opportunity for a Biomedical Scientist in Histopathology at Nottingham University Hospitals NHS Trust to join the Histopathology D..."
+    },
+    {
       "id": "NHS-5756268",
       "title": "Lead Clinical Trials Technician",
       "employer": "Great Ormond Street Hospital for Children NHS Foundation Trust",
@@ -851,27 +851,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9271-26-00013",
       "summary": "Exciting Leadership Opportunity in the Pharmacy Clinical Trial ServiceWe are pleased to offer an exceptional opportunity for an experienced and motiva..."
-    },
-    {
-      "id": "NHS-5757576",
-      "title": "Clinical Trial Monitor",
-      "employer": "Hull University Teaching Hospitals NHS Trust",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 39959,
-      "salaryMaxGbp": 48117,
-      "daysOpen": 2,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "clinical trial"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9356-26-00035",
-      "summary": "The Research, Development and Innovation team are inviting applications for the post of Clinical Trials Monitor. The post holder will implement and de..."
     },
     {
       "id": "NHS-5744022",
@@ -895,25 +874,25 @@
       "summary": "Clinical Trial Co-ordinator Medical Oncology Gastro-intestinal & Lymphoma Unit Full time - 37.5 hours per week Salary Scale: AfC5 + Outer HCAS Based: ..."
     },
     {
-      "id": "NHS-5746578",
-      "title": "Specialist Pharmacist - Clinical Trials",
-      "employer": "The Royal Marsden NHS Foundation Trust",
-      "clusterId": "london",
-      "clusterName": "London",
+      "id": "NHS-5757576",
+      "title": "Clinical Trial Monitor",
+      "employer": "Hull University Teaching Hospitals NHS Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
       "roleFamily": "Clinical Trials & Ops",
       "subSector": "Research Inst.",
       "seniority": "Mid",
-      "salaryMinGbp": 66274,
-      "salaryMaxGbp": 73496,
-      "daysOpen": 5,
+      "salaryMinGbp": 39959,
+      "salaryMaxGbp": 48117,
+      "daysOpen": 2,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "clinical trial"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9282-26-00015",
-      "summary": "Band 8a Specialist Pharmacist - Clinical Trials Cross Site,Location: Cross Site, A fantastic opportunity has emerged for a passionate, highly motivate..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9356-26-00035",
+      "summary": "The Research, Development and Innovation team are inviting applications for the post of Clinical Trials Monitor. The post holder will implement and de..."
     },
     {
       "id": "NHS-5747421",
@@ -998,6 +977,27 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9188-26-1033",
       "summary": "University Hospital Southampton is delighted to offer a fantastic opportunity to work with us Job Title: Specialist Pharmacist Clinical Trials (Cancer..."
+    },
+    {
+      "id": "NHS-5746578",
+      "title": "Specialist Pharmacist - Clinical Trials",
+      "employer": "The Royal Marsden NHS Foundation Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 66274,
+      "salaryMaxGbp": 73496,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9282-26-00015",
+      "summary": "Band 8a Specialist Pharmacist - Clinical Trials Cross Site,Location: Cross Site, A fantastic opportunity has emerged for a passionate, highly motivate..."
     },
     {
       "id": "NHS-5737203",
@@ -1220,7 +1220,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 113565,
       "salaryMaxGbp": 150569,
-      "daysOpen": 24,
+      "daysOpen": 25,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1325,7 +1325,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 47951,
       "salaryMaxGbp": 56863,
-      "daysOpen": 10,
+      "daysOpen": 11,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
