@@ -145,9 +145,9 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             </p>
             <p>
               <strong className="font-medium text-[#1C1B18]">Watch it move:</strong>{' '}
-              automated 24-hour refreshes merge direct UK biotech career boards with public job
-              aggregators, pairing daily hiring snapshots with our 2025–2035 salary and hiring
-              forecast.
+              automated daily runs scheduled at 06:00 GMT (plus CI deploy builds) merge direct UK
+              biotech career boards with public job aggregators, pairing daily hiring snapshots
+              with our 2026–2035 salary and hiring forecast.
             </p>
           </div>
         </div>
@@ -333,54 +333,85 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
           <pre className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-[11px] sm:text-xs font-mono text-[#1C1B18] overflow-x-auto leading-relaxed">
 {`Direct UK Biotech ATS      15 public Greenhouse, Lever & Ashby boards (no key)
 NHS Jobs UK · Reed UK      Official NHS Jobs XML API + Reed Science UK API
-Google Jobs · Adzuna       SerpAPI (48h cooldown) + Adzuna UK (7-day test guard)
+Jooble · Google Jobs       Jooble Partner API + SerpAPI Google Jobs (48h cooldown)
+Adzuna UK                  Adzuna Publisher API (7-day test-limit guard)
         │
         ▼
 server/dataSync.ts         HTML entity decoder, non-UK rejection, 75 km haversine
         │                  match (else Unspecified UK / Remote), scope + 7 families
+server/forecastEngine.ts   Monthly recalibration via ONS AWE, Europe PMC, UKRI & corpus
         ▼
-public/data/live-snapshot  Daily 06:00 GMT CI snapshot (previous preserved on fail)
+public/data/live-snapshot  06:00 GMT scheduled sync (+ deploy runs) + live-forecast.json
 scripts/prerender.ts       Static SEO/GEO HTML, sitemap.xml, llms.txt & public CSVs
         │
         ▼
-Boundry UK React App       GitHub Pages + Supabase (insert-only analytics & signups)`}
+Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storage)`}
           </pre>
         </div>
       </div>
 
-      {/* Row 4: Limitations of this tracker */}
-      <div className="bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-3">
-        <h2 className="text-base font-semibold text-[#1C1B18]">Limitations of this tracker</h2>
-        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5 text-xs text-[#57544D] leading-relaxed list-disc pl-4">
-          <li>
-            <span className="font-mono text-[#1C1B18]">Posting age</span> uses the aggregator or
-            ATS <span className="font-mono text-[#1C1B18]">created / updated_at</span> date,
-            when the feed indexed or refreshed the listing rather than when the team first opened
-            headcount.
-          </li>
-          <li>
-            Aggregator descriptions are truncated to ~220 characters and direct biotech boards
-            (Greenhouse / Ashby) frequently omit pay bands (<span className="font-mono text-[#1C1B18]">Undisclosed</span>).
-            Cluster Map median salaries reflect disclosed GBP postings only; Market Forecast bands are modelled full-experience estimates.
-          </li>
-          <li>
-            A posting in the table was live at the last 24-hour refresh. Roles filled or paused
-            between syncs remain visible until the next scheduled update.
-          </li>
-          <li>
-            National <span className="font-mono text-[#1C1B18]">&ldquo;United Kingdom&rdquo;</span>,{' '}
-            <span className="font-mono text-[#1C1B18]">&ldquo;Remote UK&rdquo;</span>, and regional
-            towns more than 75 km outside the 16 hubs (currently{' '}
-            <span className="font-mono text-[#1C1B18]">{insights.unspecifiedCount}</span> roles) are
-            grouped under <span className="font-mono text-[#1C1B18]">Unspecified UK / Remote</span>{' '}
-            and excluded from city bubble counts.
-          </li>
-          <li>
-            Free-tier rate limits shape cadence: Adzuna UK runs at most once every 7 days (skipped
-            in CI to protect its 25-call test limit) and SerpAPI Google Jobs runs on a 48-hour
-            cooldown under its 250/month cap.
-          </li>
-        </ul>
+      {/* Row 4: Data Licensing, Attribution & Limitations */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-3">
+          <h2 className="text-base font-semibold text-[#1C1B18]">
+            Third-party data licensing &amp; attribution
+          </h2>
+          <ul className="space-y-2.5 text-xs text-[#57544D] leading-relaxed list-disc pl-4">
+            <li>
+              <strong className="text-[#1C1B18]">Authorised publisher &amp; public feeds:</strong>{' '}
+              listings are retrieved via the Adzuna Publisher API, Reed Jobseeker API, Jooble
+              Partner API, NHS Jobs XML feed, SerpAPI Google Jobs index (including LinkedIn and
+              employer snippets), and public Greenhouse, Lever, and Ashby career boards.
+            </li>
+            <li>
+              <strong className="text-[#1C1B18]">Metadata-only &amp; source ownership:</strong>{' '}
+              Boundry UK normalises only structured vacancy metadata (title, employer, location,
+              salary band, and a ~220-character summary). Full descriptions and trademarks belong to
+              the original employers and job boards under their terms of use, and every role links
+              directly back (<span className="font-mono text-[#1C1B18]">applyUrl</span>) to apply at
+              source.
+            </li>
+            <li>
+              <strong className="text-[#1C1B18]">Open aggregate licensing &amp; takedowns:</strong>{' '}
+              Boundry UK&apos;s derived cluster counts and modelled benchmark CSVs are published
+              under CC BY 4.0. Request immediate listing removal via{' '}
+              <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
+                brief@boundry.space
+              </a>
+              .
+            </li>
+          </ul>
+        </div>
+
+        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-3">
+          <h2 className="text-base font-semibold text-[#1C1B18]">Limitations &amp; sync timing</h2>
+          <ul className="space-y-2.5 text-xs text-[#57544D] leading-relaxed list-disc pl-4">
+            <li>
+              <span className="font-mono text-[#1C1B18]">Sync timestamp vs 06:00 GMT:</span>{' '}
+              automated runs are scheduled daily for 06:00 GMT, while the timestamp displayed above
+              reflects exact completion time (GitHub Actions cron queue variance or manual deploy
+              rebuilds run later in the day).
+            </li>
+            <li>
+              <span className="font-mono text-[#1C1B18]">Posting age &amp; undisclosed pay:</span>{' '}
+              age reflects feed <span className="font-mono text-[#1C1B18]">created / updated_at</span>.
+              Direct biotech ATS boards frequently omit salary bands (
+              <span className="font-mono text-[#1C1B18]">Undisclosed</span>); Cluster Map medians
+              cover annual disclosed GBP postings only.
+            </li>
+            <li>
+              <span className="font-mono text-[#1C1B18]">Unspecified UK / Remote:</span> national
+              or regional towns over 75 km from the 16 hubs (currently{' '}
+              <span className="font-mono text-[#1C1B18]">{insights.unspecifiedCount}</span> roles) are
+              excluded from city bubbles.
+            </li>
+            <li>
+              <span className="font-mono text-[#1C1B18]">Rate limits:</span> Adzuna UK runs under
+              its 7-day guard, SerpAPI Google Jobs uses a 48h cooldown, and Jooble UK reuses up to
+              48h cached postings if its daily partner cap triggers.
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   );

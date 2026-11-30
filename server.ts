@@ -11,6 +11,7 @@ import {
   verifyOwnerToken,
 } from './server/authStore.ts';
 import { getCachedSnapshot, runLiveSync } from './server/dataSync.ts';
+import { getCachedForecast, runMonthlyForecastSync } from './server/forecastEngine.ts';
 import { getNewsletterSummary, subscribeNewsletter } from './server/newsletterStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -49,6 +50,11 @@ async function createServer() {
   app.get('/api/market-data', (_req, res) => {
     const snap = getCachedSnapshot();
     res.json(snap);
+  });
+
+  // Public read of monthly automated market forecast
+  app.get('/api/forecast-data', (_req, res) => {
+    res.json(getCachedForecast());
   });
 
   // Public write of anonymous non-PII analytics events
@@ -107,11 +113,25 @@ async function createServer() {
   app.post('/api/sync/refresh', requireOwnerAuth, async (_req, res) => {
     try {
       const snap = await runLiveSync(false);
+      await runMonthlyForecastSync(snap, false);
       res.json({ ok: true, snapshot: snap });
     } catch (err) {
       res.status(500).json({
         ok: false,
         error: err instanceof Error ? err.message : 'Sync failed',
+      });
+    }
+  });
+
+  app.post('/api/forecast/refresh', requireOwnerAuth, async (_req, res) => {
+    try {
+      const snap = getCachedSnapshot();
+      const forecast = await runMonthlyForecastSync(snap, true);
+      res.json({ ok: true, forecast });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Forecast sync failed',
       });
     }
   });
@@ -135,10 +155,10 @@ async function createServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Boundry UK server listening on http://0.0.0.0:${PORT}`);
-    void runLiveSync(true);
+    void runLiveSync(true).then((snap) => runMonthlyForecastSync(snap, false));
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     setInterval(() => {
-      void runLiveSync(true);
+      void runLiveSync(true).then((snap) => runMonthlyForecastSync(snap, false));
     }, TWENTY_FOUR_HOURS_MS);
   });
 }

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Building2, Check, ChevronRight, ExternalLink, MapPin, Search, X } from 'lucide-react';
+import { ArrowUpDown, Building2, ChevronRight, Download, ExternalLink, MapPin, Search, X } from 'lucide-react';
 import { UK_CLUSTERS } from '../data/clustersAndJobs';
 import { JobVacancy, RoleFamily, SeniorityLevel, SubSector } from '../types/lifeScience';
 import { trackEvent } from '../utils/analyticsClient';
@@ -8,9 +8,9 @@ import {
   formatGmtDateTime,
   formatLongGmtDate,
   isAnnualSalaryGbp,
+  matchesSalaryBracket,
   SALARY_BRACKETS,
 } from '../utils/formatSnapshot';
-import { subscribeNewsletter, type SubscriberListPreference } from '../utils/newsletterClient';
 import type { BubbleMetricMode, ClusterAggregate } from './UKClusterBubbleMap';
 
 const UKClusterBubbleMap = lazy(() =>
@@ -24,6 +24,7 @@ interface ClusterMapViewProps {
   initialRoleFamily?: RoleFamily | 'All';
   initialSalarySlug?: string | null;
   onFilteredJobsChange: (jobs: JobVacancy[]) => void;
+  onExportCsv?: () => void;
   onOpenPrivacy?: () => void;
   onOpenMethodology?: () => void;
   onNavigateRoute?: (path: string) => void;
@@ -70,7 +71,8 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   initialRoleFamily = 'All',
   initialSalarySlug = null,
   onFilteredJobsChange,
-  onOpenPrivacy,
+  onExportCsv,
+  onOpenPrivacy: _onOpenPrivacy,
   onOpenMethodology,
   onNavigateRoute,
 }) => {
@@ -87,12 +89,6 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   const [sortAsc, setSortAsc] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [activeJob, setActiveJob] = useState<JobVacancy | null>(null);
-
-  // Inline Monday newsletter prompt state
-  const [inlineEmail, setInlineEmail] = useState('');
-  const [inlinePref, setInlinePref] = useState<SubscriberListPreference>('Both');
-  const [inlineSubmitting, setInlineSubmitting] = useState(false);
-  const [inlineStatus, setInlineStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     setSelectedClusterId(initialClusterId);
@@ -130,10 +126,9 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       if (selectedSeniority !== 'All' && job.seniority !== selectedSeniority) return false;
       if (visaOnly && !job.visaSponsorship) return false;
       if (activeSalaryBracket) {
-        if (!isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp)) return false;
-        const mid = ((job.salaryMinGbp as number) + (job.salaryMaxGbp as number)) / 2;
-        if (mid < activeSalaryBracket.minGbp) return false;
-        if (activeSalaryBracket.maxGbp !== null && mid > activeSalaryBracket.maxGbp) return false;
+        if (!matchesSalaryBracket(job.salaryMinGbp, job.salaryMaxGbp, activeSalaryBracket)) {
+          return false;
+        }
       }
       if (q) {
         const hay = `${job.title} ${job.employer} ${job.clusterName} ${job.skills.join(' ')} ${job.roleFamily}`.toLowerCase();
@@ -324,30 +319,6 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     setVisaOnly(false);
   };
 
-  const handleInlineSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setInlineStatus(null);
-    setInlineSubmitting(true);
-    try {
-      const sourcePage = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
-      const res = await subscribeNewsletter(inlineEmail, inlinePref, sourcePage);
-      if (!res.ok) {
-        setInlineStatus({ type: 'error', text: res.error || 'Could not subscribe right now.' });
-        return;
-      }
-      setInlineEmail('');
-      setInlineStatus({
-        type: 'success',
-        text:
-          res.status === 'already_confirmed_updated'
-            ? 'Preferences updated for your Boundry UK brief.'
-            : 'Saved. Double opt-in confirmation will verify your address before Monday sends start.',
-      });
-    } finally {
-      setInlineSubmitting(false);
-    }
-  };
-
   const hasActiveFilters =
     searchQuery !== '' ||
     selectedRoleFamily !== 'All' ||
@@ -374,8 +345,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
             Live UK biotech, pharma, and medtech vacancies across 16 R&amp;D hubs, with entry-level share and disclosed advertised salaries.
           </p>
-          <p className="mt-1 text-xs font-mono text-[#78756E]">
-            Last updated: {formatGmtDateTime(lastSyncAt)} · Daily 06:00 GMT sync
+          <p
+            className="mt-1 text-xs font-mono text-[#78756E]"
+            title="Automated run is scheduled at 06:00 GMT daily; exact timestamp reflects GitHub Actions queue completion or manual deploy syncs."
+          >
+            Last synced: {formatGmtDateTime(lastSyncAt)} (scheduled 06:00 GMT daily + deploy runs)
           </p>
         </div>
 
@@ -737,6 +711,16 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 Clear {selectedCluster.cluster.name}
               </button>
             )}
+            {onExportCsv && (
+              <button
+                type="button"
+                onClick={onExportCsv}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#D6D3CB] bg-white text-[#1C1B18] rounded-md hover:bg-[#FAF9F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
+              </button>
+            )}
           </div>
         </div>
 
@@ -875,77 +859,6 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
         )}
       </section>
 
-      {/* Inline Email Capture Directly Below Map & Vacancy Table */}
-      <section className="bg-white border border-[#E5E3DC] rounded-lg p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-sm sm:text-base font-semibold text-[#1C1B18]">
-              Every Monday: new graduate roles and salary benchmarks. Free.
-            </h2>
-            <p className="mt-1 text-xs text-[#78756E]">
-              We store your email only to send this brief. Unsubscribe any time. See our{' '}
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  if (onOpenPrivacy) {
-                    e.preventDefault();
-                    onOpenPrivacy();
-                  }
-                }}
-                className="underline text-[#1E40AF] hover:text-[#1D4ED8]"
-              >
-                privacy policy
-              </a>
-              .
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleInlineSignup}
-            className="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
-          >
-            <select
-              aria-label="Email list preference"
-              value={inlinePref}
-              onChange={(e) => setInlinePref(e.target.value as SubscriberListPreference)}
-              className="px-3 py-2 text-xs font-medium bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF] cursor-pointer"
-            >
-              <option value="Both">Both</option>
-              <option value="Jobs">Jobs</option>
-              <option value="Forecast">Market Forecast</option>
-            </select>
-            <input
-              type="email"
-              required
-              value={inlineEmail}
-              onChange={(e) => setInlineEmail(e.target.value)}
-              placeholder="you@university.ac.uk or email"
-              className="sm:w-60 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-            />
-            <button
-              type="submit"
-              disabled={inlineSubmitting}
-              className="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {inlineSubmitting ? 'Saving...' : 'Subscribe'}
-            </button>
-          </form>
-        </div>
-
-        {inlineStatus && (
-          <div
-            className={`mt-3 inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-md border ${
-              inlineStatus.type === 'success'
-                ? 'bg-[#FAF9F6] border-[#BBF7D0] text-[#15803D]'
-                : 'bg-[#FAF9F6] border-[#FECACA] text-[#B91C1C]'
-            }`}
-          >
-            {inlineStatus.type === 'success' && <Check className="w-3.5 h-3.5 shrink-0" />}
-            <span>{inlineStatus.text}</span>
-          </div>
-        )}
-      </section>
-
       {/* Accessible Text Cluster Summary + GEO Citation Block */}
       <section className="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
@@ -1022,6 +935,17 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
             </tbody>
           </table>
         </div>
+
+        {clusterAggregates.some((a) => a.vacancyCount === 0) && (
+          <p className="text-[11px] text-[#78756E]">
+            Monitored clusters with 0 active openings in this snapshot (omitted from table above):{' '}
+            {clusterAggregates
+              .filter((a) => a.vacancyCount === 0)
+              .map((a) => a.cluster.name)
+              .join(', ')}
+            .
+          </p>
+        )}
 
         <div className="pt-3 border-t border-[#E5E3DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#57544D]">
           <div>

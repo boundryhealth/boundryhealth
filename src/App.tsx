@@ -4,12 +4,13 @@
  */
 
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Download, Menu, X } from 'lucide-react';
+import { Download, Mail, Menu, X } from 'lucide-react';
 import type {
   ApiUsageItem,
   LiveFeedStatus,
   SyncedMarketSnapshot,
 } from '../server/dataSync';
+import type { SyncedForecastModel } from '../server/forecastEngine';
 import { ClusterMapView } from './components/ClusterMapView';
 import { ConsentBanner } from './components/ConsentBanner';
 import { NewsletterSignup } from './components/NewsletterSignup';
@@ -47,10 +48,11 @@ interface ParsedRoute {
   canonicalPath: string;
 }
 
-const DESKTOP_NAV_ITEMS: { id: Exclude<PublicModule, 'privacy'>; label: string; href: string }[] = [
+const DESKTOP_NAV_ITEMS: { id: PublicModule; label: string; href: string }[] = [
   { id: 'clusters', label: 'Cluster Map', href: '/cluster-map' },
   { id: 'forecast', label: 'Market Forecast', href: '/market-forecast' },
   { id: 'scope', label: 'Scope & Method', href: '/methodology' },
+  { id: 'privacy', label: 'Privacy', href: '/privacy' },
 ];
 
 function parseAppRoute(): ParsedRoute {
@@ -214,28 +216,28 @@ function getRouteDocumentMeta(route: ParsedRoute): { title: string; description:
   switch (route.module) {
     case 'forecast':
       return {
-        title: 'UK Life Science Market Forecast 2025-2035 | Boundry UK',
+        title: 'UK Life Science Market Forecast 2026-2035 | Boundry UK',
         description:
-          'UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and skill demand projections by Boundry UK.',
+          'UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and 2026-2035 skill projections by Boundry UK.',
       };
     case 'scope':
       return {
         title: 'Scope, Method & Sources | Boundry UK',
         description:
-          'Data scope, 75km cluster classification rules, salary methodology, and live feed diagnostics for Boundry UK.',
+          'Data scope, 75km cluster rules, API licensing, and live feed diagnostics for Boundry UK.',
       };
     case 'privacy':
       return {
-        title: 'Privacy Policy | Boundry UK',
+        title: 'Privacy Policy & UK GDPR | Boundry UK',
         description:
-          'How Boundry UK stores newsletter emails, double opt-in tokens, and anonymous session analytics.',
+          'Boundry UK Data Controller contact, newsletter storage, third-party API attribution, and consent settings.',
       };
     case 'clusters':
     default:
       return {
         title: 'Boundry UK: UK life science jobs & salary forecast',
         description:
-          'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2025-2035 hiring forecast.',
+          'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
       };
   }
 }
@@ -249,7 +251,9 @@ export default function App() {
   const [apiUsage, setApiUsage] = useState<ApiUsageItem[]>([]);
   const [lastSyncAt, setLastSyncAt] = useState<string>('');
   const [nextScheduledSyncAt, setNextScheduledSyncAt] = useState<string>('');
+  const [forecastModel, setForecastModel] = useState<SyncedForecastModel | null>(null);
   const [, setConsentTick] = useState(0);
+  const [consentBannerForced, setConsentBannerForced] = useState(false);
   const [subscriptionNotice, setSubscriptionNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -339,8 +343,30 @@ export default function App() {
     }
   };
 
+  const loadLiveForecastData = async () => {
+    try {
+      const res = await fetch('/api/forecast-data');
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        setForecastModel((await res.json()) as SyncedForecastModel);
+        return;
+      }
+    } catch {
+      // Fallback to static GitHub Pages forecast below
+    }
+
+    try {
+      const staticRes = await fetch('/data/live-forecast.json');
+      if (staticRes.ok) {
+        setForecastModel((await staticRes.json()) as SyncedForecastModel);
+      }
+    } catch {
+      // Built-in baseline forecast remains active
+    }
+  };
+
   useEffect(() => {
     void loadLiveMarketData();
+    void loadLiveForecastData();
   }, []);
 
   useEffect(() => {
@@ -378,6 +404,19 @@ export default function App() {
         setLastSyncAt(json.snapshot.lastSyncAt);
         setNextScheduledSyncAt(json.snapshot.nextScheduledSyncAt);
       }
+    }
+  };
+
+  const focusWeeklyBrief = () => {
+    setMobileMenuOpen(false);
+    if (typeof document === 'undefined') return;
+    const section = document.getElementById('weekly-brief');
+    const input = document.getElementById('weekly-brief-email') as HTMLInputElement | null;
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (input) {
+      setTimeout(() => input.focus(), 180);
     }
   };
 
@@ -420,6 +459,7 @@ export default function App() {
     }
 
     trackEvent('csv_export', 'forecast');
+    const activeBenchmarks = forecastModel?.salaryBenchmarks ?? SALARY_BENCHMARKS_GBP;
     downloadCsv(
       'boundry-uk-life-science-salary-benchmarks.csv',
       [
@@ -430,7 +470,7 @@ export default function App() {
         'Regional Median',
         'YoY Change %',
       ],
-      SALARY_BENCHMARKS_GBP.map((s) => [
+      activeBenchmarks.map((s) => [
         s.roleFamily,
         s.gtP25,
         s.gtMedian,
@@ -493,11 +533,11 @@ export default function App() {
           <div className="shrink-0">
             <button
               type="button"
-              onClick={handlePrimaryExport}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#1C1B18] text-white rounded-md hover:bg-[#3E3C37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={focusWeeklyBrief}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Download className="w-4 h-4" />
-              Export CSV
+              <Mail className="w-3.5 h-3.5" />
+              Get Weekly Brief
             </button>
           </div>
         </div>
@@ -602,7 +642,14 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {!route.isOwner && (
+          <NewsletterSignup
+            onOpenPrivacy={() => navigateTo('/privacy')}
+            totalVacancies={vacancies.length}
+          />
+        )}
+
         {subscriptionNotice && (
           <div
             className={`mb-6 px-4 py-3 rounded-lg border text-xs flex items-center justify-between gap-4 ${
@@ -644,6 +691,7 @@ export default function App() {
                   initialRoleFamily={route.roleFamily}
                   initialSalarySlug={route.salarySlug}
                   onFilteredJobsChange={setFilteredJobs}
+                  onExportCsv={handlePrimaryExport}
                   onOpenPrivacy={() => navigateTo('/privacy')}
                   onOpenMethodology={() => navigateTo('/methodology')}
                   onNavigateRoute={navigateTo}
@@ -653,6 +701,8 @@ export default function App() {
                 <MarketForecastView
                   vacancies={vacancies}
                   lastSyncAt={lastSyncAt}
+                  forecast={forecastModel}
+                  onExportCsv={handlePrimaryExport}
                   onOpenMethodology={() => navigateTo('/methodology')}
                 />
               )}
@@ -660,19 +710,29 @@ export default function App() {
                 <TrackerGuideSection vacancies={vacancies} lastSyncAt={lastSyncAt} />
               )}
               {route.module === 'privacy' && (
-                <PrivacyPolicyView onBackToMap={() => navigateTo('/cluster-map')} />
+                <PrivacyPolicyView
+                  onBackToMap={() => navigateTo('/cluster-map')}
+                  onOpenCookieBanner={() => setConsentBannerForced(true)}
+                />
               )}
             </>
           )}
         </Suspense>
       </main>
 
-      {!route.isOwner && <NewsletterSignup onOpenPrivacy={() => navigateTo('/privacy')} />}
-
-      <footer className="border-t border-[#E5E3DC] bg-white">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#78756E]">
-          <div>
-            Boundry UK: UK life science jobs, cluster salaries and hiring forecast.
+      <footer className="border-t border-[#E5E3DC] bg-white pb-16 sm:pb-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[#78756E]">
+          <div className="space-y-0.5">
+            <div className="text-[#1C1B18] font-medium">
+              Boundry UK (United Kingdom) — UK life science jobs, cluster salaries &amp; hiring forecast.
+            </div>
+            <div>
+              Data Controller &amp; takedowns:{' '}
+              <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
+                brief@boundry.space
+              </a>{' '}
+              · Postal contact available via email under UK GDPR Art. 13.
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
@@ -703,7 +763,7 @@ export default function App() {
               }}
               className="hover:text-[#1C1B18]"
             >
-              Scope &amp; Method
+              Scope &amp; Licensing
             </a>
             <a
               href="/privacy"
@@ -713,14 +773,23 @@ export default function App() {
               }}
               className="hover:text-[#1C1B18]"
             >
-              Privacy
+              Privacy &amp; UK GDPR
             </a>
+            <button
+              type="button"
+              onClick={() => setConsentBannerForced(true)}
+              className="hover:text-[#1C1B18] underline cursor-pointer"
+            >
+              Cookie settings
+            </button>
           </div>
         </div>
       </footer>
 
       {!route.isOwner && (
         <ConsentBanner
+          forceOpen={consentBannerForced}
+          onClose={() => setConsentBannerForced(false)}
           onOpenPrivacy={() => navigateTo('/privacy')}
           onConsentChange={() => setConsentTick((n) => n + 1)}
         />

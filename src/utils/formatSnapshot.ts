@@ -51,6 +51,8 @@ export interface SalaryBracketDef {
   shortLabel: string;
   minGbp: number;
   maxGbp: number | null;
+  minExclusive?: boolean;
+  maxExclusive?: boolean;
 }
 
 export const SALARY_BRACKETS: SalaryBracketDef[] = [
@@ -59,7 +61,8 @@ export const SALARY_BRACKETS: SalaryBracketDef[] = [
     label: 'UK Life Science Jobs Under £35,000',
     shortLabel: 'Under £35,000',
     minGbp: 0,
-    maxGbp: 34999,
+    maxGbp: 35000,
+    maxExclusive: true,
   },
   {
     slug: 'mid-35k-to-55k',
@@ -72,10 +75,25 @@ export const SALARY_BRACKETS: SalaryBracketDef[] = [
     slug: 'senior-55k-plus',
     label: 'UK Life Science Jobs £55,000+',
     shortLabel: '£55,000+',
-    minGbp: 55001,
+    minGbp: 55000,
     maxGbp: null,
+    minExclusive: true,
   },
 ];
+
+export function matchesSalaryBracket(
+  salaryMin: number | null | undefined,
+  salaryMax: number | null | undefined,
+  bracket: SalaryBracketDef
+): boolean {
+  if (!isAnnualSalaryGbp(salaryMin, salaryMax)) return false;
+  const mid = ((salaryMin as number) + (salaryMax as number)) / 2;
+  if (bracket.minExclusive ? mid <= bracket.minGbp : mid < bracket.minGbp) return false;
+  if (bracket.maxGbp !== null) {
+    if (bracket.maxExclusive ? mid >= bracket.maxGbp : mid > bracket.maxGbp) return false;
+  }
+  return true;
+}
 
 export const MIN_ANNUAL_SALARY_GBP = 18000;
 export const MAX_ANNUAL_SALARY_GBP = 350000;

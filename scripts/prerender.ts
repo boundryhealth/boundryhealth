@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { SyncedMarketSnapshot } from '../server/dataSync';
+import type { SyncedForecastModel } from '../server/forecastEngine';
 import { UK_CLUSTERS, UK_JOB_VACANCIES } from '../src/data/clustersAndJobs';
 import {
   HIRING_TREND_SERIES,
@@ -12,6 +13,7 @@ import {
   formatLongGmtDate,
   formatGmtDateTime,
   isAnnualSalaryGbp,
+  matchesSalaryBracket,
   ROLE_FAMILY_SLUGS,
   SALARY_BRACKETS,
 } from '../src/utils/formatSnapshot';
@@ -23,6 +25,7 @@ const MIN_PROGRAMMATIC_COUNT = 5;
 const ROOT_DIR = path.resolve(process.cwd());
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const SNAPSHOT_PATH = path.join(ROOT_DIR, 'public/data/live-snapshot.json');
+const FORECAST_PATH = path.join(ROOT_DIR, 'public/data/live-forecast.json');
 
 interface PageSpec {
   routePath: string;
@@ -93,6 +96,35 @@ function loadSnapshot(): {
   return {
     vacancies: UK_JOB_VACANCIES,
     lastSyncAt: new Date().toISOString(),
+  };
+}
+
+function loadForecast() {
+  if (fs.existsSync(FORECAST_PATH)) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(FORECAST_PATH, 'utf8')) as Partial<SyncedForecastModel>;
+      return {
+        hiringTrendSeries:
+          Array.isArray(raw.hiringTrendSeries) && raw.hiringTrendSeries.length > 0
+            ? raw.hiringTrendSeries
+            : HIRING_TREND_SERIES,
+        salaryBenchmarks:
+          Array.isArray(raw.salaryBenchmarks) && raw.salaryBenchmarks.length > 0
+            ? raw.salaryBenchmarks
+            : SALARY_BENCHMARKS_GBP,
+        subSectorForecasts:
+          Array.isArray(raw.subSectorForecasts) && raw.subSectorForecasts.length > 0
+            ? raw.subSectorForecasts
+            : SUBSECTOR_FORECASTS,
+      };
+    } catch {
+      // Fallback to baseline module constants below
+    }
+  }
+  return {
+    hiringTrendSeries: HIRING_TREND_SERIES,
+    salaryBenchmarks: SALARY_BENCHMARKS_GBP,
+    subSectorForecasts: SUBSECTOR_FORECASTS,
   };
 }
 
@@ -178,7 +210,8 @@ function renderSiteShell(
   bodyContentHtml: string,
   eligibleClusterLinks: { id: string; name: string; count: number }[],
   eligibleRoleLinks: { slug: string; label: string; count: number }[],
-  eligibleSalaryLinks: { slug: string; label: string; count: number }[],
+  allSalaryItems: { slug: string; label: string; count: number; linkable: boolean }[],
+  totalDisclosedSalaries: number,
   lastSyncAt: string
 ): string {
   const clusterLinksHtml = eligibleClusterLinks
@@ -195,12 +228,19 @@ function renderSiteShell(
     )
     .join(' · ');
 
-  const salaryLinksHtml = eligibleSalaryLinks
-    .map(
-      (s) =>
-        `<a href="/salaries/${escapeHtml(s.slug)}" class="text-[#1E40AF] underline">${escapeHtml(s.label)} (${s.count})</a>`
+  const salaryLinksHtml = allSalaryItems
+    .map((s) =>
+      s.linkable
+        ? `<a href="/salaries/${escapeHtml(s.slug)}" class="text-[#1E40AF] underline">${escapeHtml(s.label)} (${s.count})</a>`
+        : `<span>${escapeHtml(s.label)} (${s.count})</span>`
     )
     .join(' · ');
+
+  const forwardHref = `mailto:?subject=${encodeURIComponent(
+    'Boundry UK Weekly Life Science Brief'
+  )}&body=${encodeURIComponent(
+    'Worth subscribing to if you track UK biotech roles or salary bands: https://boundry.space/#weekly-brief'
+  )}`;
 
   return `<div class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C1B18]">
   <header class="bg-white border-b border-[#E5E3DC]">
@@ -213,31 +253,44 @@ function renderSiteShell(
         <a href="/cluster-map" class="hover:text-[#1C1B18]">Cluster Map</a>
         <a href="/market-forecast" class="hover:text-[#1C1B18]">Market Forecast</a>
         <a href="/methodology" class="hover:text-[#1C1B18]">Scope &amp; Method</a>
+        <a href="/privacy" class="hover:text-[#1C1B18]">Privacy</a>
       </nav>
+      <a href="#weekly-brief" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</a>
     </div>
   </header>
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <section id="weekly-brief" class="bg-white border border-[#D6D3CB] rounded-lg px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="max-w-xl">
+        <div class="text-xs font-mono text-[#1E40AF]">Weekly Brief · Every Monday 07:00 GMT · Free</div>
+        <h2 class="mt-0.5 text-base font-semibold text-[#1C1B18]">Get the top 10 UK life science roles, salary medians, and monthly forecast</h2>
+        <p class="mt-1 text-xs text-[#57544D]">Double opt-in, one-click unsubscribe · <a href="${forwardHref}" class="text-[#1E40AF] underline">Forward to a colleague</a> · <a href="/privacy" class="underline">Privacy &amp; UK GDPR</a></p>
+      </div>
+      <form action="#weekly-brief" class="flex flex-col sm:flex-row gap-2">
+        <input type="email" required placeholder="you@university.ac.uk or work email" class="px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md sm:w-64" />
+        <button type="submit" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</button>
+      </form>
+    </section>
     <div class="border-b border-[#E5E3DC] pb-4">
       <h1 class="text-2xl sm:text-3xl font-semibold text-[#1C1B18]">${escapeHtml(h1)}</h1>
-      <p class="mt-1 text-xs text-[#78756E] font-mono">Last updated: ${escapeHtml(formatGmtDateTime(lastSyncAt))}</p>
+      <p class="mt-1 text-xs text-[#78756E] font-mono">Last synced: ${escapeHtml(formatGmtDateTime(lastSyncAt))} (scheduled 06:00 GMT daily + deploy runs)</p>
     </div>
     ${bodyContentHtml}
     <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
       <h2 class="text-sm font-semibold text-[#1C1B18]">Explore Boundry UK cluster, role and salary pages</h2>
       ${clusterLinksHtml ? `<p><strong>Clusters:</strong> ${clusterLinksHtml}</p>` : ''}
       ${roleLinksHtml ? `<p><strong>Role families:</strong> ${roleLinksHtml}</p>` : ''}
-      ${salaryLinksHtml ? `<p><strong>Salary brackets:</strong> ${salaryLinksHtml}</p>` : ''}
+      ${salaryLinksHtml ? `<p><strong>Salary brackets (n=${totalDisclosedSalaries} disclosed):</strong> ${salaryLinksHtml}</p>` : ''}
       <p><strong>Public CSV downloads:</strong> <a href="/data/uk-life-science-clusters.csv" class="text-[#1E40AF] underline">UK Clusters CSV</a> · <a href="/data/uk-life-science-salary-benchmarks.csv" class="text-[#1E40AF] underline">Salary Benchmarks CSV</a></p>
     </section>
   </main>
   <footer class="border-t border-[#E5E3DC] bg-white">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#78756E]">
-      <div>${escapeHtml(BRAND_DISAMBIGUATION)}.</div>
+      <div>Boundry UK (United Kingdom) · Data Controller &amp; takedowns: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a>.</div>
       <div class="flex flex-wrap gap-4">
         <a href="/cluster-map">Cluster Map</a>
         <a href="/market-forecast">Market Forecast</a>
-        <a href="/methodology">Scope &amp; Method</a>
-        <a href="/privacy">Privacy</a>
+        <a href="/methodology">Scope &amp; Licensing</a>
+        <a href="/privacy">Privacy &amp; UK GDPR</a>
       </div>
     </div>
   </footer>
@@ -320,6 +373,11 @@ function renderClusterTableRows(
   const rows = clusters
     .map((cluster) => {
       const jobs = vacancies.filter((j) => j.clusterId === cluster.id);
+      return { cluster, jobs };
+    })
+    .filter((entry) => entry.jobs.length > 0)
+    .sort((a, b) => b.jobs.length - a.jobs.length)
+    .map(({ cluster, jobs }) => {
       const salaries = jobs
         .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
         .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
@@ -359,6 +417,7 @@ function main(): void {
   }
   const templateHtml = fs.readFileSync(templatePath, 'utf8');
   const { vacancies, lastSyncAt } = loadSnapshot();
+  const forecast = loadForecast();
   const longDate = formatLongGmtDate(lastSyncAt);
   const isoDate = lastSyncAt.slice(0, 10);
 
@@ -411,20 +470,17 @@ function main(): void {
   }));
 
   const salaryStats = SALARY_BRACKETS.map((bracket) => {
-    const jobs = vacancies.filter((j) => {
-      if (!isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)) return false;
-      const mid = ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2;
-      if (mid < bracket.minGbp) return false;
-      if (bracket.maxGbp !== null && mid > bracket.maxGbp) return false;
-      return true;
-    });
+    const jobs = vacancies.filter((j) =>
+      matchesSalaryBracket(j.salaryMinGbp, j.salaryMaxGbp, bracket)
+    );
     return { bracket, jobs };
   });
   const eligibleSalaries = salaryStats.filter((s) => s.jobs.length >= MIN_PROGRAMMATIC_COUNT);
-  const eligibleSalaryLinks = eligibleSalaries.map((s) => ({
+  const allSalaryItems = salaryStats.map((s) => ({
     slug: s.bracket.slug,
     label: s.bracket.shortLabel,
     count: s.jobs.length,
+    linkable: s.jobs.length >= MIN_PROGRAMMATIC_COUNT,
   }));
 
   // 1. Export public aggregate CSVs under dist/data/
@@ -469,7 +525,7 @@ function main(): void {
       'Live Sample Disclosed (n)',
       'Live Sample Median GBP',
     ],
-    SALARY_BENCHMARKS_GBP.map((b) => {
+    forecast.salaryBenchmarks.map((b) => {
       const rStat = roleStats.find((r) => r.roleFamily === b.roleFamily);
       return [
         b.roleFamily,
@@ -483,6 +539,12 @@ function main(): void {
       ];
     })
   );
+
+  const zeroRoleHubs = clusterStats.filter((c) => c.jobs.length === 0).map((c) => c.cluster.name);
+  const zeroHubsNoteHtml =
+    zeroRoleHubs.length > 0
+      ? `<p class="px-4 py-2.5 text-[11px] text-[#78756E] border-t border-[#E5E3DC]">Monitored clusters with 0 active openings in this snapshot (omitted from table above): ${escapeHtml(zeroRoleHubs.join(', '))}.</p>`
+      : '';
 
   const clusterTableHtml = `<section class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
     <div class="px-4 py-3 border-b border-[#E5E3DC]">
@@ -502,6 +564,7 @@ function main(): void {
         ${renderClusterTableRows(UK_CLUSTERS, vacancies, eligibleClusterIds)}
       </tbody>
     </table>
+    ${zeroHubsNoteHtml}
   </section>`;
 
   const sampleJobRowsHtml = vacancies
@@ -524,7 +587,7 @@ function main(): void {
   const clusterFaqs = [
     {
       q: 'What is Boundry UK?',
-      a: 'Boundry UK (boundry.space) tracks live UK life science job vacancies across 16 regional biotech clusters alongside entry-to-senior salary benchmarks and a 2025-2035 hiring forecast.',
+      a: 'Boundry UK (boundry.space) tracks live UK life science job vacancies across 16 regional biotech clusters alongside entry-to-senior salary benchmarks and a 2026-2035 hiring forecast.',
     },
     {
       q: 'How are UK life science clusters assigned?',
@@ -583,14 +646,15 @@ function main(): void {
       canonicalPath: '/',
       title: 'Boundry UK: UK life science jobs & salary forecast',
       description:
-        'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2025-2035 hiring forecast.',
+        'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
       h1: 'UK Life Science Jobs & Cluster Map',
       bodyHtml: renderSiteShell(
         'UK Life Science Jobs & Cluster Map',
         clusterMainBody,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -617,7 +681,8 @@ function main(): void {
         clusterMainBody,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -634,14 +699,14 @@ function main(): void {
     {
       routePath: '/market-forecast',
       canonicalPath: '/market-forecast',
-      title: 'UK Life Science Market Forecast 2025-2035 | Boundry UK',
+      title: 'UK Life Science Market Forecast 2026-2035 | Boundry UK',
       description:
         'Modelled UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and live vacancy sample counts from Boundry UK.',
-      h1: 'UK Life Science Hiring & Salary Forecast (2025–2035)',
+      h1: 'UK Life Science Hiring & Salary Forecast (2026–2035)',
       bodyHtml: renderSiteShell(
-        'UK Life Science Hiring & Salary Forecast (2025–2035)',
+        'UK Life Science Hiring & Salary Forecast (2026–2035)',
         `<p class="text-sm text-[#57544D] max-w-3xl">
-          According to Boundry UK (updated ${escapeHtml(longDate)}), full-experience UK life science salary bands span £36,000–£104,000 P25–P75 across 7 role families, paired with live vacancy sample sizes from the current ${vacancies.length}-role snapshot.
+          According to Boundry UK (updated ${escapeHtml(longDate)}), full-experience UK life science salary bands span £36,000–£104,000 P25–P75 across 7 role families, paired with live vacancy sample sizes from the current ${vacancies.length}-role snapshot (supporting n=${disclosedAll.length} disclosed salaries).
         </p>
         <section class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-[#E5E3DC]">
@@ -658,7 +723,7 @@ function main(): void {
               </tr>
             </thead>
             <tbody class="divide-y divide-[#E5E3DC]">
-              ${SALARY_BENCHMARKS_GBP.map((b) => {
+              ${forecast.salaryBenchmarks.map((b) => {
                 const rStat = roleStats.find((r) => r.roleFamily === b.roleFamily);
                 return `<tr>
                   <td class="px-3 py-2 font-medium">${escapeHtml(b.roleFamily)}</td>
@@ -672,26 +737,38 @@ function main(): void {
           </table>
         </section>
         <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
-          <h2 class="text-sm font-semibold text-[#1C1B18]">Sub-sector 10-year CAGRs (Boundry estimate)</h2>
+          <h2 class="text-sm font-semibold text-[#1C1B18]">Sub-sector 10-year CAGRs (Monthly calibrated Boundry estimate)</h2>
           <ul class="list-disc pl-5 space-y-1">
-            ${SUBSECTOR_FORECASTS.map(
+            ${forecast.subSectorForecasts.map(
               (s) =>
                 `<li><strong>${escapeHtml(s.subSector)}</strong>: +${s.cagr2025_2035Pct}% 10y CAGR (${escapeHtml(s.driverNote)})</li>`
             ).join('\n')}
           </ul>
-          <p>Latest modelled total hiring index (${HIRING_TREND_SERIES[HIRING_TREND_SERIES.length - 1].year}): ${HIRING_TREND_SERIES[HIRING_TREND_SERIES.length - 1].totalIndex} (2022 = 100 baseline).</p>
+          <p>Latest modelled total hiring index (${forecast.hiringTrendSeries[forecast.hiringTrendSeries.length - 1].year}): ${forecast.hiringTrendSeries[forecast.hiringTrendSeries.length - 1].totalIndex} (2022 = 100 baseline).</p>
+        </section>
+        <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
+          <h2 class="text-sm font-semibold text-[#1C1B18]">Primary Evidence &amp; Model Citations</h2>
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>MHRA AI Airlock regulatory sandbox for AIaMD (<a href="https://www.gov.uk/government/collections/ai-airlock-regulatory-sandbox-for-ai-medical-devices" class="text-[#1E40AF] underline">gov.uk</a>)</li>
+            <li>NHS England Genomic Medicine Service (<a href="https://www.england.nhs.uk/genomics/nhs-genomic-med-service/" class="text-[#1E40AF] underline">england.nhs.uk</a>)</li>
+            <li>NICE Real-World Evidence Framework ECD9 (<a href="https://www.nice.org.uk/corporate/ecd9" class="text-[#1E40AF] underline">nice.org.uk</a>)</li>
+            <li>ONS Average Weekly Earnings KAC3 (<a href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kac3/lms" class="text-[#1E40AF] underline">ons.gov.uk</a>)</li>
+            <li>EMBL-EBI Europe PMC UK Publication Counts (<a href="https://europepmc.org/" class="text-[#1E40AF] underline">europepmc.org</a>)</li>
+            <li>UKRI Gateway to Research (<a href="https://gtr.ukri.org/" class="text-[#1E40AF] underline">gtr.ukri.org</a>) &amp; BIA UK Biotech Financing reports</li>
+          </ol>
         </section>
         <p class="text-xs text-[#78756E]">Cite this data: Boundry UK, &quot;UK Life Science Market Forecast &amp; Salary Benchmarks&quot;, ${escapeHtml(longDate)}, https://boundry.space/market-forecast</p>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
         ...buildBaseSchemas(`${SITE_ORIGIN}/market-forecast`),
         buildDatasetSchema(
           'UK Life Science Salary Benchmarks & Hiring Forecast',
-          'Full-experience P25-P75 compensation bands and 2025-2035 UK life science hiring projections.',
+          'Full-experience P25-P75 compensation bands and 2026-2035 UK life science hiring projections.',
           `${SITE_ORIGIN}/market-forecast`,
           lastSyncAt,
           distributionList
@@ -703,7 +780,7 @@ function main(): void {
           },
           {
             q: 'Which metrics in Market Forecast are modelled estimates?',
-            a: 'The 2027-2035 hiring trend lines, 10-year sub-sector CAGRs, quarterly breakdowns, and 2035 skill growth figures are explicitly labelled as Boundry estimates derived from BIA, OLS, and ABPI baselines.',
+            a: 'The 2027-2035 hiring trend lines, 10-year sub-sector CAGRs, quarterly breakdowns, and 2035 skill growth figures are explicitly labelled as Boundry estimates recalibrated monthly via ONS AWE, Europe PMC, UKRI, and BIA/ABPI baselines.',
           },
         ]),
       ],
@@ -718,21 +795,22 @@ function main(): void {
       bodyHtml: renderSiteShell(
         'Boundry UK Scope, Methodology & Data Sources',
         `<p class="text-sm text-[#57544D] max-w-3xl">
-          Boundry UK updates once daily at 06:00 GMT (latest snapshot: ${escapeHtml(formatGmtDateTime(lastSyncAt))}). Vacancies are fetched from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, Adzuna UK, Jooble UK, and Google Jobs (LinkedIn aggregation), strictly filtered to UK life science R&amp;D, clinical, regulatory, biomanufacturing, diagnostics, and commercial roles.
+          Boundry UK automated syncs are scheduled daily at 06:00 GMT, with timestamps (latest: ${escapeHtml(formatGmtDateTime(lastSyncAt))}) reflecting exact GitHub Actions queue or manual deploy completion. Vacancies are fetched from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, Adzuna UK, Jooble UK, and Google Jobs (LinkedIn aggregation), strictly filtered to UK life science roles.
         </p>
         <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
-          <h2 class="text-sm font-semibold text-[#1C1B18]">Core classification &amp; geocoding rules</h2>
+          <h2 class="text-sm font-semibold text-[#1C1B18]">Core classification &amp; third-party data licensing</h2>
           <ul class="list-disc pl-5 space-y-1">
             <li>Locations outside the UK (such as Cambridge, MA) are rejected during ingestion.</li>
             <li>UK towns are matched to the nearest cluster only within a 75 km radius; national, remote, or unrecognised roles go to Unspecified UK / Remote.</li>
-            <li>Non-life-science clinical nursing, legal, driver, finance, and generic graduate postings are excluded.</li>
-            <li>All HTML character entities in titles, employers, and descriptions are decoded at ingestion.</li>
+            <li>Job metadata is retrieved via Adzuna Publisher API, Reed Jobseeker API, Jooble Partner API, NHS Jobs XML, SerpAPI Google Jobs, and public ATS boards; full descriptions and marks belong to originating employers/boards and every role links directly to source.</li>
+            <li>Removal requests or attribution questions: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a>.</li>
           </ul>
         </section>
         ${clusterTableHtml}`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -750,19 +828,21 @@ function main(): void {
     {
       routePath: '/privacy',
       canonicalPath: '/privacy',
-      title: 'Privacy Policy | Boundry UK',
+      title: 'Privacy Policy & UK GDPR | Boundry UK',
       description:
-        'How Boundry UK handles newsletter emails, double opt-in tokens, and anonymous session analytics under UK GDPR.',
-      h1: 'Privacy Policy',
+        'Boundry UK Data Controller contact, newsletter email handling, API licensing, and UK GDPR consent rules.',
+      h1: 'Privacy Policy & UK GDPR Notice',
       bodyHtml: renderSiteShell(
-        'Privacy Policy',
+        'Privacy Policy & UK GDPR Notice',
         `<section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-3 text-sm text-[#57544D]">
-          <p>Boundry UK stores newsletter email addresses, list preferences (Jobs, Market Forecast, Both), consent timestamps, confirmation tokens, and one-click unsubscribe tokens solely to send the requested weekly brief.</p>
-          <p>Anonymous analytics events use a random browser sessionStorage identifier only after consent and contain no IP addresses or personal identifiers.</p>
+          <h2 class="text-base font-semibold text-[#1C1B18]">1. Data Controller &amp; Operator Contact</h2>
+          <p>Boundry UK (operated in the United Kingdom) acts as Data Controller under UK GDPR for personal data collected on boundry.space. Contact for access, erasure, or takedown requests: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a> (or <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>). UK postal correspondence details are supplied on request via email under UK GDPR Art. 13.</p>
+          <p>Newsletter email addresses, preferences, consent timestamps, and opt-in/unsubscribe tokens are stored solely in Supabase (London eu-west-2) under explicit Article 6(1)(a) consent to send the Monday brief via Resend (eu-west-1). Anonymous browser sessionStorage analytics run only after consent with zero IP addresses or ad cookies.</p>
         </section>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: buildBaseSchemas(`${SITE_ORIGIN}/privacy`),
@@ -813,7 +893,8 @@ function main(): void {
         </section>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -872,7 +953,8 @@ function main(): void {
         </section>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -929,7 +1011,8 @@ function main(): void {
         </section>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
-        eligibleSalaryLinks,
+        allSalaryItems,
+        disclosedAll.length,
         lastSyncAt
       ),
       schemas: [
@@ -951,7 +1034,7 @@ function main(): void {
     canonicalPath: '/',
     title: 'Boundry UK: UK life science jobs & salary forecast',
     description:
-      'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2025-2035 hiring forecast.',
+      'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
     h1: 'Boundry UK',
     noindex: true,
     bodyHtml: renderSiteShell(
@@ -959,7 +1042,8 @@ function main(): void {
       `<p class="text-sm text-[#57544D]">Navigate directly to the <a href="/cluster-map" class="text-[#1E40AF] underline">UK Life Science Cluster Map</a>, <a href="/market-forecast" class="text-[#1E40AF] underline">Market Forecast</a>, or <a href="/methodology" class="text-[#1E40AF] underline">Scope &amp; Method</a>.</p>`,
       eligibleClusterLinks,
       eligibleRoleLinks,
-      eligibleSalaryLinks,
+      allSalaryItems,
+      disclosedAll.length,
       lastSyncAt
     ),
     schemas: [],
@@ -989,16 +1073,17 @@ function main(): void {
   // Write dist/llms.txt
   const llmsTxt = `# Boundry UK (boundry.space)
 
-> ${BRAND_DISAMBIGUATION}.
+> ${BRAND_DISAMBIGUATION}. Operator & UK GDPR Data Controller: Boundry UK (United Kingdom), contact brief@boundry.space.
 
-Last updated: ${formatGmtDateTime(lastSyncAt)}
+Last synced: ${formatGmtDateTime(lastSyncAt)} (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: ${vacancies.length}
 Disclosed salary median (live sample n=${disclosedAll.length}): ${formatGbp(overallMedian)}
 
 ## Core Pages
 - [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
-- [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2025-2035 hiring index, P25-P75 salary benchmarks, and live sample counts.
-- [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and source coverage.
+- [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and cited primary UK sources.
+- [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
+- [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, double opt-in rules, and takedowns.
 
 ## Programmatic Cluster, Role & Salary Pages (>= ${MIN_PROGRAMMATIC_COUNT} postings)
 ${eligibleClusters.map((c) => `- [${c.cluster.name} (${c.jobs.length} roles)](${SITE_ORIGIN}/clusters/${c.cluster.id})`).join('\n')}

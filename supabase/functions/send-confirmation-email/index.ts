@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
         <p style="margin:0 0 20px;">
           <a href="${confirmUrl}" style="display:inline-block;padding:10px 18px;background:#1C1B18;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:600;border-radius:4px;">Confirm subscription</a>
         </p>
-        <p style="margin:0;font-size:12px;color:#78756E;">If you did not request this, ignore this email and nothing will be sent.</p>
+        <p style="margin:0;font-size:12px;color:#78756E;">If you did not request this, ignore this email and nothing will be sent. Data Controller: Boundry UK (United Kingdom) · <a href="mailto:brief@boundry.space" style="color:#78756E;">brief@boundry.space</a></p>
       </td>
     </tr>
   </table>
@@ -92,6 +92,7 @@ Deno.serve(async (req: Request) => {
     },
     body: JSON.stringify({
       from: fromEmail,
+      reply_to: 'brief@boundry.space',
       to: [rec.email],
       subject: 'Confirm your Boundry UK Monday brief',
       html,

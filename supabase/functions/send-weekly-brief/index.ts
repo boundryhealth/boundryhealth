@@ -61,16 +61,43 @@ function formatGbp(min: number | null, max: number | null): string {
   return `£${lo.toLocaleString('en-GB')}–£${hi.toLocaleString('en-GB')}`;
 }
 
-function buildForecastChartUrl(): string {
+function buildForecastChartUrl(
+  series?: Array<{
+    year: number;
+    isForecast: boolean;
+    aiBioinformatics: number;
+    cellGeneTherapy: number;
+    regulatoryHeor: number;
+    wetLabChem: number;
+  }>,
+  leadCagrPct = 14.8,
+  cgtCagrPct = 11.2
+): string {
   // Crisp naive-editorial Chart.js PNG rendered at 2x DPI via QuickChart so Gmail/Apple Mail/Outlook display it reliably
+  const pts =
+    series && series.length > 0
+      ? series
+      : [
+          { year: 2022, isForecast: false, aiBioinformatics: 100, cellGeneTherapy: 100, regulatoryHeor: 100, wetLabChem: 100 },
+          { year: 2023, isForecast: false, aiBioinformatics: 112, cellGeneTherapy: 108, regulatoryHeor: 106, wetLabChem: 93 },
+          { year: 2024, isForecast: false, aiBioinformatics: 129, cellGeneTherapy: 116, regulatoryHeor: 114, wetLabChem: 89 },
+          { year: 2025, isForecast: false, aiBioinformatics: 154, cellGeneTherapy: 128, regulatoryHeor: 124, wetLabChem: 91 },
+          { year: 2026, isForecast: false, aiBioinformatics: 181, cellGeneTherapy: 141, regulatoryHeor: 136, wetLabChem: 94 },
+          { year: 2027, isForecast: true, aiBioinformatics: 208, cellGeneTherapy: 156, regulatoryHeor: 148, wetLabChem: 96 },
+          { year: 2028, isForecast: true, aiBioinformatics: 236, cellGeneTherapy: 173, regulatoryHeor: 160, wetLabChem: 98 },
+          { year: 2030, isForecast: true, aiBioinformatics: 289, cellGeneTherapy: 209, regulatoryHeor: 185, wetLabChem: 101 },
+          { year: 2032, isForecast: true, aiBioinformatics: 338, cellGeneTherapy: 244, regulatoryHeor: 208, wetLabChem: 103 },
+          { year: 2035, isForecast: true, aiBioinformatics: 405, cellGeneTherapy: 292, regulatoryHeor: 238, wetLabChem: 106 },
+        ];
+
   const config = {
     type: 'line',
     data: {
-      labels: ['2022', '2023', '2024', '2025', '2026', '2027*', '2028*', '2030*', '2032*', '2035*'],
+      labels: pts.map((p) => (p.isForecast ? `${p.year}*` : String(p.year))),
       datasets: [
         {
-          label: 'AI & Bioinformatics (+14.8% CAGR)',
-          data: [100, 112, 129, 154, 181, 208, 236, 289, 338, 405],
+          label: `AI & Bioinformatics (+${leadCagrPct}% CAGR)`,
+          data: pts.map((p) => p.aiBioinformatics),
           borderColor: '#1E40AF',
           backgroundColor: 'rgba(30,64,175,0.08)',
           borderWidth: 2.5,
@@ -79,8 +106,8 @@ function buildForecastChartUrl(): string {
           tension: 0.25,
         },
         {
-          label: 'Cell & Gene Therapy (+11.2% CAGR)',
-          data: [100, 108, 116, 128, 141, 156, 173, 209, 244, 292],
+          label: `Cell & Gene Therapy (+${cgtCagrPct}% CAGR)`,
+          data: pts.map((p) => p.cellGeneTherapy),
           borderColor: '#1C1B18',
           borderWidth: 2,
           pointRadius: 2,
@@ -89,7 +116,7 @@ function buildForecastChartUrl(): string {
         },
         {
           label: 'Regulatory & HEOR (+8.6% CAGR)',
-          data: [100, 106, 114, 124, 136, 148, 160, 185, 208, 238],
+          data: pts.map((p) => p.regulatoryHeor),
           borderColor: '#78756E',
           borderDash: [4, 3],
           borderWidth: 1.75,
@@ -99,7 +126,7 @@ function buildForecastChartUrl(): string {
         },
         {
           label: 'Wet-Lab Chemistry (+1.9% CAGR)',
-          data: [100, 93, 89, 91, 94, 96, 98, 101, 103, 106],
+          data: pts.map((p) => p.wetLabChem),
           borderColor: '#B5B1A7',
           borderWidth: 1.5,
           pointRadius: 0,
@@ -145,6 +172,8 @@ function buildNaiveNewsletterHtml(params: {
   issueDateGmt: string;
   listPreference: string;
   unsubscribeUrl: string;
+  chartUrl: string;
+  headlines: Array<{ title: string; summary: string }>;
 }): string {
   const {
     top10,
@@ -154,11 +183,12 @@ function buildNaiveNewsletterHtml(params: {
     issueDateGmt,
     listPreference,
     unsubscribeUrl,
+    chartUrl,
+    headlines,
   } = params;
 
   const showJobs = listPreference === 'Jobs' || listPreference === 'Both';
   const showForecast = listPreference === 'Forecast' || listPreference === 'Both';
-  const chartUrl = buildForecastChartUrl();
 
   const rolesRows = top10
     .map((job, idx) => {
@@ -235,26 +265,18 @@ function buildNaiveNewsletterHtml(params: {
         <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">3 UK Life Science Job Market Headlines</h2>
 
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${headlines
+            .slice(0, 3)
+            .map(
+              (h, idx) => `${idx > 0 ? '<tr><td style="height:8px;"></td></tr>' : ''}
           <tr>
             <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
-              <div style="font-size:13px;font-weight:600;color:#1C1B18;">1. AI &amp; Bioinformatics leads 10-year hiring growth (+14.8% CAGR)</div>
-              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Modelled demand rises from index 154 in 2025 to 405 by 2035, with Golden Triangle P25–P75 pay reaching £56k–£98k.</div>
+              <div style="font-size:13px;font-weight:600;color:#1C1B18;">${idx + 1}. ${escapeHtml(h.title)}</div>
+              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">${escapeHtml(h.summary)}</div>
             </td>
-          </tr>
-          <tr><td style="height:8px;"></td></tr>
-          <tr>
-            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
-              <div style="font-size:13px;font-weight:600;color:#1C1B18;">2. Cell &amp; Gene Therapy biomanufacturing expands outside London (+11.2% CAGR)</div>
-              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Commercial CAR-T and GMP scale-up in Stevenage, Oxford, and Edinburgh pushes entry-level ATMP share to 11.2%.</div>
-            </td>
-          </tr>
-          <tr><td style="height:8px;"></td></tr>
-          <tr>
-            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
-              <div style="font-size:13px;font-weight:600;color:#1C1B18;">3. Regional wet-lab &amp; diagnostic roles close the pay-transparency gap</div>
-              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">Alderley Park, Manchester, and Nottingham CRO hubs disclose pay on 61% of postings vs 46% in frontier AI biotech.</div>
-            </td>
-          </tr>
+          </tr>`
+            )
+            .join('\n')}
         </table>
       </td>
     </tr>
@@ -272,14 +294,21 @@ function buildNaiveNewsletterHtml(params: {
         : ''
     }
 
+    <!-- Forward to a colleague -->
+    <tr>
+      <td style="padding:16px 24px;border-bottom:1px solid #E5E3DC;background:#FFFFFF;font-size:12px;color:#3E3C37;line-height:1.5;">
+        <strong style="color:#1C1B18;">Forward to a colleague:</strong> Know a UK graduate, postdoc, or biotech hiring lead tracking 2026–2035 pay bands? Forward this Monday brief or share <a href="https://boundry.space/#weekly-brief" style="color:#1E40AF;text-decoration:underline;">boundry.space/#weekly-brief</a>.
+      </td>
+    </tr>
+
     <!-- Footer -->
     <tr>
       <td style="padding:16px 24px;font-size:11px;color:#78756E;line-height:1.6;">
-        <div>Boundry UK &middot; UK life science jobs, cluster salaries and hiring forecast.</div>
+        <div>Boundry UK (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring forecast &middot; Contact: <a href="mailto:brief@boundry.space" style="color:#78756E;text-decoration:underline;">brief@boundry.space</a></div>
         <div style="margin-top:4px;">
           Preference: <strong>${escapeHtml(
             listPreference
-          )}</strong> &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy policy</a>
+          )}</strong> &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy &amp; UK GDPR</a>
         </div>
       </td>
     </tr>
@@ -315,8 +344,11 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // 1. Fetch latest snapshot from boundry.space
-  const snapRes = await fetch('https://boundry.space/data/live-snapshot.json');
+  // 1. Fetch latest snapshot + monthly forecast model from boundry.space
+  const [snapRes, forecastRes] = await Promise.all([
+    fetch('https://boundry.space/data/live-snapshot.json'),
+    fetch('https://boundry.space/data/live-forecast.json').catch(() => null),
+  ]);
   if (!snapRes.ok) {
     return new Response(JSON.stringify({ ok: false, error: 'Could not fetch live-snapshot.json' }), {
       status: 502,
@@ -324,6 +356,48 @@ Deno.serve(async (req: Request) => {
     });
   }
   const snap = (await snapRes.json()) as SnapshotPayload;
+  const forecastJson =
+    forecastRes && forecastRes.ok
+      ? ((await forecastRes.json().catch(() => null)) as {
+          hiringTrendSeries?: Array<{
+            year: number;
+            isForecast: boolean;
+            aiBioinformatics: number;
+            cellGeneTherapy: number;
+            regulatoryHeor: number;
+            wetLabChem: number;
+          }>;
+          subSectorForecasts?: Array<{ subSector: string; cagr2025_2035Pct: number }>;
+          headlines?: Array<{ title: string; summary: string }>;
+        } | null)
+      : null;
+
+  const defaultHeadlines = [
+    {
+      title: 'AI & Bioinformatics leads 10-year hiring growth (+14.8% CAGR)',
+      summary:
+        'Modelled demand rises from index 154 in 2025 to 405 by 2035, with Golden Triangle P25–P75 pay reaching £56k–£98k.',
+    },
+    {
+      title: 'Cell & Gene Therapy biomanufacturing expands outside London (+11.2% CAGR)',
+      summary:
+        'Commercial CAR-T and GMP scale-up in Stevenage, Oxford, and Edinburgh pushes entry-level ATMP share to 11.2%.',
+    },
+    {
+      title: 'Regional wet-lab & diagnostic roles close the pay-transparency gap',
+      summary:
+        'Alderley Park, Manchester, and Nottingham CRO hubs disclose pay on 61% of postings vs 46% in frontier AI biotech.',
+    },
+  ];
+  const activeHeadlines =
+    Array.isArray(forecastJson?.headlines) && forecastJson.headlines.length >= 3
+      ? forecastJson.headlines
+      : defaultHeadlines;
+  const aiCagr =
+    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('AI'))?.cagr2025_2035Pct ?? 14.8;
+  const cgtCagr =
+    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Cell'))?.cagr2025_2035Pct ?? 11.2;
+  const chartUrl = buildForecastChartUrl(forecastJson?.hiringTrendSeries, aiCagr, cgtCagr);
   const vacancies = Array.isArray(snap.vacancies) ? snap.vacancies : [];
 
   const salaries = vacancies
@@ -380,6 +454,8 @@ Deno.serve(async (req: Request) => {
       issueDateGmt,
       listPreference: sub.list_preference || 'Both',
       unsubscribeUrl,
+      chartUrl,
+      headlines: activeHeadlines,
     });
 
     const mailRes = await fetch('https://api.resend.com/emails', {
@@ -390,11 +466,13 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         from: fromEmail,
+        reply_to: 'brief@boundry.space',
         to: [sub.email],
         subject: `Boundry UK Monday Brief: Top 10 roles & market forecast (${issueDateGmt})`,
         html,
         headers: {
           'List-Unsubscribe': `<${unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         },
       }),
     });

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Info } from 'lucide-react';
+import { Download, Info } from 'lucide-react';
 import {
   HIRING_TREND_SERIES,
   QUARTERLY_HIRING_BREAKDOWN,
@@ -7,6 +7,7 @@ import {
   SKILL_PREDICTIONS_2035,
   SUBSECTOR_FORECASTS,
 } from '../data/marketForecastData';
+import type { SyncedForecastModel } from '../../server/forecastEngine';
 import type { JobVacancy, RoleFamily } from '../types/lifeScience';
 import { formatLongGmtDate, formatGmtDateTime, isAnnualSalaryGbp } from '../utils/formatSnapshot';
 
@@ -47,18 +48,28 @@ const NEUTRAL_COMPARISON_STEPS = ['#57544D', '#8C887F', '#B5B1A7'];
 interface MarketForecastViewProps {
   vacancies?: JobVacancy[];
   lastSyncAt?: string;
+  forecast?: SyncedForecastModel | null;
+  onExportCsv?: () => void;
   onOpenMethodology?: () => void;
 }
 
 export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
   vacancies = [],
   lastSyncAt,
+  forecast = null,
+  onExportCsv,
   onOpenMethodology,
 }) => {
+  const hiringTrendSeries = forecast?.hiringTrendSeries ?? HIRING_TREND_SERIES;
+  const quarterlyBreakdown = forecast?.quarterlyBreakdown ?? QUARTERLY_HIRING_BREAKDOWN;
+  const salaryBenchmarks = forecast?.salaryBenchmarks ?? SALARY_BENCHMARKS_GBP;
+  const subSectorForecasts = forecast?.subSectorForecasts ?? SUBSECTOR_FORECASTS;
+  const skillPredictions = forecast?.skillPredictions ?? SKILL_PREDICTIONS_2035;
+
   const [focusedSeries, setFocusedSeries] = useState<TrendSeriesKey>('aiBioinformatics');
   const [hoveredYearIdx, setHoveredYearIdx] = useState<number | null>(null);
   const [selectedQuarterIdx, setSelectedQuarterIdx] = useState<number>(
-    QUARTERLY_HIRING_BREAKDOWN.length - 2
+    Math.max(0, quarterlyBreakdown.length - 1)
   );
   const [salaryRegion, setSalaryRegion] = useState<'both' | 'goldenTriangle' | 'regional'>('both');
   const [horizonFilter, setHorizonFilter] = useState<'All' | '2025–2028' | '2028–2035'>('All');
@@ -95,19 +106,28 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
   const plotW = chartWidth - pad.left - pad.right;
   const plotH = chartHeight - pad.top - pad.bottom;
 
-  const yMax = 430;
-  const xScale = (idx: number) => pad.left + (idx / (HIRING_TREND_SERIES.length - 1)) * plotW;
+  const maxSeriesVal = Math.max(
+    420,
+    ...hiringTrendSeries.flatMap((p) => [
+      p.aiBioinformatics,
+      p.cellGeneTherapy,
+      p.regulatoryHeor,
+      p.wetLabChem,
+    ])
+  );
+  const yMax = Math.ceil((maxSeriesVal + 20) / 50) * 50;
+  const xScale = (idx: number) => pad.left + (idx / (hiringTrendSeries.length - 1)) * plotW;
   const yScale = (val: number) => pad.top + plotH - (val / yMax) * plotH;
 
   const forecastBoundaryX = useMemo(() => {
-    const idx2026 = HIRING_TREND_SERIES.findIndex((p) => p.year === 2026);
-    return xScale(idx2026);
-  }, []);
+    const idx2026 = hiringTrendSeries.findIndex((p) => p.year === 2026);
+    return pad.left + ((idx2026 >= 0 ? idx2026 : 4) / (hiringTrendSeries.length - 1)) * plotW;
+  }, [hiringTrendSeries, pad.left, plotW]);
 
   const filteredSkills = useMemo(() => {
-    if (horizonFilter === 'All') return SKILL_PREDICTIONS_2035;
-    return SKILL_PREDICTIONS_2035.filter((s) => s.horizon === horizonFilter);
-  }, [horizonFilter]);
+    if (horizonFilter === 'All') return skillPredictions;
+    return skillPredictions.filter((s) => s.horizon === horizonFilter);
+  }, [horizonFilter, skillPredictions]);
 
   const seriesColor = (key: TrendSeriesKey): string => {
     if (key === focusedSeries) return '#1E40AF';
@@ -116,9 +136,20 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
     return NEUTRAL_COMPARISON_STEPS[idx] ?? '#8C887F';
   };
 
-  const hoveredPoint = hoveredYearIdx !== null ? HIRING_TREND_SERIES[hoveredYearIdx] : null;
-  const activeQuarter = QUARTERLY_HIRING_BREAKDOWN[selectedQuarterIdx];
-  const maxQuarterIndex = Math.max(...QUARTERLY_HIRING_BREAKDOWN.map((q) => q.totalIndex));
+  const hoveredPoint = hoveredYearIdx !== null ? hiringTrendSeries[hoveredYearIdx] : null;
+  const activeQuarter =
+    quarterlyBreakdown[Math.min(selectedQuarterIdx, quarterlyBreakdown.length - 1)] ??
+    quarterlyBreakdown[0];
+  const maxQuarterIndex = Math.max(1, ...quarterlyBreakdown.map((q) => q.totalIndex));
+
+  const pt2026 = hiringTrendSeries.find((p) => p.year === 2026) ?? hiringTrendSeries.find((p) => p.year === 2025);
+  const pt2035 = hiringTrendSeries[hiringTrendSeries.length - 1];
+  const leadCagr = Math.max(...subSectorForecasts.map((s) => s.cagr2025_2035Pct));
+  const avgGtMed =
+    salaryBenchmarks.reduce((acc, s) => acc + s.gtMedian, 0) / Math.max(1, salaryBenchmarks.length);
+  const avgRegMed =
+    salaryBenchmarks.reduce((acc, s) => acc + s.regMedian, 0) / Math.max(1, salaryBenchmarks.length);
+  const gtPremiumPct = (((avgGtMed - avgRegMed) / Math.max(1, avgRegMed)) * 100).toFixed(1);
 
   return (
     <div className="space-y-10">
@@ -126,14 +157,19 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E5E3DC]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B18] text-balance">
-            UK Life Science Market Forecast (2025–2035)
+            UK Life Science Market Forecast (2026–2035)
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Modelled UK quarterly hiring seasons, Golden Triangle vs regional GBP salary bands (supporting n = {liveSalarySample.totalDisclosed} live disclosed postings), and 10-year skill shifts.
+            Monthly-calibrated UK hiring index (2022–2026 baseline to 2035), Golden Triangle vs regional GBP salary bands (supporting n = {liveSalarySample.totalDisclosed} live disclosed postings), and skill shifts.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <span className="text-xs font-mono text-[#78756E]">
-              Live sample updated: {formatGmtDateTime(lastSyncAt)} · Modelled cadence: Quarterly (ONS, ABPI &amp; BIA)
+              Live sample: {formatGmtDateTime(lastSyncAt)} · Monthly model:{' '}
+              {forecast?.generatedMonth ?? 'Baseline'}
+              {forecast?.sourceSignals?.onsAweYoYPct !== null &&
+              forecast?.sourceSignals?.onsAweYoYPct !== undefined
+                ? ` · ONS AWE +${forecast.sourceSignals.onsAweYoYPct}% YoY`
+                : ''}
             </span>
             <button
               type="button"
@@ -148,19 +184,35 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-6 text-xs shrink-0">
           <div>
-            <div className="text-[#78756E]">10-Year Index</div>
-            <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">113 → 226</div>
+            <div className="text-[#78756E]">2026–2035 Index</div>
+            <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+              {pt2026?.totalIndex ?? 124} → {pt2035?.totalIndex ?? 226}
+            </div>
           </div>
           <div className="h-8 w-px bg-[#E5E3DC]" aria-hidden="true" />
           <div>
             <div className="text-[#78756E]">Lead Growth</div>
-            <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">+14.8% CAGR</div>
+            <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">
+              +{leadCagr.toFixed(1)}% CAGR
+            </div>
           </div>
           <div className="h-8 w-px bg-[#E5E3DC]" aria-hidden="true" />
           <div>
             <div className="text-[#78756E]">GT Pay Premium</div>
-            <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">+24.2%</div>
+            <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+              +{gtPremiumPct}%
+            </div>
           </div>
+          {onExportCsv && (
+            <button
+              type="button"
+              onClick={onExportCsv}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#D6D3CB] bg-white text-[#1C1B18] rounded-md hover:bg-[#FAF9F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export CSV
+            </button>
+          )}
         </div>
       </div>
 
@@ -199,14 +251,14 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
           <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
             <div>
               <h2 className="text-base font-semibold text-[#1C1B18] inline-flex items-center gap-1.5">
-                10-Year UK Hiring Trajectory (2022 = 100)
+                UK Hiring Trajectory (2022–2026 Baseline, 2027–2035 Modelled)
                 <InfoTip
                   label="Explain hiring trajectory"
-                  text="Indexed to 2022 = 100 so you can compare relative growth across disciplines. Solid lines show historical benchmarks; dashed lines show 2027–2035 modelled estimates."
+                  text="Indexed to 2022 = 100 so you can compare relative growth across disciplines. Solid lines show 2022–2026 observed baselines; dashed lines show 2027–2035 modelled estimates."
                 />
               </h2>
               <p className="text-xs text-[#78756E]">
-                Click a discipline to highlight it; dashed lines show 2027–2035 modelled estimates.
+                Click a discipline to highlight it; solid lines cover 2022–2026, dashed lines show 2027–2035 estimates.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -280,7 +332,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                 );
               })}
 
-              {HIRING_TREND_SERIES.map((pt, idx) => (
+              {hiringTrendSeries.map((pt, idx) => (
                 <text
                   key={pt.year}
                   x={xScale(idx)}
@@ -301,10 +353,10 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
               ].map((s) => {
                 const isFocus = s.key === focusedSeries;
                 const stroke = seriesColor(s.key);
-                const actualPts = HIRING_TREND_SERIES.filter((p) => !p.isForecast);
-                const forecastPts = HIRING_TREND_SERIES.slice(actualPts.length - 1);
+                const actualPts = hiringTrendSeries.filter((p) => !p.isForecast);
+                const forecastPts = hiringTrendSeries.slice(actualPts.length - 1);
 
-                const toPath = (pts: typeof HIRING_TREND_SERIES, startOffset: number) =>
+                const toPath = (pts: typeof hiringTrendSeries, startOffset: number) =>
                   pts
                     .map((pt, i) => {
                       const x = xScale(startOffset + i);
@@ -328,7 +380,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                       strokeWidth={isFocus ? 2.4 : 1.4}
                       strokeDasharray="5 4"
                     />
-                    {HIRING_TREND_SERIES.map((pt, idx) => (
+                    {hiringTrendSeries.map((pt, idx) => (
                       <circle
                         key={`${s.key}-${pt.year}`}
                         cx={xScale(idx)}
@@ -355,8 +407,8 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                 />
               )}
 
-              {HIRING_TREND_SERIES.map((pt, idx) => {
-                const colW = plotW / HIRING_TREND_SERIES.length;
+              {hiringTrendSeries.map((pt, idx) => {
+                const colW = plotW / hiringTrendSeries.length;
                 return (
                   <rect
                     key={`hit-${pt.year}`}
@@ -410,7 +462,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
             </p>
 
             <div className="mt-5 grid grid-cols-8 gap-2 items-end h-36 pt-4 border-b border-[#E5E3DC] pb-2">
-              {QUARTERLY_HIRING_BREAKDOWN.map((q, idx) => {
+              {quarterlyBreakdown.map((q, idx) => {
                 const isSelected = idx === selectedQuarterIdx;
                 const heightPct = Math.round((q.totalIndex / maxQuarterIndex) * 100);
                 const shortLabel = q.quarter.replace('20', "'");
@@ -505,7 +557,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
             </div>
 
             <div className="space-y-4">
-              {SALARY_BENCHMARKS_GBP.map((row) => {
+              {salaryBenchmarks.map((row) => {
                 const maxScale = 115000;
                 const toPct = (v: number) => `${Math.min(100, (v / maxScale) * 100).toFixed(1)}%`;
                 const liveStats = liveSalarySample.byFamily[row.roleFamily];
@@ -598,7 +650,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E3DC]">
-                {SUBSECTOR_FORECASTS.map((item) => (
+                {subSectorForecasts.map((item) => (
                   <tr key={item.subSector} className="hover:bg-[#FAF9F6]">
                     <td className="py-3 px-4">
                       <div className="font-medium text-[#1C1B18]">{item.subSector}</div>
@@ -634,19 +686,19 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
         </section>
       </div>
 
-      {/* Compact 2025-2035 Skill Shifts */}
+      {/* Compact 2026-2035 Skill Shifts */}
       <section className="bg-white border border-[#E5E3DC] rounded-lg p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h2 className="text-base font-semibold text-[#1C1B18] inline-flex items-center gap-1.5">
-              Key 2025–2035 Skill Shifts
+              Key 2026–2035 Skill Shifts
               <InfoTip
                 label="Explain skill shifts"
-                text="Boundry estimate based on UK biotech job specification keyword velocity and MHRA/BIA horizon reports. Negative values indicate work consolidating into automated platforms."
+                text="Boundry estimate based on UK biotech job specification keyword velocity, Europe PMC UK publications, UKRI grants, and MHRA/BIA/NICE primary guidance. Negative values indicate work consolidating into automated platforms."
               />
             </h2>
             <p className="text-xs text-[#78756E]">
-              Modelled estimate: projected keyword shift in UK job descriptions (source: ONS/BIA/MHRA synthesis).
+              Monthly-calibrated estimate: Europe PMC UK research velocity ({forecast?.sourceSignals?.europePmcTopicsEvaluated ?? 6} domains), UKRI grants, and live job keyword frequency.
             </p>
           </div>
           <div className="flex items-center gap-1 p-1 bg-[#F3F2EE] rounded-md border border-[#E5E3DC]">
@@ -661,7 +713,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                     : 'text-[#57544D] hover:text-[#1C1B18]'
                 }`}
               >
-                {h}
+                {h === '2025–2028' ? '2026–2028' : h}
               </button>
             ))}
           </div>
@@ -681,12 +733,102 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                 </span>
               </div>
               <div className="mt-0.5 text-xs text-[#78756E]">
-                {sk.roleFamily} · {sk.horizon} · Modelled estimate
+                {sk.roleFamily} · {sk.horizon === '2025–2028' ? '2026–2028' : sk.horizon} · Modelled estimate
               </div>
               <p className="mt-1 text-xs text-[#57544D]">{sk.implication}</p>
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Primary Sources & Citations */}
+      <section className="bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-3">
+        <h2 className="text-base font-semibold text-[#1C1B18]">
+          Primary Evidence &amp; Model Citations
+        </h2>
+        <p className="text-xs text-[#57544D]">
+          Sector rationales, regulatory drivers, and monthly model inputs are anchored to the following public UK and biomedical sources:
+        </p>
+        <ol className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs text-[#57544D] list-decimal pl-5 leading-relaxed">
+          <li>
+            <strong className="text-[#1C1B18]">MHRA AI Airlock:</strong> Medicines &amp; Healthcare products Regulatory Agency —{' '}
+            <a
+              href="https://www.gov.uk/government/collections/ai-airlock-regulatory-sandbox-for-ai-medical-devices"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              Regulatory sandbox for AI as a Medical Device (gov.uk)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">NHS Genomic Medicine Service:</strong> NHS England —{' '}
+            <a
+              href="https://www.england.nhs.uk/genomics/nhs-genomic-med-service/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              NHS GMS strategy &amp; national genomic test directory (england.nhs.uk)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">NICE RWE Framework (ECD9):</strong> National Institute for Health and Care Excellence —{' '}
+            <a
+              href="https://www.nice.org.uk/corporate/ecd9"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              Real-world evidence framework &amp; CPRD appraisal guidance (nice.org.uk)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">ONS Average Weekly Earnings (KAC3):</strong> Office for National Statistics —{' '}
+            <a
+              href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kac3/lms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              Whole-economy YoY wage growth timeseries (ons.gov.uk)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">Europe PMC Research Velocity:</strong> EMBL-EBI —{' '}
+            <a
+              href="https://europepmc.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              UK-affiliated biomedical publication counts (europepmc.org)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">UKRI Gateway to Research:</strong> UK Research &amp; Innovation —{' '}
+            <a
+              href="https://gtr.ukri.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              Funded life science &amp; cell therapy grants (gtr.ukri.org)
+            </a>
+          </li>
+          <li>
+            <strong className="text-[#1C1B18]">Sector Benchmarks:</strong> BioIndustry Association (BIA) —{' '}
+            <a
+              href="https://www.bioindustry.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1E40AF] underline"
+            >
+              UK Biotech Financing reports
+            </a>{' '}
+            &amp; OLS / ABPI Bioscience and Health Technology Sector Statistics.
+          </li>
+        </ol>
       </section>
 
       <div className="bg-white border border-[#E5E3DC] rounded-lg p-4 text-xs text-[#57544D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
