@@ -249,6 +249,14 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     return `in ${hours}h ${mins}m`;
   };
 
+  if (backendMode === 'loading') {
+    return (
+      <div className="max-w-md mx-auto my-12 bg-white border border-[#E5E3DC] rounded-lg p-6 text-xs font-mono text-[#78756E]">
+        Checking analytics connection...
+      </div>
+    );
+  }
+
   if (backendMode === 'unconfigured') {
     return (
       <div className="max-w-lg mx-auto my-8 bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-4">
