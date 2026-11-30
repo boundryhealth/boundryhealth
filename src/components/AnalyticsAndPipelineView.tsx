@@ -60,6 +60,8 @@ jobs:
       - run: npm install --no-audit --no-fund --legacy-peer-deps
       - env:
           JOOBLE_API_KEY: \${{ secrets.JOOBLE_API_KEY }}
+          JOOBLE_PROXY_URL: \${{ secrets.JOOBLE_PROXY_URL }}
+          JOOBLE_PROXY_SECRET: \${{ secrets.JOOBLE_PROXY_SECRET }}
           REED_API_KEY: \${{ secrets.REED_API_KEY }}
           SERPAPI_API_KEY: \${{ secrets.SERPAPI_API_KEY }}
           ADZUNA_APP_ID: \${{ secrets.ADZUNA_APP_ID }}

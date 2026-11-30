@@ -76,3 +76,21 @@ export const SALARY_BRACKETS: SalaryBracketDef[] = [
     maxGbp: null,
   },
 ];
+
+export const MIN_ANNUAL_SALARY_GBP = 18000;
+export const MAX_ANNUAL_SALARY_GBP = 350000;
+
+export function isAnnualSalaryGbp(min?: number | null, max?: number | null): boolean {
+  if (typeof min !== 'number' || typeof max !== 'number') return false;
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return false;
+  return min >= MIN_ANNUAL_SALARY_GBP && max <= MAX_ANNUAL_SALARY_GBP && max >= min;
+}
+
+export function formatAnnualSalaryRangeGbp(min?: number | null, max?: number | null): string {
+  if (!isAnnualSalaryGbp(min, max)) return 'Undisclosed';
+  const lo = Math.round(min as number);
+  const hi = Math.round(max as number);
+  if (lo === hi) return `£${lo.toLocaleString('en-GB')}`;
+  return `£${lo.toLocaleString('en-GB')}–£${hi.toLocaleString('en-GB')}`;
+}
+

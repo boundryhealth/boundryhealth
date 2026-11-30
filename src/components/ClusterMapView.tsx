@@ -3,7 +3,13 @@ import { ArrowUpDown, Building2, Check, ChevronRight, ExternalLink, MapPin, Sear
 import { UK_CLUSTERS } from '../data/clustersAndJobs';
 import { JobVacancy, RoleFamily, SeniorityLevel, SubSector } from '../types/lifeScience';
 import { trackEvent } from '../utils/analyticsClient';
-import { formatLongGmtDate, formatGmtDateTime, SALARY_BRACKETS } from '../utils/formatSnapshot';
+import {
+  formatAnnualSalaryRangeGbp,
+  formatGmtDateTime,
+  formatLongGmtDate,
+  isAnnualSalaryGbp,
+  SALARY_BRACKETS,
+} from '../utils/formatSnapshot';
 import { subscribeNewsletter, type SubscriberListPreference } from '../utils/newsletterClient';
 import type { BubbleMetricMode, ClusterAggregate } from './UKClusterBubbleMap';
 
@@ -124,8 +130,8 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       if (selectedSeniority !== 'All' && job.seniority !== selectedSeniority) return false;
       if (visaOnly && !job.visaSponsorship) return false;
       if (activeSalaryBracket) {
-        if (job.salaryMinGbp === null || job.salaryMaxGbp === null) return false;
-        const mid = (job.salaryMinGbp + job.salaryMaxGbp) / 2;
+        if (!isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp)) return false;
+        const mid = ((job.salaryMinGbp as number) + (job.salaryMaxGbp as number)) / 2;
         if (mid < activeSalaryBracket.minGbp) return false;
         if (activeSalaryBracket.maxGbp !== null && mid > activeSalaryBracket.maxGbp) return false;
       }
@@ -153,7 +159,9 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     return [...base].sort((a, b) => {
       let cmp = 0;
       if (sortField === 'salaryMaxGbp') {
-        cmp = (a.salaryMaxGbp ?? 0) - (b.salaryMaxGbp ?? 0);
+        const aMax = isAnnualSalaryGbp(a.salaryMinGbp, a.salaryMaxGbp) ? (a.salaryMaxGbp ?? 0) : 0;
+        const bMax = isAnnualSalaryGbp(b.salaryMinGbp, b.salaryMaxGbp) ? (b.salaryMaxGbp ?? 0) : 0;
+        cmp = aMax - bMax;
       } else if (sortField === 'daysOpen') {
         cmp = a.daysOpen - b.daysOpen;
       } else {
@@ -204,12 +212,17 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     return UK_CLUSTERS.map((cluster) => {
       const clusterJobs = jobsWithoutClusterFilter.filter((j) => j.clusterId === cluster.id);
       const salaries = clusterJobs
-        .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
-        .map((j) => ((j.salaryMinGbp ?? 0) + (j.salaryMaxGbp ?? 0)) / 2)
+        .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
+        .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2)
         .sort((a, b) => a - b);
 
+      const midIdx = Math.floor(salaries.length / 2);
       const medianSalary =
-        salaries.length > 0 ? salaries[Math.floor(salaries.length / 2)] : 0;
+        salaries.length === 0
+          ? 0
+          : salaries.length % 2 === 0
+          ? Math.round((salaries[midIdx - 1] + salaries[midIdx]) / 2)
+          : Math.round(salaries[midIdx]);
       const meanDays =
         clusterJobs.length > 0
           ? Math.round(clusterJobs.reduce((acc, j) => acc + j.daysOpen, 0) / clusterJobs.length)
@@ -262,11 +275,16 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
         ? (filteredJobs.reduce((acc, j) => acc + j.daysOpen, 0) / count).toFixed(1)
         : '0.0';
     const salaries = filteredJobs
-      .filter((j) => j.salaryMinGbp && j.salaryMaxGbp)
-      .map((j) => ((j.salaryMinGbp ?? 0) + (j.salaryMaxGbp ?? 0)) / 2)
+      .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
+      .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2)
       .sort((a, b) => a - b);
+    const kpiMidIdx = Math.floor(salaries.length / 2);
     const medianSalary =
-      salaries.length > 0 ? salaries[Math.floor(salaries.length / 2)] : 0;
+      salaries.length === 0
+        ? 0
+        : salaries.length % 2 === 0
+        ? Math.round((salaries[kpiMidIdx - 1] + salaries[kpiMidIdx]) / 2)
+        : Math.round(salaries[kpiMidIdx]);
     const visaPct =
       count > 0
         ? Math.round((filteredJobs.filter((j) => j.visaSponsorship).length / count) * 100)
@@ -814,9 +832,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                       <div className="text-[#78756E]">{job.subSector}</div>
                     </td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums text-[#1C1B18]">
-                      {job.salaryMinGbp && job.salaryMaxGbp
-                        ? `£${job.salaryMinGbp.toLocaleString('en-GB')}–£${job.salaryMaxGbp.toLocaleString('en-GB')}`
-                        : 'Undisclosed'}
+                      {formatAnnualSalaryRangeGbp(job.salaryMinGbp, job.salaryMaxGbp)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums text-[#57544D]">
                       {job.daysOpen}d
@@ -1071,9 +1087,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 <div>
                   <div className="text-[#78756E]">Base Salary Band</div>
                   <div className="mt-1 font-mono font-medium tabular-nums text-sm text-[#1C1B18]">
-                    {activeJob.salaryMinGbp && activeJob.salaryMaxGbp
-                      ? `£${activeJob.salaryMinGbp.toLocaleString('en-GB')}–£${activeJob.salaryMaxGbp.toLocaleString('en-GB')}`
-                      : 'Undisclosed'}
+                    {formatAnnualSalaryRangeGbp(activeJob.salaryMinGbp, activeJob.salaryMaxGbp)}
                   </div>
                 </div>
                 <div>

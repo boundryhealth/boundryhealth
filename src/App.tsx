@@ -18,7 +18,7 @@ import { SALARY_BENCHMARKS_GBP } from './data/marketForecastData';
 import { JobVacancy, RoleFamily } from './types/lifeScience';
 import { detectAiReferrer, trackEvent } from './utils/analyticsClient';
 import { downloadCsv } from './utils/exportCsv';
-import { SALARY_BRACKETS, SLUG_TO_ROLE_FAMILY } from './utils/formatSnapshot';
+import { isAnnualSalaryGbp, SALARY_BRACKETS, SLUG_TO_ROLE_FAMILY } from './utils/formatSnapshot';
 import { confirmSubscriptionToken, unsubscribeByToken } from './utils/newsletterClient';
 
 const MarketForecastView = lazy(() =>
@@ -409,8 +409,8 @@ export default function App() {
           j.roleFamily,
           j.subSector,
           j.seniority,
-          j.salaryMinGbp,
-          j.salaryMaxGbp,
+          isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp) ? j.salaryMinGbp : null,
+          isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp) ? j.salaryMaxGbp : null,
           j.daysOpen,
           j.visaSponsorship ? 'Yes' : 'No',
           j.postedSource,

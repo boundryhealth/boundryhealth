@@ -1,12 +1,16 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 
+function readCleanSecret(name: string): string {
+  return (Deno.env.get(name) || '').trim().replace(/^["']|["']$/g, '');
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const joobleKey = Deno.env.get('JOOBLE_API_KEY')?.trim();
-  const cronSecret = Deno.env.get('CRON_SECRET')?.trim();
+  const joobleKey = readCleanSecret('JOOBLE_API_KEY');
+  const cronSecret = readCleanSecret('CRON_SECRET');
   const authHeader = req.headers.get('authorization') || '';
   if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
     return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
@@ -28,6 +32,7 @@ Deno.serve(async (req: Request) => {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      'User-Agent': 'BoundryUK-Sync/1.0',
     },
     body,
   });
@@ -40,3 +45,4 @@ Deno.serve(async (req: Request) => {
     },
   });
 });
+

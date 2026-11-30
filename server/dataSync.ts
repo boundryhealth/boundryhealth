@@ -62,7 +62,7 @@ const PROVIDER_META: {
     key: 'jooble',
     provider: 'Jooble UK Life Science API',
     quotaLimit: 'Free tier (~100–500 calls/day)',
-    guardNote: 'Cloudflare WAF blocks datacenter IPs; requires IP allowlist or proxy',
+    guardNote: '6 queries × 1 page daily via Supabase jooble-proxy (18h cooldown + 429 guard)',
     riskLevel: 'watch',
   },
   {
@@ -540,13 +540,52 @@ function classifySubSector(company: string, desc: string): SubSector {
   return 'Biotech';
 }
 
+function normalizeAnnualSalaryRange(
+  rawMin?: number | null,
+  rawMax?: number | null
+): { min: number | null; max: number | null } {
+  const validMin =
+    typeof rawMin === 'number' && Number.isFinite(rawMin) && rawMin >= 18000 && rawMin <= 350000
+      ? Math.round(rawMin)
+      : null;
+  const validMax =
+    typeof rawMax === 'number' && Number.isFinite(rawMax) && rawMax >= 18000 && rawMax <= 350000
+      ? Math.round(rawMax)
+      : null;
+
+  if (validMin !== null && validMax !== null) {
+    return { min: Math.min(validMin, validMax), max: Math.max(validMin, validMax) };
+  }
+  if (validMin !== null && (rawMax == null || rawMax === 0)) {
+    return { min: validMin, max: validMin };
+  }
+  if (validMax !== null && (rawMin == null || rawMin === 0)) {
+    return { min: validMax, max: validMax };
+  }
+  return { min: null, max: null };
+}
+
 function parseSalaryRangeGbp(salaryText?: string): { min: number | null; max: number | null } {
   if (!salaryText) return { min: null, max: null };
-  const matches = [...salaryText.replace(/,/g, '').matchAll(/(\d{2,6})/g)].map((m) => Number(m[1]));
+  const expanded = salaryText
+    .replace(/,/g, '')
+    .replace(/(\d+(?:\.\d+)?)\s*k\b/gi, (_m, num: string) => String(Math.round(Number(num) * 1000)));
+  const matches = [...expanded.matchAll(/(\d{2,6})/g)].map((m) => Number(m[1]));
   const annual = matches.filter((n) => n >= 18000 && n <= 350000);
   if (annual.length === 0) return { min: null, max: null };
   if (annual.length === 1) return { min: annual[0], max: annual[0] };
   return { min: Math.min(annual[0], annual[1]), max: Math.max(annual[0], annual[1]) };
+}
+
+function parseReedDaysOpen(rawDate?: string): number {
+  if (!rawDate) return 7;
+  const dmy = rawDate.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const ms = dmy
+    ? Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]))
+    : Date.parse(rawDate);
+  if (!Number.isFinite(ms)) return 7;
+  const days = Math.round((Date.now() - ms) / (1000 * 60 * 60 * 24));
+  return Math.min(Math.max(1, days), 90);
 }
 
 async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 6500): Promise<Response> {
@@ -753,78 +792,139 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
   };
 }
 
+function cleanEnvSecret(value?: string): string {
+  return (value || '').trim().replace(/^["']|["']$/g, '');
+}
+
+function loadPreviousFeedJobs(sourceLabel: string, maxAgeHours = 48): {
+  lastSyncedAt: string | null;
+  jobs: JobVacancy[];
+} {
+  const candidates = [CACHE_FILE, path.resolve(process.cwd(), 'public', 'data', 'live-snapshot.json')];
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Partial<SyncedMarketSnapshot>;
+      const feed = Array.isArray(parsed.feeds)
+        ? parsed.feeds.find((f) => f.source.toLowerCase().includes('jooble'))
+        : undefined;
+      const syncIso = feed?.lastSyncedAt || parsed.lastSyncAt || null;
+      const ageMs = syncIso ? Date.now() - Date.parse(syncIso) : Infinity;
+      const jobs = Array.isArray(parsed.vacancies)
+        ? parsed.vacancies
+            .filter((v) => v.postedSource === sourceLabel)
+            .map((v) => {
+              const norm = normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
+              return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
+            })
+        : [];
+      if (jobs.length > 0 && Number.isFinite(ageMs) && ageMs <= maxAgeHours * 60 * 60 * 1000) {
+        return { lastSyncedAt: syncIso, jobs };
+      }
+    } catch {
+      // Ignore unreadable snapshot candidates
+    }
+  }
+  return { lastSyncedAt: null, jobs: [] };
+}
+
 async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
   const nowIso = new Date().toISOString();
-  const joobleKey = process.env.JOOBLE_API_KEY?.trim();
+  const joobleKey = cleanEnvSecret(process.env.JOOBLE_API_KEY);
+  const joobleProxyUrl = cleanEnvSecret(process.env.JOOBLE_PROXY_URL);
+  const joobleProxySecret = cleanEnvSecret(process.env.JOOBLE_PROXY_SECRET);
 
-  if (!joobleKey) {
+  if (!joobleKey && !joobleProxyUrl) {
     return {
       feed: {
         source: 'Jooble UK Life Science API',
         status: 'needs_key',
         lastSyncedAt: nowIso,
         recordsFetched: 0,
-        note: 'Set JOOBLE_API_KEY in server environment Secrets to merge daily Jooble UK postings.',
+        note: 'Set JOOBLE_API_KEY or JOOBLE_PROXY_URL in environment Secrets to merge daily Jooble UK postings.',
       },
       callsMade: 0,
       jobs: [],
     };
   }
 
+  // Avoid burning daily Jooble quota on repeated CI pushes within an 18h window if we already have fresh Jooble data
+  const recentCache = loadPreviousFeedJobs('Jooble UK', 18);
+  if (recentCache.jobs.length > 0 && process.env.GITHUB_ACTIONS === 'true') {
+    return {
+      feed: {
+        source: 'Jooble UK Life Science API',
+        status: 'cached',
+        lastSyncedAt: recentCache.lastSyncedAt || nowIso,
+        recordsFetched: recentCache.jobs.length,
+        note: `Reusing ${recentCache.jobs.length} Jooble UK roles synced within 18h to protect daily API quota.`,
+      },
+      callsMade: 0,
+      jobs: recentCache.jobs,
+    };
+  }
+
   const queries = [
-    'biotech',
+    'biotech scientist',
     'bioinformatics',
     'regulatory affairs',
     'clinical trial',
-    'graduate scientist',
     'biomedical scientist',
     'pharmaceutical',
-    'bioprocess',
   ];
-  const joobleProxyUrl = process.env.JOOBLE_PROXY_URL?.trim();
-  const joobleProxySecret = process.env.JOOBLE_PROXY_SECRET?.trim();
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
   let callsMade = 0;
   let blocked403 = false;
+  let rateLimited429 = false;
+  let unauthorized401 = false;
+  let lastHttpStatus: number | null = null;
 
   for (const kw of queries) {
-    for (const page of ['1', '2']) {
-      try {
-        const endpoints = joobleProxyUrl
-          ? [joobleProxyUrl]
-          : [
-              `https://uk.jooble.org/api/${encodeURIComponent(joobleKey)}`,
-              `https://jooble.org/api/${encodeURIComponent(joobleKey)}`,
-            ];
-        let res: Response | null = null;
-        for (const url of endpoints) {
-          callsMade += 1;
-          const headers: Record<string, string> = {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          };
-          if (joobleProxyUrl && joobleProxySecret) {
-            headers.Authorization = `Bearer ${joobleProxySecret}`;
-          }
-          const attempt = await fetchWithTimeout(url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page }),
-          });
-          if (attempt.ok) {
-            res = attempt;
-            break;
-          }
-          if (attempt.status === 403) {
-            blocked403 = true;
-          }
+    try {
+      const endpoints = joobleProxyUrl
+        ? [joobleProxyUrl]
+        : [
+            `https://uk.jooble.org/api/${encodeURIComponent(joobleKey)}`,
+            `https://jooble.org/api/${encodeURIComponent(joobleKey)}`,
+          ];
+      let res: Response | null = null;
+      for (const url of endpoints) {
+        callsMade += 1;
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        };
+        if (joobleProxyUrl && joobleProxySecret) {
+          headers.Authorization = `Bearer ${joobleProxySecret}`;
         }
-        if (!res) {
-          if (blocked403) break;
-          continue;
+        const attempt = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page: '1' }),
+        });
+        if (attempt.ok) {
+          res = attempt;
+          break;
         }
-        blocked403 = false;
+        lastHttpStatus = attempt.status;
+        if (attempt.status === 429) {
+          rateLimited429 = true;
+          break;
+        }
+        if (attempt.status === 401) {
+          unauthorized401 = true;
+          break;
+        }
+        if (attempt.status === 403) {
+          blocked403 = true;
+        }
+      }
+      if (!res) {
+        if (rateLimited429 || unauthorized401 || blocked403) break;
+        continue;
+      }
+      blocked403 = false;
 
       const json = (await res.json()) as {
         jobs?: Array<{
@@ -876,11 +976,47 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
           summary: snippet || `UK vacancy indexed via Jooble (${loc || 'United Kingdom'}).`,
         });
       }
-      } catch {
-        // Continue across pages/queries
-      }
+    } catch {
+      // Continue across queries unless hard failure already flagged
     }
-    if (blocked403) break;
+    if (rateLimited429 || unauthorized401 || blocked403) break;
+  }
+
+  if (jobs.length === 0) {
+    const fallback48h = loadPreviousFeedJobs('Jooble UK', 48);
+    if (fallback48h.jobs.length > 0) {
+      const reason = rateLimited429
+        ? 'Jooble daily limit (429) reached'
+        : blocked403
+        ? 'Jooble blocked server IP with Cloudflare 403'
+        : 'Jooble temporarily unavailable';
+      return {
+        feed: {
+          source: 'Jooble UK Life Science API',
+          status: 'cached',
+          lastSyncedAt: fallback48h.lastSyncedAt || nowIso,
+          recordsFetched: fallback48h.jobs.length,
+          note: `${reason}; reusing ${fallback48h.jobs.length} cached UK roles (< 48h old).`,
+        },
+        callsMade,
+        jobs: fallback48h.jobs,
+      };
+    }
+  }
+
+  let note: string;
+  if (jobs.length > 0) {
+    note = `Merged ${jobs.length} live UK openings from Jooble UK.`;
+  } else if (rateLimited429) {
+    note = 'Jooble daily request limit reached (HTTP 429); resets 00:00 UTC or request higher quota via support@jooble.org.';
+  } else if (unauthorized401) {
+    note = 'Jooble proxy returned HTTP 401; verify JOOBLE_PROXY_SECRET matches Supabase CRON_SECRET.';
+  } else if (blocked403) {
+    note = 'Jooble blocked server IP with Cloudflare 403; Direct ATS, NHS Jobs & Reed cover UK roles.';
+  } else if (lastHttpStatus) {
+    note = `Jooble returned HTTP ${lastHttpStatus}; Direct ATS, NHS Jobs & Reed cover UK roles.`;
+  } else {
+    note = 'Jooble configured; awaiting reachable network response.';
   }
 
   return {
@@ -889,12 +1025,7 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
       status: jobs.length > 0 ? 'live' : 'cached',
       lastSyncedAt: nowIso,
       recordsFetched: jobs.length,
-      note:
-        jobs.length > 0
-          ? `Merged ${jobs.length} live UK openings from Jooble UK.`
-          : blocked403
-          ? 'Jooble blocked server IP with Cloudflare 403; Direct ATS, NHS Jobs & Reed cover UK roles.'
-          : 'JOOBLE_API_KEY configured; awaiting reachable network response.',
+      note,
     },
     callsMade,
     jobs,
@@ -1039,6 +1170,7 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
           locationName?: string;
           minimumSalary?: number;
           maximumSalary?: number;
+          date?: string;
           jobUrl?: string;
           jobDescription?: string;
         }>;
@@ -1056,6 +1188,7 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
         seen.add(id);
 
         const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${desc}`);
+        const salary = normalizeAnnualSalaryRange(item.minimumSalary, item.maximumSalary);
 
         jobs.push({
           id,
@@ -1066,9 +1199,9 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
           roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
           seniority: classifySeniority(cleanTitle),
-          salaryMinGbp: item.minimumSalary ? Math.round(item.minimumSalary) : null,
-          salaryMaxGbp: item.maximumSalary ? Math.round(item.maximumSalary) : null,
-          daysOpen: 7,
+          salaryMinGbp: salary.min,
+          salaryMaxGbp: salary.max,
+          daysOpen: parseReedDaysOpen(item.date),
           visaSponsorship: /visa|sponsorship/i.test(desc),
           hybridPolicy: /remote/i.test(desc) ? 'Remote UK' : /hybrid/i.test(desc) ? 'Hybrid 3d' : 'On-site Lab',
           skills: [kw],
@@ -1320,6 +1453,8 @@ async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus;
         const createdMs = Date.parse(item.created || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - createdMs) / (1000 * 60 * 60 * 24)));
 
+        const salary = normalizeAnnualSalaryRange(item.salary_min, item.salary_max);
+
         jobs.push({
           id,
           title: cleanTitle,
@@ -1329,8 +1464,8 @@ async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus;
           roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
           seniority: classifySeniority(cleanTitle),
-          salaryMinGbp: item.salary_min ? Math.round(item.salary_min) : null,
-          salaryMaxGbp: item.salary_max ? Math.round(item.salary_max) : null,
+          salaryMinGbp: salary.min,
+          salaryMaxGbp: salary.max,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
           visaSponsorship: /visa|sponsorship/i.test(desc),
           hybridPolicy: /remote/i.test(desc) ? 'Remote UK' : /hybrid/i.test(desc) ? 'Hybrid 3d' : 'On-site Lab',
@@ -1367,8 +1502,15 @@ export function getCachedSnapshot(): SyncedMarketSnapshot {
     if (fs.existsSync(CACHE_FILE)) {
       const raw = fs.readFileSync(CACHE_FILE, 'utf-8');
       const parsed = JSON.parse(raw) as SyncedMarketSnapshot;
+      const sanitizedVacancies = Array.isArray(parsed.vacancies)
+        ? parsed.vacancies.map((v) => {
+            const norm = normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
+            return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
+          })
+        : UK_JOB_VACANCIES;
       return {
         ...parsed,
+        vacancies: sanitizedVacancies,
         apiUsage: Array.isArray(parsed.apiUsage) ? parsed.apiUsage : usageList,
       };
     }

@@ -41,10 +41,24 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function isAnnualSalary(min: number | null, max: number | null): boolean {
+  return (
+    typeof min === 'number' &&
+    typeof max === 'number' &&
+    Number.isFinite(min) &&
+    Number.isFinite(max) &&
+    min >= 18000 &&
+    max <= 350000 &&
+    max >= min
+  );
+}
+
 function formatGbp(min: number | null, max: number | null): string {
-  if (min === null || max === null) return 'Undisclosed';
-  if (min === max) return `£${Math.round(min).toLocaleString('en-GB')}`;
-  return `£${Math.round(min).toLocaleString('en-GB')}–£${Math.round(max).toLocaleString('en-GB')}`;
+  if (!isAnnualSalary(min, max)) return 'Undisclosed';
+  const lo = Math.round(min as number);
+  const hi = Math.round(max as number);
+  if (lo === hi) return `£${lo.toLocaleString('en-GB')}`;
+  return `£${lo.toLocaleString('en-GB')}–£${hi.toLocaleString('en-GB')}`;
 }
 
 function buildForecastChartUrl(): string {
@@ -287,8 +301,12 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const resendKey = Deno.env.get('RESEND_API_KEY');
-  const fromEmail = Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>';
+  const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
+  const fromEmail = (
+    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>'
+  )
+    .trim()
+    .replace(/^["']|["']$/g, '');
 
   if (!supabaseUrl || !serviceKey || !resendKey) {
     return new Response(
@@ -309,20 +327,20 @@ Deno.serve(async (req: Request) => {
   const vacancies = Array.isArray(snap.vacancies) ? snap.vacancies : [];
 
   const salaries = vacancies
-    .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+    .filter((j) => isAnnualSalary(j.salaryMinGbp, j.salaryMaxGbp))
     .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2)
     .sort((a, b) => a - b);
   const medianDisclosedGbp =
     salaries.length > 0 ? Math.round(salaries[Math.floor(salaries.length / 2)]) : 0;
 
-  // Rank Top 10: prefer recent + graduate/mid roles with disclosed salary
+  // Rank Top 10: prefer recent + graduate/mid roles with disclosed annual salary
   const top10 = [...vacancies]
     .sort((a, b) => {
-      const aHasPay = a.salaryMinGbp !== null ? 1 : 0;
-      const bHasPay = b.salaryMinGbp !== null ? 1 : 0;
+      const aHasPay = isAnnualSalary(a.salaryMinGbp, a.salaryMaxGbp) ? 1 : 0;
+      const bHasPay = isAnnualSalary(b.salaryMinGbp, b.salaryMaxGbp) ? 1 : 0;
       if (aHasPay !== bHasPay) return bHasPay - aHasPay;
       if (a.daysOpen !== b.daysOpen) return a.daysOpen - b.daysOpen;
-      return (b.salaryMaxGbp ?? 0) - (a.salaryMaxGbp ?? 0);
+      return (bHasPay ? b.salaryMaxGbp ?? 0 : 0) - (aHasPay ? a.salaryMaxGbp ?? 0 : 0);
     })
     .slice(0, 10);
 
@@ -349,6 +367,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let sentCount = 0;
+  const errors: string[] = [];
   for (const sub of subscribers ?? []) {
     const unsubscribeUrl = `https://boundry.space/?unsubscribe=${encodeURIComponent(
       sub.unsubscribe_token
@@ -382,11 +401,22 @@ Deno.serve(async (req: Request) => {
 
     if (mailRes.ok) {
       sentCount += 1;
+    } else {
+      const errText = await mailRes.text().catch(() => '');
+      errors.push(`HTTP ${mailRes.status}: ${errText.slice(0, 220)}`);
     }
   }
 
   return new Response(
-    JSON.stringify({ ok: true, sentCount, totalEligible: subscribers?.length ?? 0 }),
-    { headers: { 'Content-Type': 'application/json' } }
+    JSON.stringify({
+      ok: errors.length === 0,
+      sentCount,
+      totalEligible: subscribers?.length ?? 0,
+      ...(errors.length > 0 ? { errors } : {}),
+    }),
+    {
+      status: errors.length > 0 && sentCount === 0 ? 502 : 200,
+      headers: { 'Content-Type': 'application/json' },
+    }
   );
 });

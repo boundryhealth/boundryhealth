@@ -8,7 +8,7 @@ import {
   SUBSECTOR_FORECASTS,
 } from '../data/marketForecastData';
 import type { JobVacancy, RoleFamily } from '../types/lifeScience';
-import { formatLongGmtDate, formatGmtDateTime } from '../utils/formatSnapshot';
+import { formatLongGmtDate, formatGmtDateTime, isAnnualSalaryGbp } from '../utils/formatSnapshot';
 
 const InfoTip: React.FC<{ text: string; label: string }> = ({ text, label }) => {
   const [open, setOpen] = useState(false);
@@ -70,9 +70,9 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
     let totalDisclosed = 0;
 
     for (const job of vacancies) {
-      if (job.salaryMinGbp !== null && job.salaryMaxGbp !== null) {
+      if (isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp)) {
         totalDisclosed += 1;
-        const mid = (job.salaryMinGbp + job.salaryMaxGbp) / 2;
+        const mid = ((job.salaryMinGbp as number) + (job.salaryMaxGbp as number)) / 2;
         if (!buckets[job.roleFamily]) buckets[job.roleFamily] = [];
         buckets[job.roleFamily].push(mid);
       }

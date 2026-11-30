@@ -11,6 +11,7 @@ import type { JobVacancy, RoleFamily, UKCluster } from '../src/types/lifeScience
 import {
   formatLongGmtDate,
   formatGmtDateTime,
+  isAnnualSalaryGbp,
   ROLE_FAMILY_SLUGS,
   SALARY_BRACKETS,
 } from '../src/utils/formatSnapshot';
@@ -320,7 +321,7 @@ function renderClusterTableRows(
     .map((cluster) => {
       const jobs = vacancies.filter((j) => j.clusterId === cluster.id);
       const salaries = jobs
-        .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+        .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
         .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
       const median = computeMedian(salaries);
       const label = eligibleClusterIds.has(cluster.id)
@@ -338,7 +339,7 @@ function renderClusterTableRows(
 
   const unspecJobs = vacancies.filter((j) => j.clusterId === 'unspecified');
   const unspecSalaries = unspecJobs
-    .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+    .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
     .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
 
   return `${rows}
@@ -362,14 +363,14 @@ function main(): void {
   const isoDate = lastSyncAt.slice(0, 10);
 
   const disclosedAll = vacancies
-    .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+    .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
     .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
   const overallMedian = computeMedian(disclosedAll);
 
   const clusterStats = UK_CLUSTERS.map((cluster) => {
     const jobs = vacancies.filter((j) => j.clusterId === cluster.id);
     const salaries = jobs
-      .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+      .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
       .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
     return {
       cluster,
@@ -391,7 +392,7 @@ function main(): void {
     ([roleFamily, slug]) => {
       const jobs = vacancies.filter((j) => j.roleFamily === roleFamily);
       const salaries = jobs
-        .filter((j) => j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+        .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
         .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
       return {
         roleFamily,
@@ -411,8 +412,8 @@ function main(): void {
 
   const salaryStats = SALARY_BRACKETS.map((bracket) => {
     const jobs = vacancies.filter((j) => {
-      if (j.salaryMinGbp === null || j.salaryMaxGbp === null) return false;
-      const mid = (j.salaryMinGbp + j.salaryMaxGbp) / 2;
+      if (!isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)) return false;
+      const mid = ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2;
       if (mid < bracket.minGbp) return false;
       if (bracket.maxGbp !== null && mid > bracket.maxGbp) return false;
       return true;
@@ -445,10 +446,10 @@ function main(): void {
         'Unspecified UK / Remote',
         'UK-wide',
         vacancies.filter((j) => j.clusterId === 'unspecified').length,
-        vacancies.filter((j) => j.clusterId === 'unspecified' && j.salaryMinGbp !== null).length,
+        vacancies.filter((j) => j.clusterId === 'unspecified' && isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)).length,
         computeMedian(
           vacancies
-            .filter((j) => j.clusterId === 'unspecified' && j.salaryMinGbp !== null && j.salaryMaxGbp !== null)
+            .filter((j) => j.clusterId === 'unspecified' && isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
             .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2)
         ),
         'National / Remote',
@@ -512,7 +513,7 @@ function main(): void {
         <td class="px-3 py-2">${escapeHtml(j.clusterName)}</td>
         <td class="px-3 py-2">${escapeHtml(j.roleFamily)}</td>
         <td class="px-3 py-2 text-right font-mono">${escapeHtml(
-          j.salaryMinGbp !== null && j.salaryMaxGbp !== null
+          isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)
             ? `${formatGbp(j.salaryMinGbp)}-${formatGbp(j.salaryMaxGbp)}`
             : 'Undisclosed'
         )}</td>
@@ -780,7 +781,7 @@ function main(): void {
           <td class="px-3 py-2">${escapeHtml(j.employer)}</td>
           <td class="px-3 py-2">${escapeHtml(j.roleFamily)}</td>
           <td class="px-3 py-2 text-right font-mono">${escapeHtml(
-            j.salaryMinGbp !== null && j.salaryMaxGbp !== null
+            isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)
               ? `${formatGbp(j.salaryMinGbp)}-${formatGbp(j.salaryMaxGbp)}`
               : 'Undisclosed'
           )}</td>
@@ -839,7 +840,7 @@ function main(): void {
           <td class="px-3 py-2">${escapeHtml(j.employer)}</td>
           <td class="px-3 py-2">${escapeHtml(j.clusterName)}</td>
           <td class="px-3 py-2 text-right font-mono">${escapeHtml(
-            j.salaryMinGbp !== null && j.salaryMaxGbp !== null
+            isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp)
               ? `${formatGbp(j.salaryMinGbp)}-${formatGbp(j.salaryMaxGbp)}`
               : 'Undisclosed'
           )}</td>

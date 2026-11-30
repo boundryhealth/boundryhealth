@@ -36,8 +36,12 @@ Deno.serve(async (req: Request) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const resendKey = Deno.env.get('RESEND_API_KEY');
-  const fromEmail = Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>';
+  const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
+  const fromEmail = (
+    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>'
+  )
+    .trim()
+    .replace(/^["']|["']$/g, '');
   if (!resendKey) {
     return new Response(JSON.stringify({ ok: false, error: 'Missing RESEND_API_KEY' }), {
       status: 500,

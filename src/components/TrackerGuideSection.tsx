@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { UK_CLUSTERS } from '../data/clustersAndJobs';
 import { JobVacancy } from '../types/lifeScience';
-import { formatGmtDateTime } from '../utils/formatSnapshot';
+import { formatGmtDateTime, isAnnualSalaryGbp } from '../utils/formatSnapshot';
 
 interface TrackerGuideSectionProps {
   vacancies: JobVacancy[];
@@ -66,8 +66,8 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
     const juniorPct = total > 0 ? ((juniorCount / total) * 100).toFixed(1) : '0.0';
     const visaCount = vacancies.filter((v) => v.visaSponsorship).length;
     const visaPct = total > 0 ? ((visaCount / total) * 100).toFixed(1) : '0.0';
-    const disclosedSalaryCount = vacancies.filter(
-      (v) => v.salaryMinGbp !== null && v.salaryMaxGbp !== null
+    const disclosedSalaryCount = vacancies.filter((v) =>
+      isAnnualSalaryGbp(v.salaryMinGbp, v.salaryMaxGbp)
     ).length;
 
     return {
