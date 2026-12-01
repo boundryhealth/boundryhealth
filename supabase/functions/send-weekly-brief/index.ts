@@ -71,7 +71,9 @@ function buildForecastChartUrl(
     wetLabChem: number;
   }>,
   leadCagrPct = 14.8,
-  cgtCagrPct = 11.2
+  cgtCagrPct = 10.8,
+  regCagrPct = 6.7,
+  wetCagrPct = 2.6
 ): string {
   // Crisp naive-editorial Chart.js PNG rendered at 2x DPI via QuickChart so Gmail/Apple Mail/Outlook display it reliably
   const pts =
@@ -115,7 +117,7 @@ function buildForecastChartUrl(
           tension: 0.25,
         },
         {
-          label: 'Regulatory & HEOR (+8.6% CAGR)',
+          label: `Regulatory & HEOR (+${regCagrPct}% CAGR)`,
           data: pts.map((p) => p.regulatoryHeor),
           borderColor: '#78756E',
           borderDash: [4, 3],
@@ -125,7 +127,7 @@ function buildForecastChartUrl(
           tension: 0.25,
         },
         {
-          label: 'Wet-Lab Chemistry (+1.9% CAGR)',
+          label: `Wet-Lab Chemistry (+${wetCagrPct}% CAGR)`,
           data: pts.map((p) => p.wetLabChem),
           borderColor: '#B5B1A7',
           borderWidth: 1.5,
@@ -170,6 +172,7 @@ function buildNaiveNewsletterHtml(params: {
   medianDisclosedGbp: number;
   disclosedCount: number;
   issueDateGmt: string;
+  forecastMonthLabel: string;
   listPreference: string;
   unsubscribeUrl: string;
   chartUrl: string;
@@ -181,6 +184,7 @@ function buildNaiveNewsletterHtml(params: {
     medianDisclosedGbp,
     disclosedCount,
     issueDateGmt,
+    forecastMonthLabel,
     listPreference,
     unsubscribeUrl,
     chartUrl,
@@ -224,8 +228,17 @@ function buildNaiveNewsletterHtml(params: {
       <td style="padding:20px 24px;border-bottom:1px solid #1C1B18;background:#FAF9F6;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#1C1B18;">Boundry UK</td>
-            <td style="text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#57544D;">MONDAY BRIEF &middot; ${escapeHtml(
+            <td style="vertical-align:middle;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding-right:10px;vertical-align:middle;">
+                    <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry UK logo" width="28" height="28" style="display:block;width:28px;height:28px;border:0;" />
+                  </td>
+                  <td style="vertical-align:middle;font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#1C1B18;">Boundry UK</td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align:middle;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#57544D;">MONDAY BRIEF &middot; ${escapeHtml(
               issueDateGmt
             )}</td>
           </tr>
@@ -261,8 +274,11 @@ function buildNaiveNewsletterHtml(params: {
         ? `<!-- Section 2: 3 Market Forecast Headlines -->
     <tr>
       <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;">
-        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">02 / MARKET FORECAST</div>
-        <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">3 UK Life Science Job Market Headlines</h2>
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">02 / MARKET FORECAST &amp; WEEKLY SNAPSHOT</div>
+        <h2 style="margin:0 0 6px;font-size:17px;font-weight:600;color:#1C1B18;">3 UK Life Science Job Market Headlines</h2>
+        <div style="margin:0 0 12px;font-size:11px;color:#78756E;">Headlines 1–2 calibrated monthly (${escapeHtml(
+          forecastMonthLabel
+        )} ONS/Europe PMC/UKRI); Headline 3 updated every Monday from live roles.</div>
 
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           ${headlines
@@ -284,7 +300,9 @@ function buildNaiveNewsletterHtml(params: {
     <!-- Section 3: Embedded Hiring Index Graph -->
     <tr>
       <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
-        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:8px;">03 / 2022–2035 HIRING TRAJECTORY (BOUNDARY ESTIMATE)</div>
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:8px;">03 / 2022–2035 HIRING TRAJECTORY (BOUNDRY ESTIMATE &middot; CALIBRATED MONTHLY ${escapeHtml(
+          forecastMonthLabel
+        )})</div>
         <img src="${chartUrl}" alt="UK Life Science Hiring Index 2022 to 2035 chart" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #E5E3DC;background:#FAF9F6;" />
         <div style="margin-top:10px;">
           <a href="https://boundry.space/market-forecast" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Inspect interactive salary &amp; forecast charts &rarr;</a>
@@ -359,6 +377,7 @@ Deno.serve(async (req: Request) => {
   const forecastJson =
     forecastRes && forecastRes.ok
       ? ((await forecastRes.json().catch(() => null)) as {
+          generatedMonth?: string;
           hiringTrendSeries?: Array<{
             year: number;
             isForecast: boolean;
@@ -372,32 +391,6 @@ Deno.serve(async (req: Request) => {
         } | null)
       : null;
 
-  const defaultHeadlines = [
-    {
-      title: 'AI & Bioinformatics leads 10-year hiring growth (+14.8% CAGR)',
-      summary:
-        'Modelled demand rises from index 154 in 2025 to 405 by 2035, with Golden Triangle P25–P75 pay reaching £56k–£98k.',
-    },
-    {
-      title: 'Cell & Gene Therapy biomanufacturing expands outside London (+11.2% CAGR)',
-      summary:
-        'Commercial CAR-T and GMP scale-up in Stevenage, Oxford, and Edinburgh pushes entry-level ATMP share to 11.2%.',
-    },
-    {
-      title: 'Regional wet-lab & diagnostic roles close the pay-transparency gap',
-      summary:
-        'Alderley Park, Manchester, and Nottingham CRO hubs disclose pay on 61% of postings vs 46% in frontier AI biotech.',
-    },
-  ];
-  const activeHeadlines =
-    Array.isArray(forecastJson?.headlines) && forecastJson.headlines.length >= 3
-      ? forecastJson.headlines
-      : defaultHeadlines;
-  const aiCagr =
-    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('AI'))?.cagr2025_2035Pct ?? 14.8;
-  const cgtCagr =
-    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Cell'))?.cagr2025_2035Pct ?? 11.2;
-  const chartUrl = buildForecastChartUrl(forecastJson?.hiringTrendSeries, aiCagr, cgtCagr);
   const vacancies = Array.isArray(snap.vacancies) ? snap.vacancies : [];
 
   const salaries = vacancies
@@ -406,6 +399,76 @@ Deno.serve(async (req: Request) => {
     .sort((a, b) => a - b);
   const medianDisclosedGbp =
     salaries.length > 0 ? Math.round(salaries[Math.floor(salaries.length / 2)]) : 0;
+
+  // Compute weekly live pulse metrics directly from live-snapshot.json so Headline #3 updates every Monday
+  const clusterCounts = new Map<string, number>();
+  const familyCounts = new Map<string, number>();
+  let entryCount = 0;
+  for (const v of vacancies) {
+    const cname = (v.clusterName || 'UK Remote / National').trim();
+    clusterCounts.set(cname, (clusterCounts.get(cname) || 0) + 1);
+    const fname = (v.roleFamily || 'Life Science').trim();
+    familyCounts.set(fname, (familyCounts.get(fname) || 0) + 1);
+    if (/(entry|graduate|junior|intern)/i.test(v.seniority || '')) {
+      entryCount += 1;
+    }
+  }
+  const topCluster = [...clusterCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const topFamily = [...familyCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const entryPct = vacancies.length > 0 ? Math.round((entryCount / vacancies.length) * 100) : 0;
+  const transparencyPct =
+    vacancies.length > 0 ? Math.round((salaries.length / vacancies.length) * 100) : 0;
+
+  const weeklyPulseHeadline = {
+    title: topCluster
+      ? `${topCluster[0]} leads this week with ${topCluster[1]} open roles (${entryPct}% entry-level UK-wide)`
+      : `Weekly snapshot tracks ${vacancies.length} open UK life science roles`,
+    summary: `${vacancies.length} active UK roles tracked this Monday; ${
+      topFamily ? `${topFamily[0]} leads hiring (${topFamily[1]} roles) and ` : ''
+    }${transparencyPct}% of listings disclose GBP pay (median £${medianDisclosedGbp.toLocaleString(
+      'en-GB'
+    )}, n=${salaries.length}).`,
+  };
+
+  const defaultHeadlines = [
+    {
+      title: 'AI & Bioinformatics leads 10-year hiring growth (+15.4% CAGR)',
+      summary:
+        'Modelled demand climbs toward index 422 by 2035, with Golden Triangle P25–P75 pay reaching £57k–£103k.',
+    },
+    {
+      title: 'Cell & Gene Therapy biomanufacturing expands outside London (+10.8% CAGR)',
+      summary:
+        'Commercial CAR-T and GMP scale-up in Stevenage, Oxford, and Edinburgh anchors UK regional ATMP hiring.',
+    },
+  ];
+  const macroHeadlines =
+    Array.isArray(forecastJson?.headlines) && forecastJson.headlines.length >= 2
+      ? forecastJson.headlines.slice(0, 2)
+      : defaultHeadlines;
+  const activeHeadlines = [...macroHeadlines, weeklyPulseHeadline];
+
+  const seriesPts = forecastJson?.hiringTrendSeries;
+  const computeSeriesCagr = (key: 'regulatoryHeor' | 'wetLabChem', fallback: number): number => {
+    if (!seriesPts || seriesPts.length < 2) return fallback;
+    const pStart = seriesPts.find((p) => p.year === 2025) ?? seriesPts[0];
+    const pEnd = seriesPts[seriesPts.length - 1];
+    const span = pEnd.year - pStart.year;
+    if (span <= 0 || pStart[key] <= 0) return fallback;
+    return Math.round((Math.pow(pEnd[key] / pStart[key], 1 / span) - 1) * 1000) / 10;
+  };
+
+  const aiCagr =
+    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('AI'))?.cagr2025_2035Pct ?? 15.4;
+  const cgtCagr =
+    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Cell'))?.cagr2025_2035Pct ?? 10.8;
+  const regCagr = computeSeriesCagr('regulatoryHeor', 6.7);
+  const wetCagr =
+    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Wet Lab'))?.cagr2025_2035Pct ??
+    computeSeriesCagr('wetLabChem', 2.6);
+
+  const chartUrl = buildForecastChartUrl(seriesPts, aiCagr, cgtCagr, regCagr, wetCagr);
+  const forecastMonthLabel = forecastJson?.generatedMonth || 'Monthly';
 
   // Rank Top 10: prefer recent + graduate/mid roles with disclosed annual salary
   const top10 = [...vacancies]
@@ -452,6 +515,7 @@ Deno.serve(async (req: Request) => {
       medianDisclosedGbp,
       disclosedCount: salaries.length,
       issueDateGmt,
+      forecastMonthLabel,
       listPreference: sub.list_preference || 'Both',
       unsubscribeUrl,
       chartUrl,

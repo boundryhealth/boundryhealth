@@ -36,6 +36,8 @@ jobs:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           ENABLE_ADZUNA_IN_CI: ${{ secrets.ENABLE_ADZUNA_IN_CI }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: node scripts/sync-uk-data.mjs
 
       - name: Build production bundle

@@ -2,12 +2,40 @@ import React, { useEffect, useState } from 'react';
 import { Check, ChevronRight, Copy, Download, Lock, RefreshCw, XCircle } from 'lucide-react';
 import type { ApiUsageItem, LiveFeedStatus } from '../../server/dataSync';
 import type { NewsletterSubscriber, NewsletterTrack } from '../../server/newsletterStore';
+import type {
+  HistoricalJobRecord,
+  MarketHistoryQueryResult,
+} from '../../server/historyEngine';
+import { UK_CLUSTERS } from '../data/clustersAndJobs';
+import type { RoleFamily } from '../types/lifeScience';
 import { downloadCsv } from '../utils/exportCsv';
-import { formatGmtDateTime } from '../utils/formatSnapshot';
+import { formatAnnualSalaryRangeGbp, formatGmtDateTime } from '../utils/formatSnapshot';
 import { isSupabaseConfigured, SUPABASE_URL } from '../lib/supabaseClient';
+
+const ROLE_FAMILIES: RoleFamily[] = [
+  'Bioinformatics & AI',
+  'Bioprocess & CGT',
+  'Clinical Trials & Ops',
+  'Regulatory & QA',
+  'Med Chem & DMPK',
+  'Medical Affairs & HEOR',
+  'MedTech & Diagnostics',
+];
+
+interface MonthlySeriesPoint {
+  month: string;
+  label: string;
+  views: number;
+  uniqueVisitors: number;
+  exports: number;
+}
 
 interface AnalyticsSummary {
   totalViews: number;
+  thisMonthKey?: string;
+  thisMonthViews?: number;
+  lastMonthViews?: number;
+  thisMonthUniqueVisitors?: number;
   uniqueVisitors: number;
   totalEvents: number;
   csvExports: number;
@@ -15,6 +43,7 @@ interface AnalyticsSummary {
   topClusters: { name: string; clicks: number }[];
   topSearches?: { term: string; count: number }[];
   dailySeries: { date: string; views: number; exports: number }[];
+  monthlySeries?: MonthlySeriesPoint[];
   lastUpdatedAt: string;
 }
 
@@ -67,6 +96,8 @@ jobs:
           ADZUNA_APP_ID: \${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: \${{ secrets.ADZUNA_APP_KEY }}
           ENABLE_ADZUNA_IN_CI: \${{ secrets.ENABLE_ADZUNA_IN_CI }}
+          SUPABASE_URL: \${{ secrets.VITE_SUPABASE_URL }}
+          CRON_SECRET: \${{ secrets.CRON_SECRET }}
         run: node scripts/sync-uk-data.mjs
       - run: npm run build
       - uses: peaceiris/actions-gh-pages@v4
@@ -93,6 +124,14 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
 
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [newsletter, setNewsletter] = useState<NewsletterSummary | null>(null);
+  const [marketHistory, setMarketHistory] = useState<MarketHistoryQueryResult | null>(null);
+  const [historyDays, setHistoryDays] = useState<30 | 90 | 180>(90);
+  const [historyRoleFamily, setHistoryRoleFamily] = useState<string>('All');
+  const [historyClusterId, setHistoryClusterId] = useState<string>('All');
+  const [historyLoading, setHistoryLoading] = useState<boolean>(false);
+  const [hoveredHistIdx, setHoveredHistIdx] = useState<number | null>(null);
+  const [chartMode, setChartMode] = useState<'monthly' | 'daily'>('monthly');
+  const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -123,13 +162,129 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       });
   }, []);
 
-  const fetchSupabaseOwnerAnalytics = async (passcode: string) => {
+  const fetchStaticHistoryFallback = async (
+    days: 30 | 90 | 180,
+    roleFamily: string,
+    clusterId: string
+  ): Promise<MarketHistoryQueryResult> => {
+    const cutoffObj = new Date();
+    cutoffObj.setUTCDate(cutoffObj.getUTCDate() - (days - 1));
+    const cutoffIso = cutoffObj.toISOString().slice(0, 10);
+    try {
+      const res = await fetch('/data/live-history.json');
+      if (res.ok) {
+        const json = (await res.json()) as {
+          days?: Array<{
+            date: string;
+            cells: Array<{
+              roleFamily: string;
+              clusterId: string;
+              openRoles: number;
+              entryRoles: number;
+              disclosedPayCount: number;
+              medianSalaryGbp: number | null;
+            }>;
+          }>;
+        };
+        const matchingDays = (json.days ?? [])
+          .filter((d) => d.date >= cutoffIso)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const series = matchingDays.map((d) => {
+          const cells = (d.cells ?? []).filter(
+            (c) =>
+              (roleFamily === 'All' || c.roleFamily === roleFamily) &&
+              (clusterId === 'All' || c.clusterId === clusterId)
+          );
+          const openRoles = cells.reduce((s, c) => s + c.openRoles, 0);
+          const entryRoles = cells.reduce((s, c) => s + c.entryRoles, 0);
+          const disclosedPayCount = cells.reduce((s, c) => s + c.disclosedPayCount, 0);
+          const weighted = cells.filter(
+            (c) => typeof c.medianSalaryGbp === 'number' && c.disclosedPayCount > 0
+          );
+          const wSum = weighted.reduce((s, c) => s + c.disclosedPayCount, 0);
+          const medianSalaryGbp =
+            wSum > 0
+              ? Math.round(
+                  weighted.reduce((s, c) => s + (c.medianSalaryGbp as number) * c.disclosedPayCount, 0) /
+                    wSum
+                )
+              : null;
+          return { date: d.date, openRoles, entryRoles, disclosedPayCount, medianSalaryGbp };
+        });
+        const latest = series[series.length - 1];
+        const first = series[0];
+        const peakOpenRoles = series.reduce((m, s) => Math.max(m, s.openRoles), 0);
+        const netChangePct =
+          series.length >= 2 && first && first.openRoles > 0
+            ? Math.round(((latest.openRoles - first.openRoles) / first.openRoles) * 1000) / 10
+            : null;
+        const entrySharePct =
+          latest && latest.openRoles > 0
+            ? Math.round((latest.entryRoles / latest.openRoles) * 1000) / 10
+            : 0;
+        return {
+          source: 'static-rollup',
+          windowDays: days,
+          roleFamily,
+          clusterId,
+          daysRecorded: series.length,
+          latestDate: latest?.date ?? null,
+          earliestDate: first?.date ?? null,
+          latestOpenRoles: latest?.openRoles ?? 0,
+          startOpenRoles: first?.openRoles ?? 0,
+          peakOpenRoles,
+          netChangePct,
+          medianSalaryGbp: latest?.medianSalaryGbp ?? null,
+          entrySharePct,
+          disclosedPayCount: latest?.disclosedPayCount ?? 0,
+          uniqueRolesSeen: 0,
+          activeRolesCount: 0,
+          closedRolesCount: 0,
+          series,
+          jobs: [],
+        };
+      }
+    } catch {
+      // Ignore fallback error
+    }
+    return {
+      source: 'static-rollup',
+      windowDays: days,
+      roleFamily,
+      clusterId,
+      daysRecorded: 0,
+      latestDate: null,
+      earliestDate: null,
+      latestOpenRoles: 0,
+      startOpenRoles: 0,
+      peakOpenRoles: 0,
+      netChangePct: null,
+      medianSalaryGbp: null,
+      entrySharePct: 0,
+      disclosedPayCount: 0,
+      uniqueRolesSeen: 0,
+      activeRolesCount: 0,
+      closedRolesCount: 0,
+      series: [],
+      jobs: [],
+    };
+  };
+
+  const fetchSupabaseOwnerAnalytics = async (
+    passcode: string,
+    days = historyDays,
+    roleFamily = historyRoleFamily,
+    clusterId = historyClusterId
+  ) => {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/owner-analytics`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ passcode }),
+      body: JSON.stringify({
+        passcode,
+        historyQuery: { days, roleFamily, clusterId },
+      }),
     });
     const json = (await res.json().catch(() => ({}))) as {
       ok?: boolean;
@@ -137,12 +292,63 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       message?: string;
       analytics?: AnalyticsSummary;
       newsletter?: NewsletterSummary;
+      marketHistory?: MarketHistoryQueryResult;
     };
     if (!res.ok || !json.ok || !json.analytics || !json.newsletter) {
       throw new Error(json.error || json.message || `Sign-in failed (HTTP ${res.status}).`);
     }
     setAnalytics(json.analytics);
     setNewsletter(json.newsletter);
+    if (json.marketHistory) {
+      setMarketHistory(json.marketHistory);
+    } else {
+      setMarketHistory(await fetchStaticHistoryFallback(days, roleFamily, clusterId));
+    }
+  };
+
+  const loadMarketHistoryOnly = async (
+    token: string,
+    days: 30 | 90 | 180,
+    roleFamily: string,
+    clusterId: string
+  ) => {
+    setHistoryLoading(true);
+    try {
+      if (backendMode === 'supabase') {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/owner-analytics`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            passcode: token,
+            historyOnly: true,
+            historyQuery: { days, roleFamily, clusterId },
+          }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          marketHistory?: MarketHistoryQueryResult;
+        };
+        if (res.ok && json.ok && json.marketHistory) {
+          setMarketHistory(json.marketHistory);
+        } else {
+          setMarketHistory(await fetchStaticHistoryFallback(days, roleFamily, clusterId));
+        }
+      } else if (backendMode === 'express') {
+        const qs = new URLSearchParams({
+          days: String(days),
+          roleFamily,
+          clusterId,
+        });
+        const res = await fetch(`/api/analytics/history?${qs.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          setMarketHistory((await res.json()) as MarketHistoryQueryResult);
+        }
+      }
+    } finally {
+      setHistoryLoading(false);
+    }
   };
 
   const loadAnalytics = async (token: string) => {
@@ -156,9 +362,17 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       return;
     }
     try {
-      const [resAnalytics, resSubs] = await Promise.all([
+      const qs = new URLSearchParams({
+        days: String(historyDays),
+        roleFamily: historyRoleFamily,
+        clusterId: historyClusterId,
+      });
+      const [resAnalytics, resSubs, resHist] = await Promise.all([
         fetch('/api/analytics/summary', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/newsletter/subscribers', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`/api/analytics/history?${qs.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       ]);
       if (resAnalytics.status === 401 || resSubs.status === 401) {
         setOwnerToken(null);
@@ -171,6 +385,9 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       if (resSubs.ok) {
         setNewsletter((await resSubs.json()) as NewsletterSummary);
       }
+      if (resHist.ok) {
+        setMarketHistory((await resHist.json()) as MarketHistoryQueryResult);
+      }
     } catch {
       // Non-blocking
     }
@@ -181,6 +398,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       void loadAnalytics(ownerToken);
     }
   }, [ownerToken, backendMode]);
+
+  useEffect(() => {
+    if (ownerToken && (backendMode === 'express' || backendMode === 'supabase')) {
+      setHoveredHistIdx(null);
+      void loadMarketHistoryOnly(ownerToken, historyDays, historyRoleFamily, historyClusterId);
+    }
+  }, [historyDays, historyRoleFamily, historyClusterId]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -424,10 +648,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     },
     {
       page: 'Market Forecast',
-      tile: '2025–2035 Trajectory & Quarterly Breakdown',
-      updated: 'Q4 2026',
-      cadence: 'Quarterly',
-      source: 'ONS · BioIndustry Association · ABPI Series',
+      tile: '2026–2035 Trajectory & Monthly Calibration',
+      updated: 'Monthly (1st 06:00 GMT)',
+      cadence: 'Monthly',
+      source: 'ONS AWE · Europe PMC · UKRI GtR · Live Roles',
       isOk: true,
       statusLabel: 'OK',
     },
@@ -492,33 +716,678 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
         </div>
       </div>
 
-      {/* Compact 4-KPI Bar */}
-      <div className="bg-white border border-[#E5E3DC] rounded-lg px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-        <div>
-          <div className="text-[#78756E]">Total Page Views</div>
-          <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
-            {analytics?.totalViews ?? '—'}
-          </div>
-        </div>
-        <div>
-          <div className="text-[#78756E]">Unique Sessions</div>
-          <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
-            {analytics?.uniqueVisitors ?? '—'}
-          </div>
-        </div>
-        <div>
-          <div className="text-[#78756E]">CSV Exports</div>
-          <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">
-            {analytics?.csvExports ?? '—'}
-          </div>
-        </div>
-        <div>
-          <div className="text-[#78756E]">Subscribers · Live Feeds</div>
-          <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
-            {newsletter?.totalSubscribers ?? 0} · {liveFeedCount}/{feeds.length}
-          </div>
-        </div>
-      </div>
+      {/* Compact 5-KPI Bar (Total Page Views + This Month Comparison) */}
+      {(() => {
+        const now = new Date();
+        const currentMonthKey = analytics?.thisMonthKey || now.toISOString().slice(0, 7);
+        const prevMonthKey = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+          .toISOString()
+          .slice(0, 7);
+
+        // Fallback derivation from dailySeries if Supabase owner-analytics Edge Function hasn't been redeployed yet
+        const fallbackDailyByMonth: Record<string, { views: number; exports: number }> = {};
+        for (const d of analytics?.dailySeries ?? []) {
+          const mk = d.date.slice(0, 7);
+          if (!fallbackDailyByMonth[mk]) fallbackDailyByMonth[mk] = { views: 0, exports: 0 };
+          fallbackDailyByMonth[mk].views += d.views;
+          fallbackDailyByMonth[mk].exports += d.exports;
+        }
+        const computedMonthlySeries: MonthlySeriesPoint[] =
+          analytics?.monthlySeries && analytics.monthlySeries.length > 0
+            ? analytics.monthlySeries
+            : Array.from({ length: 6 }, (_, idx) => {
+                const offset = 5 - idx;
+                const dt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+                const mk = dt.toISOString().slice(0, 7);
+                const label = dt.toLocaleDateString('en-GB', {
+                  month: 'short',
+                  year: 'numeric',
+                  timeZone: 'UTC',
+                });
+                const bucket = fallbackDailyByMonth[mk];
+                return {
+                  month: mk,
+                  label,
+                  views: bucket?.views ?? 0,
+                  uniqueVisitors: 0,
+                  exports: bucket?.exports ?? 0,
+                };
+              });
+
+        const thisMonthViews =
+          typeof analytics?.thisMonthViews === 'number'
+            ? analytics.thisMonthViews
+            : computedMonthlySeries.find((m) => m.month === currentMonthKey)?.views ?? 0;
+        const lastMonthViews =
+          typeof analytics?.lastMonthViews === 'number'
+            ? analytics.lastMonthViews
+            : computedMonthlySeries.find((m) => m.month === prevMonthKey)?.views ?? 0;
+        const totalViews = analytics?.totalViews ?? 0;
+        const momDiff = thisMonthViews - lastMonthViews;
+        const momPct =
+          lastMonthViews > 0 ? Math.round((momDiff / lastMonthViews) * 100) : null;
+        const thisMonthLabel = new Date(`${currentMonthKey}-01T00:00:00Z`).toLocaleDateString(
+          'en-GB',
+          { month: 'short', year: 'numeric', timeZone: 'UTC' }
+        );
+        const shareOfTotalPct =
+          totalViews > 0 ? Math.round((thisMonthViews / totalViews) * 100) : 0;
+
+        const dailyBars = analytics?.dailySeries ?? [];
+        const activeMonthlyBars = computedMonthlySeries;
+        const maxMonthlyViews = Math.max(1, ...activeMonthlyBars.map((m) => m.views));
+        const maxDailyViews = Math.max(1, ...dailyBars.map((d) => d.views));
+
+        const focusedMonth =
+          chartMode === 'monthly'
+            ? activeMonthlyBars[
+                hoveredBarIdx !== null && hoveredBarIdx < activeMonthlyBars.length
+                  ? hoveredBarIdx
+                  : activeMonthlyBars.length - 1
+              ]
+            : null;
+        const focusedDay =
+          chartMode === 'daily' && dailyBars.length > 0
+            ? dailyBars[
+                hoveredBarIdx !== null && hoveredBarIdx < dailyBars.length
+                  ? hoveredBarIdx
+                  : dailyBars.length - 1
+              ]
+            : null;
+
+        return (
+          <>
+            <div className="bg-white border border-[#E5E3DC] rounded-lg px-4 py-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
+              <div>
+                <div className="text-[#78756E]">Total Page Views</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  {analytics ? totalViews.toLocaleString('en-GB') : '—'}
+                </div>
+                <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">All-time recorded</div>
+              </div>
+              <div>
+                <div className="text-[#78756E]">This Month ({thisMonthLabel})</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">
+                  {analytics ? thisMonthViews.toLocaleString('en-GB') : '—'}
+                </div>
+                <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">
+                  {momPct !== null
+                    ? `${momDiff >= 0 ? '+' : ''}${momPct}% vs prev month`
+                    : `${shareOfTotalPct}% of total views`}
+                </div>
+              </div>
+              <div>
+                <div className="text-[#78756E]">Unique Sessions</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  {analytics ? analytics.uniqueVisitors.toLocaleString('en-GB') : '—'}
+                </div>
+                <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">
+                  {typeof analytics?.thisMonthUniqueVisitors === 'number'
+                    ? `This month: ${analytics.thisMonthUniqueVisitors.toLocaleString('en-GB')}`
+                    : 'Cookie-consented'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[#78756E]">CSV Exports</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  {analytics ? analytics.csvExports.toLocaleString('en-GB') : '—'}
+                </div>
+                <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">Dataset downloads</div>
+              </div>
+              <div>
+                <div className="text-[#78756E]">Subscribers · Live Feeds</div>
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  {newsletter?.totalSubscribers ?? 0} · {liveFeedCount}/{feeds.length}
+                </div>
+                <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">
+                  {typeof newsletter?.confirmedCount === 'number'
+                    ? `${newsletter.confirmedCount} confirmed`
+                    : 'Weekly brief'}
+                </div>
+              </div>
+            </div>
+
+            {/* Page Views Comparison Bar Chart */}
+            <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#E5E3DC] flex flex-wrap items-center justify-between gap-3 bg-[#F3F2EE]">
+                <div>
+                  <h2 className="text-xs font-semibold text-[#1C1B18]">
+                    Page Views Comparison{' '}
+                    <span className="font-mono font-normal text-[#78756E]">
+                      ({chartMode === 'monthly' ? 'Last 6 Months · This Month vs Prior' : 'Last 14 Days'})
+                    </span>
+                  </h2>
+                </div>
+                <div className="flex items-center gap-3">
+                  {focusedMonth && (
+                    <span className="hidden sm:inline font-mono text-[11px] text-[#57544D]">
+                      {focusedMonth.label}:{' '}
+                      <strong className="text-[#1C1B18]">{focusedMonth.views}</strong> views
+                      {focusedMonth.uniqueVisitors > 0
+                        ? ` · ${focusedMonth.uniqueVisitors} sessions`
+                        : ''}
+                      {focusedMonth.exports > 0 ? ` · ${focusedMonth.exports} CSV` : ''}
+                    </span>
+                  )}
+                  {focusedDay && (
+                    <span className="hidden sm:inline font-mono text-[11px] text-[#57544D]">
+                      {focusedDay.date}:{' '}
+                      <strong className="text-[#1C1B18]">{focusedDay.views}</strong> views
+                      {focusedDay.exports > 0 ? ` · ${focusedDay.exports} CSV` : ''}
+                    </span>
+                  )}
+                  <div className="inline-flex border border-[#D6D3CB] rounded-md overflow-hidden bg-white text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChartMode('monthly');
+                        setHoveredBarIdx(null);
+                      }}
+                      className={`px-2.5 py-1 font-medium cursor-pointer transition-colors ${
+                        chartMode === 'monthly'
+                          ? 'bg-[#1C1B18] text-white'
+                          : 'text-[#57544D] hover:text-[#1C1B18]'
+                      }`}
+                    >
+                      Monthly (6M)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChartMode('daily');
+                        setHoveredBarIdx(null);
+                      }}
+                      className={`px-2.5 py-1 font-medium cursor-pointer transition-colors ${
+                        chartMode === 'daily'
+                          ? 'bg-[#1C1B18] text-white'
+                          : 'text-[#57544D] hover:text-[#1C1B18]'
+                      }`}
+                    >
+                      Daily (14d)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4">
+                {chartMode === 'monthly' ? (
+                  <div>
+                    <div className="grid grid-cols-6 gap-3 items-end h-40 pt-5 pb-1 border-b border-[#E5E3DC]">
+                      {activeMonthlyBars.map((m, idx) => {
+                        const isCurrentMonth = m.month === currentMonthKey;
+                        const heightPct =
+                          m.views > 0 ? Math.max(8, Math.round((m.views / maxMonthlyViews) * 100)) : 3;
+                        const isHovered = hoveredBarIdx === idx;
+                        return (
+                          <div
+                            key={m.month}
+                            onMouseEnter={() => setHoveredBarIdx(idx)}
+                            onMouseLeave={() => setHoveredBarIdx(null)}
+                            className="flex flex-col items-center justify-end h-full group"
+                          >
+                            <span
+                              className={`mb-1.5 font-mono text-[11px] tabular-nums ${
+                                isCurrentMonth || isHovered
+                                  ? 'font-semibold text-[#1E40AF]'
+                                  : 'text-[#57544D]'
+                              }`}
+                            >
+                              {m.views.toLocaleString('en-GB')}
+                            </span>
+                            <div
+                              style={{ height: `${heightPct}%` }}
+                              className={`w-full max-w-[52px] rounded-t transition-all ${
+                                isCurrentMonth
+                                  ? 'bg-[#1E40AF]'
+                                  : m.views > 0
+                                  ? isHovered
+                                    ? 'bg-[#57544D]'
+                                    : 'bg-[#B5B1A7]'
+                                  : 'bg-[#EFECE5]'
+                              }`}
+                              title={`${m.label}: ${m.views} page views`}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-6 gap-3 pt-2 text-center">
+                      {activeMonthlyBars.map((m) => {
+                        const isCurrentMonth = m.month === currentMonthKey;
+                        return (
+                          <div key={m.month}>
+                            <div
+                              className={`font-mono text-[11px] ${
+                                isCurrentMonth ? 'font-semibold text-[#1E40AF]' : 'text-[#57544D]'
+                              }`}
+                            >
+                              {m.label.split(' ')[0]}
+                              {isCurrentMonth ? ' · Now' : ''}
+                            </div>
+                            <div className="font-mono text-[10px] text-[#78756E] tabular-nums">
+                              {m.uniqueVisitors > 0 ? `${m.uniqueVisitors} sess` : m.label.split(' ')[1]}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-3 pt-2.5 border-t border-[#EFECE5] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57544D]">
+                      <div className="flex items-center gap-4">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-xs bg-[#1E40AF] inline-block" />
+                          This month ({thisMonthLabel})
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-xs bg-[#B5B1A7] inline-block" />
+                          Prior months
+                        </span>
+                      </div>
+                      <span className="font-mono text-[#78756E]">
+                        This month vs all-time: {thisMonthViews.toLocaleString('en-GB')} /{' '}
+                        {totalViews.toLocaleString('en-GB')} ({shareOfTotalPct}%)
+                      </span>
+                    </div>
+                  </div>
+                ) : dailyBars.length > 0 ? (
+                  <div>
+                    <div
+                      className="grid gap-2 items-end h-40 pt-5 pb-1 border-b border-[#E5E3DC]"
+                      style={{
+                        gridTemplateColumns: `repeat(${dailyBars.length}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {dailyBars.map((d, idx) => {
+                        const isToday = d.date === now.toISOString().slice(0, 10);
+                        const heightPct =
+                          d.views > 0 ? Math.max(8, Math.round((d.views / maxDailyViews) * 100)) : 3;
+                        return (
+                          <div
+                            key={d.date}
+                            onMouseEnter={() => setHoveredBarIdx(idx)}
+                            onMouseLeave={() => setHoveredBarIdx(null)}
+                            className="flex flex-col items-center justify-end h-full"
+                          >
+                            <span
+                              className={`mb-1 font-mono text-[10px] tabular-nums ${
+                                isToday ? 'font-semibold text-[#1E40AF]' : 'text-[#57544D]'
+                              }`}
+                            >
+                              {d.views}
+                            </span>
+                            <div
+                              style={{ height: `${heightPct}%` }}
+                              className={`w-full max-w-[32px] rounded-t transition-all ${
+                                isToday
+                                  ? 'bg-[#1E40AF]'
+                                  : d.views > 0
+                                  ? 'bg-[#94A3B8] hover:bg-[#475569]'
+                                  : 'bg-[#EFECE5]'
+                              }`}
+                              title={`${d.date}: ${d.views} views, ${d.exports} exports`}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div
+                      className="grid gap-2 pt-2 text-center"
+                      style={{
+                        gridTemplateColumns: `repeat(${dailyBars.length}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {dailyBars.map((d) => (
+                        <div key={d.date} className="font-mono text-[10px] text-[#78756E] truncate">
+                          {d.date.slice(5)}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#78756E] py-6 text-center">
+                    No daily page-view events recorded in the past 14 days yet.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            {/* 3-Month Market History & Trend Explorer (Owner Analytics Only) */}
+            {(() => {
+              const histSeries = marketHistory?.series ?? [];
+              const maxHistRoles = Math.max(1, ...histSeries.map((s) => s.openRoles));
+              const focusedHist =
+                histSeries.length > 0
+                  ? histSeries[
+                      hoveredHistIdx !== null && hoveredHistIdx < histSeries.length
+                        ? hoveredHistIdx
+                        : histSeries.length - 1
+                    ]
+                  : null;
+              const histChangePct = marketHistory?.netChangePct ?? null;
+              const histJobs: HistoricalJobRecord[] = marketHistory?.jobs ?? [];
+
+              return (
+                <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-[#E5E3DC] flex flex-wrap items-center justify-between gap-3 bg-[#F3F2EE]">
+                    <div>
+                      <h2 className="text-xs font-semibold text-[#1C1B18]">
+                        3-Month Market History &amp; Trend Explorer{' '}
+                        <span className="font-mono font-normal text-[#78756E]">
+                          · {marketHistory?.daysRecorded ?? 0} days logged ·{' '}
+                          {marketHistory?.source === 'supabase'
+                            ? 'Supabase archive'
+                            : marketHistory?.source === 'express-store'
+                            ? 'Local store'
+                            : 'Static rollup'}
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex border border-[#D6D3CB] rounded-md overflow-hidden bg-white text-[11px]">
+                        {([30, 90, 180] as const).map((d) => (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() => setHistoryDays(d)}
+                            className={`px-2.5 py-1 font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                              historyDays === d
+                                ? 'bg-[#1C1B18] text-white'
+                                : 'text-[#57544D] hover:text-[#1C1B18]'
+                            }`}
+                          >
+                            {d === 30 ? '30d' : d === 90 ? '3 Months (90d)' : '6 Months'}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!marketHistory) return;
+                          downloadCsv(
+                            `boundry-history-${historyDays}d-${historyRoleFamily.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`,
+                            [
+                              'Date',
+                              'Discipline',
+                              'Cluster',
+                              'Open Roles',
+                              'Entry Roles',
+                              'Disclosed Pay Count',
+                              'Median GBP',
+                            ],
+                            marketHistory.series.map((pt) => [
+                              pt.date,
+                              historyRoleFamily,
+                              historyClusterId,
+                              pt.openRoles,
+                              pt.entryRoles,
+                              pt.disclosedPayCount,
+                              pt.medianSalaryGbp ?? '',
+                            ])
+                          );
+                        }}
+                        disabled={!marketHistory || marketHistory.series.length === 0}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-[#D6D3CB] bg-white rounded-md text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <Download className="w-3 h-3" />
+                        Export CSV
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Filter Controls Row */}
+                  <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex items-center gap-2 text-[#57544D]">
+                        <span className="font-medium">Discipline</span>
+                        <select
+                          value={historyRoleFamily}
+                          onChange={(e) => setHistoryRoleFamily(e.target.value)}
+                          className="px-2.5 py-1.5 text-xs bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF]"
+                        >
+                          <option value="All">All Disciplines</option>
+                          {ROLE_FAMILIES.map((rf) => (
+                            <option key={rf} value={rf}>
+                              {rf}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="flex items-center gap-2 text-[#57544D]">
+                        <span className="font-medium">Cluster</span>
+                        <select
+                          value={historyClusterId}
+                          onChange={(e) => setHistoryClusterId(e.target.value)}
+                          className="px-2.5 py-1.5 text-xs bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF]"
+                        >
+                          <option value="All">All UK Clusters</option>
+                          {UK_CLUSTERS.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name} ({c.region})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
+                    {focusedHist && (
+                      <div className="font-mono text-[11px] text-[#57544D] tabular-nums">
+                        {focusedHist.date} · <strong className="text-[#1C1B18]">{focusedHist.openRoles}</strong> open
+                        {' · '}
+                        {focusedHist.entryRoles} entry
+                        {focusedHist.medianSalaryGbp
+                          ? ` · median £${focusedHist.medianSalaryGbp.toLocaleString('en-GB')}`
+                          : ''}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 4 Precision KPIs */}
+                  <div className="px-4 py-3 border-b border-[#E5E3DC] grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div>
+                      <div className="text-[#78756E]">Open Roles (Latest)</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                        {historyLoading ? '...' : marketHistory?.latestOpenRoles ?? '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        Start: {marketHistory?.startOpenRoles ?? 0} · Peak: {marketHistory?.peakOpenRoles ?? 0}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Window Change</div>
+                      <div
+                        className={`font-mono text-lg font-semibold tabular-nums ${
+                          histChangePct === null
+                            ? 'text-[#1C1B18]'
+                            : histChangePct >= 0
+                            ? 'text-[#15803D]'
+                            : 'text-[#B91C1C]'
+                        }`}
+                      >
+                        {histChangePct === null
+                          ? 'Baseline'
+                          : `${histChangePct >= 0 ? '▲ +' : '▼ '}${histChangePct}%`}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E]">
+                        {marketHistory?.earliestDate && marketHistory?.latestDate
+                          ? `${marketHistory.earliestDate} → ${marketHistory.latestDate}`
+                          : 'Accrues daily at 06:00 GMT'}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Median Disclosed Pay</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">
+                        {marketHistory?.medianSalaryGbp
+                          ? `£${marketHistory.medianSalaryGbp.toLocaleString('en-GB')}`
+                          : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        n={marketHistory?.disclosedPayCount ?? 0} disclosed
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Entry Share · Roles Seen</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                        {marketHistory ? `${marketHistory.entrySharePct}%` : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        {marketHistory?.uniqueRolesSeen ?? 0} unique ({marketHistory?.activeRolesCount ?? 0} active /{' '}
+                        {marketHistory?.closedRolesCount ?? 0} closed)
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Daily Role Volume Bar Chart */}
+                  <div className="p-4">
+                    {histSeries.length > 0 ? (
+                      <div>
+                        <div
+                          className="grid gap-1.5 items-end h-32 pt-4 pb-1 border-b border-[#E5E3DC]"
+                          style={{
+                            gridTemplateColumns: `repeat(${histSeries.length}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {histSeries.map((pt, idx) => {
+                            const isLatest = idx === histSeries.length - 1;
+                            const isHovered = hoveredHistIdx === idx;
+                            const heightPct =
+                              pt.openRoles > 0
+                                ? Math.max(10, Math.round((pt.openRoles / maxHistRoles) * 100))
+                                : 3;
+                            return (
+                              <div
+                                key={pt.date}
+                                onMouseEnter={() => setHoveredHistIdx(idx)}
+                                onMouseLeave={() => setHoveredHistIdx(null)}
+                                className="flex flex-col items-center justify-end h-full"
+                              >
+                                {histSeries.length <= 24 && (
+                                  <span
+                                    className={`mb-1 font-mono text-[10px] tabular-nums ${
+                                      isLatest || isHovered
+                                        ? 'font-semibold text-[#1E40AF]'
+                                        : 'text-[#57544D]'
+                                    }`}
+                                  >
+                                    {pt.openRoles}
+                                  </span>
+                                )}
+                                <div
+                                  style={{ height: `${heightPct}%` }}
+                                  className={`w-full max-w-[36px] rounded-t transition-colors ${
+                                    isLatest || isHovered
+                                      ? 'bg-[#1E40AF]'
+                                      : pt.openRoles > 0
+                                      ? 'bg-[#B5B1A7]'
+                                      : 'bg-[#EFECE5]'
+                                  }`}
+                                  title={`${pt.date}: ${pt.openRoles} roles`}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center justify-between pt-2 text-[11px] font-mono text-[#78756E]">
+                          <span>{histSeries[0]?.date}</span>
+                          {histSeries.length === 1 && (
+                            <span>Day 1 baseline recorded — daily 06:00 GMT syncs build the 90-day curve automatically</span>
+                          )}
+                          <span>{histSeries[histSeries.length - 1]?.date}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[#78756E] py-4 text-center">
+                        No historical snapshots recorded for this filter yet. Daily 06:00 GMT syncs populate this view automatically.
+                      </p>
+                    )}
+
+                    {/* Collapsible Individual Job Lifecycle History */}
+                    <details className="mt-4 border border-[#E5E3DC] rounded-md overflow-hidden">
+                      <summary className="px-3 py-2 bg-[#FAF9F6] text-xs font-medium text-[#1C1B18] flex items-center justify-between cursor-pointer select-none hover:bg-[#F3F2EE]">
+                        <span>
+                          Individual Job Lifecycle History ({histJobs.length}
+                          {marketHistory && marketHistory.uniqueRolesSeen > histJobs.length
+                            ? ` of ${marketHistory.uniqueRolesSeen}`
+                            : ''}{' '}
+                          matching roles)
+                        </span>
+                        <span className="font-mono text-[11px] text-[#78756E]">
+                          {marketHistory?.activeRolesCount ?? 0} active · {marketHistory?.closedRolesCount ?? 0} closed
+                        </span>
+                      </summary>
+                      <div className="border-t border-[#E5E3DC] overflow-x-auto max-h-80 overflow-y-auto">
+                        {histJobs.length > 0 ? (
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                              <tr className="bg-[#F3F2EE] border-b border-[#E5E3DC] text-[#57544D] font-medium">
+                                <th className="py-2 px-3">Role &amp; Employer</th>
+                                <th className="py-2 px-3">Discipline</th>
+                                <th className="py-2 px-3">Cluster</th>
+                                <th className="py-2 px-3 text-right">Disclosed Pay</th>
+                                <th className="py-2 px-3 font-mono">First Seen</th>
+                                <th className="py-2 px-3 font-mono">Last Seen</th>
+                                <th className="py-2 px-3 text-right">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#E5E3DC]">
+                              {histJobs.map((job) => (
+                                <tr key={job.jobKey} className="hover:bg-[#FAF9F6]">
+                                  <td className="py-2 px-3">
+                                    {job.applyUrl ? (
+                                      <a
+                                        href={job.applyUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-medium text-[#1C1B18] hover:text-[#1E40AF] underline"
+                                      >
+                                        {job.title}
+                                      </a>
+                                    ) : (
+                                      <span className="font-medium text-[#1C1B18]">{job.title}</span>
+                                    )}
+                                    <div className="text-[11px] text-[#57544D]">{job.employer}</div>
+                                  </td>
+                                  <td className="py-2 px-3 text-[#57544D] whitespace-nowrap">{job.roleFamily}</td>
+                                  <td className="py-2 px-3 text-[#57544D] whitespace-nowrap">{job.clusterName}</td>
+                                  <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18] whitespace-nowrap">
+                                    {formatAnnualSalaryRangeGbp(job.salaryMinGbp, job.salaryMaxGbp)}
+                                  </td>
+                                  <td className="py-2 px-3 font-mono tabular-nums text-[#78756E] whitespace-nowrap">
+                                    {job.firstSeenDate}
+                                  </td>
+                                  <td className="py-2 px-3 font-mono tabular-nums text-[#78756E] whitespace-nowrap">
+                                    {job.lastSeenDate}
+                                  </td>
+                                  <td
+                                    className={`py-2 px-3 text-right font-mono font-medium whitespace-nowrap ${
+                                      job.isActive ? 'text-[#15803D]' : 'text-[#78756E]'
+                                    }`}
+                                  >
+                                    {job.isActive ? '● Active' : '○ Closed'}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        ) : (
+                          <p className="p-3 text-xs text-[#78756E]">
+                            {marketHistory?.source === 'static-rollup'
+                              ? 'Job-level open/close history activates once the Supabase schema update and ingest-market-history Edge Function are deployed.'
+                              : 'No individual jobs recorded for this filter window yet.'}
+                          </p>
+                        )}
+                      </div>
+                    </details>
+                  </div>
+                </section>
+              );
+            })()}
+          </>
+        );
+      })()}
 
       {/* Compact Page & Tile Update Status Table */}
       <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">

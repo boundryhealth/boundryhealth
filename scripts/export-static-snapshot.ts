@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { runLiveSync, type SyncedMarketSnapshot } from '../server/dataSync.ts';
 import { runMonthlyForecastSync } from '../server/forecastEngine.ts';
+import { pushDailyHistoryToSupabase, runDailyHistoryRollup } from '../server/historyEngine.ts';
 
 async function main() {
   const outDir = path.resolve(process.cwd(), 'public', 'data');
@@ -56,6 +57,18 @@ async function main() {
     console.log(
       `Monthly market forecast written to ${forecastOutFile} (${forecast.generatedMonth}, updated ${forecast.generatedAt})`
     );
+
+    const history = await runDailyHistoryRollup(activeSnapshot, true);
+    console.log(
+      `Rolling market history written to public/data/live-history.json (${history.days.length} days retained)`
+    );
+
+    const pushRes = await pushDailyHistoryToSupabase(activeSnapshot);
+    if (pushRes.ok) {
+      console.log('Daily market history synced to Supabase.');
+    } else if (!pushRes.skipped) {
+      console.warn(`Supabase history sync warning: ${pushRes.reason}`);
+    }
   }
 }
 

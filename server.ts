@@ -12,6 +12,11 @@ import {
 } from './server/authStore.ts';
 import { getCachedSnapshot, runLiveSync } from './server/dataSync.ts';
 import { getCachedForecast, runMonthlyForecastSync } from './server/forecastEngine.ts';
+import {
+  pushDailyHistoryToSupabase,
+  queryLocalMarketHistory,
+  runDailyHistoryRollup,
+} from './server/historyEngine.ts';
 import { getNewsletterSummary, subscribeNewsletter } from './server/newsletterStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -106,6 +111,16 @@ async function createServer() {
     res.json(getAnalyticsSummary());
   });
 
+  app.get('/api/analytics/history', requireOwnerAuth, (req, res) => {
+    const daysRaw = Number(req.query.days);
+    const days = [30, 90, 180].includes(daysRaw) ? daysRaw : 90;
+    const roleFamily =
+      typeof req.query.roleFamily === 'string' ? req.query.roleFamily.slice(0, 80) : 'All';
+    const clusterId =
+      typeof req.query.clusterId === 'string' ? req.query.clusterId.slice(0, 80) : 'All';
+    res.json(queryLocalMarketHistory({ days, roleFamily, clusterId }));
+  });
+
   app.get('/api/newsletter/subscribers', requireOwnerAuth, (_req, res) => {
     res.json(getNewsletterSummary());
   });
@@ -114,6 +129,8 @@ async function createServer() {
     try {
       const snap = await runLiveSync(false);
       await runMonthlyForecastSync(snap, false);
+      await runDailyHistoryRollup(snap, false);
+      void pushDailyHistoryToSupabase(snap);
       res.json({ ok: true, snapshot: snap });
     } catch (err) {
       res.status(500).json({
@@ -155,10 +172,15 @@ async function createServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Boundry UK server listening on http://0.0.0.0:${PORT}`);
-    void runLiveSync(true).then((snap) => runMonthlyForecastSync(snap, false));
+    const runAllSyncTasks = async () => {
+      const snap = await runLiveSync(true);
+      await runMonthlyForecastSync(snap, false);
+      await runDailyHistoryRollup(snap, false);
+    };
+    void runAllSyncTasks();
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     setInterval(() => {
-      void runLiveSync(true).then((snap) => runMonthlyForecastSync(snap, false));
+      void runAllSyncTasks();
     }, TWENTY_FOUR_HOURS_MS);
   });
 }

@@ -268,3 +268,54 @@ revoke all on public.v_weekly_visitors_and_signups from anon, authenticated;
 revoke all on public.v_top_searches_30d from anon, authenticated;
 revoke all on public.v_top_clusters_clicked_30d from anon, authenticated;
 revoke all on public.v_ai_tool_referrals_30d from anon, authenticated;
+
+-- 5. Historical UK Market Rollups & Individual Job Lifecycle History (Owner / Edge Function only)
+create table if not exists public.market_daily_rollups (
+  snapshot_date date not null,
+  role_family text not null check (char_length(role_family) between 1 and 80),
+  cluster_id text not null check (char_length(cluster_id) between 1 and 80),
+  cluster_name text not null check (char_length(cluster_name) between 1 and 120),
+  open_roles integer not null default 0 check (open_roles >= 0),
+  entry_roles integer not null default 0 check (entry_roles >= 0),
+  disclosed_pay_count integer not null default 0 check (disclosed_pay_count >= 0),
+  median_salary_gbp integer check (median_salary_gbp is null or (median_salary_gbp between 10000 and 500000)),
+  mean_days_open numeric(6,1) not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (snapshot_date, role_family, cluster_id)
+);
+
+create index if not exists idx_market_daily_rollups_date on public.market_daily_rollups (snapshot_date desc);
+create index if not exists idx_market_daily_rollups_family_date on public.market_daily_rollups (role_family, snapshot_date desc);
+create index if not exists idx_market_daily_rollups_cluster_date on public.market_daily_rollups (cluster_id, snapshot_date desc);
+
+alter table public.market_daily_rollups enable row level security;
+revoke all on table public.market_daily_rollups from anon, authenticated;
+
+create table if not exists public.job_listing_history (
+  job_key text primary key check (char_length(job_key) between 1 and 200),
+  source_id text not null check (char_length(source_id) between 1 and 160),
+  title text not null check (char_length(title) between 1 and 240),
+  employer text not null check (char_length(employer) between 1 and 160),
+  cluster_id text not null check (char_length(cluster_id) between 1 and 80),
+  cluster_name text not null check (char_length(cluster_name) between 1 and 120),
+  role_family text not null check (char_length(role_family) between 1 and 80),
+  sub_sector text not null default 'Biotech' check (char_length(sub_sector) between 1 and 80),
+  seniority text not null default 'Mid' check (char_length(seniority) between 1 and 60),
+  salary_min_gbp integer check (salary_min_gbp is null or (salary_min_gbp between 10000 and 500000)),
+  salary_max_gbp integer check (salary_max_gbp is null or (salary_max_gbp between 10000 and 500000)),
+  posted_source text not null default 'Direct Career Page' check (char_length(posted_source) between 1 and 80),
+  apply_url text,
+  first_seen_date date not null,
+  last_seen_date date not null,
+  is_active boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_job_history_last_seen on public.job_listing_history (last_seen_date desc, first_seen_date desc);
+create index if not exists idx_job_history_family_seen on public.job_listing_history (role_family, last_seen_date desc);
+create index if not exists idx_job_history_cluster_seen on public.job_listing_history (cluster_id, last_seen_date desc);
+create index if not exists idx_job_history_active on public.job_listing_history (is_active);
+
+alter table public.job_listing_history enable row level security;
+revoke all on table public.job_listing_history from anon, authenticated;
+

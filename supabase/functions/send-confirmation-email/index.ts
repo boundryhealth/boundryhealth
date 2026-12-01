@@ -65,9 +65,16 @@ Deno.serve(async (req: Request) => {
 <body style="margin:0;padding:24px;background:#FAF9F6;color:#1C1B18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E3DC;">
     <tr>
-      <td style="padding:24px;border-bottom:1px solid #E5E3DC;">
-        <div style="font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#78756E;">BOUNDRY UK · DOUBLE OPT-IN</div>
-        <h1 style="margin:8px 0 0;font-size:20px;font-weight:600;color:#1C1B18;">Confirm your Monday brief</h1>
+      <td style="padding:24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
+        <table role="presentation" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding-right:10px;vertical-align:middle;">
+              <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry UK logo" width="26" height="26" style="display:block;width:26px;height:26px;border:0;" />
+            </td>
+            <td style="vertical-align:middle;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#78756E;">BOUNDRY UK &middot; DOUBLE OPT-IN</td>
+          </tr>
+        </table>
+        <h1 style="margin:12px 0 0;font-size:20px;font-weight:600;color:#1C1B18;">Confirm your Monday brief</h1>
       </td>
     </tr>
     <tr>

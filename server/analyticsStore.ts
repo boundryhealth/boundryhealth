@@ -20,6 +20,13 @@ interface DailyMetric {
   exports: number;
 }
 
+interface MonthlyMetric {
+  month: string;
+  views: number;
+  exports: number;
+  sessions: string[];
+}
+
 export interface AnalyticsStoreData {
   totalViews: number;
   totalEvents: number;
@@ -29,6 +36,7 @@ export interface AnalyticsStoreData {
   clusterClicks: Record<string, number>;
   drugClicks: Record<string, number>;
   daily: Record<string, DailyMetric>;
+  monthly?: Record<string, MonthlyMetric>;
   lastUpdatedAt: string;
 }
 
@@ -57,6 +65,7 @@ function createEmptyStore(): AnalyticsStoreData {
     clusterClicks: {},
     drugClicks: {},
     daily: {},
+    monthly: {},
     lastUpdatedAt: new Date().toISOString(),
   };
 }
@@ -101,12 +110,19 @@ export function recordAnalyticsEvent(input: AnalyticsEventInput): { ok: boolean 
 
   const store = readStore();
   const today = new Date().toISOString().slice(0, 10);
+  const thisMonth = today.slice(0, 7);
 
   store.totalEvents += 1;
   store.lastUpdatedAt = new Date().toISOString();
 
   if (!store.daily[today]) {
     store.daily[today] = { date: today, views: 0, exports: 0 };
+  }
+  if (!store.monthly) {
+    store.monthly = {};
+  }
+  if (!store.monthly[thisMonth]) {
+    store.monthly[thisMonth] = { month: thisMonth, views: 0, exports: 0, sessions: [] };
   }
 
   if (input.sessionId) {
@@ -117,26 +133,40 @@ export function recordAnalyticsEvent(input: AnalyticsEventInput): { ok: boolean 
         store.uniqueSessionHashes = store.uniqueSessionHashes.slice(-5000);
       }
     }
+    if (cleanSession && !store.monthly[thisMonth].sessions.includes(cleanSession)) {
+      store.monthly[thisMonth].sessions.push(cleanSession);
+      if (store.monthly[thisMonth].sessions.length > 5000) {
+        store.monthly[thisMonth].sessions = store.monthly[thisMonth].sessions.slice(-5000);
+      }
+    }
   }
 
   if (input.type === 'page_view') {
     store.totalViews += 1;
     store.daily[today].views += 1;
+    store.monthly[thisMonth].views += 1;
     store.viewsByModule[target] = (store.viewsByModule[target] ?? 0) + 1;
   } else if (input.type === 'csv_export') {
     store.csvExports += 1;
     store.daily[today].exports += 1;
+    store.monthly[thisMonth].exports += 1;
   } else if (input.type === 'cluster_select') {
     store.clusterClicks[target] = (store.clusterClicks[target] ?? 0) + 1;
   } else if (input.type === 'drug_select') {
     store.drugClicks[target] = (store.drugClicks[target] ?? 0) + 1;
   }
 
-  // Retain last 30 days only
+  // Retain last 30 days and last 12 months
   const sortedDates = Object.keys(store.daily).sort();
   if (sortedDates.length > 30) {
     for (const oldDate of sortedDates.slice(0, sortedDates.length - 30)) {
       delete store.daily[oldDate];
+    }
+  }
+  const sortedMonths = Object.keys(store.monthly).sort();
+  if (sortedMonths.length > 12) {
+    for (const oldMonth of sortedMonths.slice(0, sortedMonths.length - 12)) {
+      delete store.monthly[oldMonth];
     }
   }
 
@@ -160,8 +190,50 @@ export function getAnalyticsSummary() {
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-14);
 
+  // Build ordered 6-month series, backfilling from daily if store.monthly wasn't populated yet
+  const dailyByMonth: Record<string, { views: number; exports: number }> = {};
+  for (const d of Object.values(store.daily)) {
+    const mk = d.date.slice(0, 7);
+    if (!dailyByMonth[mk]) dailyByMonth[mk] = { views: 0, exports: 0 };
+    dailyByMonth[mk].views += d.views;
+    dailyByMonth[mk].exports += d.exports;
+  }
+
+  const now = new Date();
+  const thisMonthKey = now.toISOString().slice(0, 7);
+  const lastMonthKey = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+    .toISOString()
+    .slice(0, 7);
+
+  const monthlySeries = [];
+  for (let i = 5; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    const mk = d.toISOString().slice(0, 7);
+    const label = d.toLocaleDateString('en-GB', {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    const mEntry = store.monthly?.[mk];
+    const fallbackDaily = dailyByMonth[mk];
+    monthlySeries.push({
+      month: mk,
+      label,
+      views: mEntry ? mEntry.views : fallbackDaily?.views ?? 0,
+      uniqueVisitors: mEntry ? mEntry.sessions.length : 0,
+      exports: mEntry ? mEntry.exports : fallbackDaily?.exports ?? 0,
+    });
+  }
+
+  const thisMonthEntry = monthlySeries.find((m) => m.month === thisMonthKey);
+  const lastMonthEntry = monthlySeries.find((m) => m.month === lastMonthKey);
+
   return {
     totalViews: store.totalViews,
+    thisMonthKey,
+    thisMonthViews: thisMonthEntry?.views ?? 0,
+    lastMonthViews: lastMonthEntry?.views ?? 0,
+    thisMonthUniqueVisitors: thisMonthEntry?.uniqueVisitors ?? 0,
     uniqueVisitors: store.uniqueSessionHashes.length,
     totalEvents: store.totalEvents,
     csvExports: store.csvExports,
@@ -169,6 +241,7 @@ export function getAnalyticsSummary() {
     topClusters,
     topDrugs,
     dailySeries,
+    monthlySeries,
     lastUpdatedAt: store.lastUpdatedAt,
   };
 }
