@@ -1,18 +1,18 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
-cambridge,Cambridge,East of England,14,11,95000,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
-london,London,Greater London,79,16,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
-oxford,Oxford,South East,13,5,40500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
-stevenage,Stevenage,East of England,6,1,111000,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
-alderley,Alderley Park & Cheshire,North West,7,4,37750,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
-edinburgh,Edinburgh,Scotland,4,0,,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
-manchester,Manchester,North West,15,4,70570,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
-reading,Reading & Thames Valley,South East,17,1,44040,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
+cambridge,Cambridge,East of England,10,8,60570,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
+london,London,Greater London,72,16,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
+oxford,Oxford,South East,12,5,40500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
+stevenage,Stevenage,East of England,7,1,111000,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
+alderley,Alderley Park & Cheshire,North West,4,2,37750,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
+edinburgh,Edinburgh,Scotland,5,0,,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
+manchester,Manchester,North West,11,4,70570,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
+reading,Reading & Thames Valley,South East,14,0,,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
 dundee,Dundee,Scotland,0,0,,Recursion / Exscientia UK; Ubiquigent; Concept Life Sciences; Cellexus
-nottingham,Nottingham,East Midlands,7,2,36908,Sygnature Discovery; Quotient Sciences; Source BioScience
-birmingham,Birmingham,West Midlands,4,1,55000,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
-bristol,Bristol & Bath,South West,7,4,57045,Carbometrics; Rosa Biotech; Imophoron; CytoSeek
-glasgow,Glasgow,Scotland,6,0,,Thermo Fisher Inchinnan; BioClavis; Precision Medicine Scotland
-leeds,Leeds & Bradford,Yorkshire,9,1,40095,DePuy Synthes (J&J); Tissue Regenix; LabCorp Leeds
+nottingham,Nottingham,East Midlands,6,1,29000,Sygnature Discovery; Quotient Sciences; Source BioScience
+birmingham,Birmingham,West Midlands,5,1,55000,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
+bristol,Bristol & Bath,South West,8,4,57045,Carbometrics; Rosa Biotech; Imophoron; CytoSeek
+glasgow,Glasgow,Scotland,5,0,,Thermo Fisher Inchinnan; BioClavis; Precision Medicine Scotland
+leeds,Leeds & Bradford,Yorkshire,2,0,,DePuy Synthes (J&J); Tissue Regenix; LabCorp Leeds
 belfast,Belfast & Craigavon,Northern Ireland,1,0,,Almac Group; Randox Laboratories; Fusion Antibodies
-cardiff,Cardiff,Wales,2,2,44700,CatSci; Simbec-Orion; PCI Pharma Services
-unspecified,Unspecified UK / Remote,UK-wide,102,27,44040,National / Remote
+cardiff,Cardiff,Wales,3,2,44700,CatSci; Simbec-Orion; PCI Pharma Services
+unspecified,Unspecified UK / Remote,UK-wide,82,18,43615,National / Remote

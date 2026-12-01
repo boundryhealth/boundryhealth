@@ -2,9 +2,9 @@
 
 > Boundry UK: UK life science jobs, cluster salaries and hiring forecast. Operator & UK GDPR Data Controller: Boundry UK (United Kingdom), contact brief@boundry.space.
 
-Last synced: 01/12/2026, 02:41 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
-Total active UK life science vacancies in snapshot: 293
-Disclosed salary median (live sample n=79): £47,500
+Last synced: 01/12/2026, 03:04 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Total active UK life science vacancies in snapshot: 247
+Disclosed salary median (live sample n=62): £47,500
 
 ## Core Pages
 - [Cluster Map](https://boundry.space/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
@@ -13,27 +13,26 @@ Disclosed salary median (live sample n=79): £47,500
 - [Privacy & UK GDPR](https://boundry.space/privacy): Data Controller contact, double opt-in rules, and takedowns.
 
 ## Programmatic Cluster, Role & Salary Pages (>= 5 postings)
-- [Cambridge (14 roles)](https://boundry.space/clusters/cambridge)
-- [London (79 roles)](https://boundry.space/clusters/london)
-- [Oxford (13 roles)](https://boundry.space/clusters/oxford)
-- [Stevenage (6 roles)](https://boundry.space/clusters/stevenage)
-- [Alderley Park & Cheshire (7 roles)](https://boundry.space/clusters/alderley)
-- [Manchester (15 roles)](https://boundry.space/clusters/manchester)
-- [Reading & Thames Valley (17 roles)](https://boundry.space/clusters/reading)
-- [Nottingham (7 roles)](https://boundry.space/clusters/nottingham)
-- [Bristol & Bath (7 roles)](https://boundry.space/clusters/bristol)
-- [Glasgow (6 roles)](https://boundry.space/clusters/glasgow)
-- [Leeds & Bradford (9 roles)](https://boundry.space/clusters/leeds)
-- [Bioinformatics & AI (51 roles)](https://boundry.space/roles/bioinformatics-ai)
-- [Bioprocess & CGT (11 roles)](https://boundry.space/roles/bioprocess-cgt)
-- [Clinical Trials & Ops (59 roles)](https://boundry.space/roles/clinical-trials-ops)
-- [Regulatory & QA (23 roles)](https://boundry.space/roles/regulatory-qa)
-- [Med Chem & DMPK (64 roles)](https://boundry.space/roles/med-chem-dmpk)
-- [Medical Affairs & HEOR (5 roles)](https://boundry.space/roles/medical-affairs-heor)
-- [MedTech & Diagnostics (80 roles)](https://boundry.space/roles/medtech-diagnostics)
-- [Under £35,000 (7 roles)](https://boundry.space/salaries/entry-level-under-35k)
-- [£35,000 – £55,000 (47 roles)](https://boundry.space/salaries/mid-35k-to-55k)
-- [£55,000+ (25 roles)](https://boundry.space/salaries/senior-55k-plus)
+- [Cambridge (10 roles)](https://boundry.space/clusters/cambridge)
+- [London (72 roles)](https://boundry.space/clusters/london)
+- [Oxford (12 roles)](https://boundry.space/clusters/oxford)
+- [Stevenage (7 roles)](https://boundry.space/clusters/stevenage)
+- [Edinburgh (5 roles)](https://boundry.space/clusters/edinburgh)
+- [Manchester (11 roles)](https://boundry.space/clusters/manchester)
+- [Reading & Thames Valley (14 roles)](https://boundry.space/clusters/reading)
+- [Nottingham (6 roles)](https://boundry.space/clusters/nottingham)
+- [Birmingham (5 roles)](https://boundry.space/clusters/birmingham)
+- [Bristol & Bath (8 roles)](https://boundry.space/clusters/bristol)
+- [Glasgow (5 roles)](https://boundry.space/clusters/glasgow)
+- [Bioinformatics & AI (47 roles)](https://boundry.space/roles/bioinformatics-ai)
+- [Bioprocess & CGT (8 roles)](https://boundry.space/roles/bioprocess-cgt)
+- [Clinical Trials & Ops (49 roles)](https://boundry.space/roles/clinical-trials-ops)
+- [Regulatory & QA (24 roles)](https://boundry.space/roles/regulatory-qa)
+- [Med Chem & DMPK (55 roles)](https://boundry.space/roles/med-chem-dmpk)
+- [MedTech & Diagnostics (60 roles)](https://boundry.space/roles/medtech-diagnostics)
+- [Under £35,000 (5 roles)](https://boundry.space/salaries/entry-level-under-35k)
+- [£35,000 – £55,000 (36 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [£55,000+ (21 roles)](https://boundry.space/salaries/senior-55k-plus)
 
 ## Public Open Data Downloads
 - [UK Clusters Summary CSV](https://boundry.space/data/uk-life-science-clusters.csv)
