@@ -346,6 +346,15 @@ Deno.serve(async (req: Request) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
+  let reqBody: { testEmail?: string } = {};
+  try {
+    reqBody = (await req.json()) as { testEmail?: string };
+  } catch {
+    reqBody = {};
+  }
+  const testEmail =
+    typeof reqBody?.testEmail === 'string' ? reqBody.testEmail.trim().toLowerCase() : '';
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
@@ -488,24 +497,53 @@ Deno.serve(async (req: Request) => {
     timeZone: 'GMT',
   });
 
-  // 2. Load confirmed, active subscribers
+  // 2. Load confirmed, active subscribers (or a single target when testEmail is passed)
   const supabase = createClient(supabaseUrl, serviceKey);
-  const { data: subscribers, error } = await supabase
-    .from('newsletter_subscribers')
-    .select('email, list_preference, unsubscribe_token')
-    .eq('confirmed', true)
-    .is('unsubscribed_at', null);
+  let subscribers: Array<{
+    email: string;
+    list_preference: string | null;
+    unsubscribe_token: string;
+  }> = [];
 
-  if (error) {
-    return new Response(JSON.stringify({ ok: false, error: error.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  if (testEmail) {
+    const { data: singleSub, error: singleErr } = await supabase
+      .from('newsletter_subscribers')
+      .select('email, list_preference, unsubscribe_token')
+      .eq('email', testEmail)
+      .maybeSingle();
+
+    if (singleErr) {
+      return new Response(JSON.stringify({ ok: false, error: singleErr.message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (!singleSub) {
+      return new Response(
+        JSON.stringify({ ok: false, error: `No subscriber found for ${testEmail}` }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    subscribers = [singleSub];
+  } else {
+    const { data: allSubs, error } = await supabase
+      .from('newsletter_subscribers')
+      .select('email, list_preference, unsubscribe_token')
+      .eq('confirmed', true)
+      .is('unsubscribed_at', null);
+
+    if (error) {
+      return new Response(JSON.stringify({ ok: false, error: error.message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    subscribers = allSubs ?? [];
   }
 
   let sentCount = 0;
   const errors: string[] = [];
-  for (const sub of subscribers ?? []) {
+  for (const sub of subscribers) {
     const unsubscribeUrl = `https://boundry.space/?unsubscribe=${encodeURIComponent(
       sub.unsubscribe_token
     )}`;
