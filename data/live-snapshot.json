@@ -1,54 +1,54 @@
 {
-  "lastSyncAt": "2026-11-30T18:50:05.955Z",
+  "lastSyncAt": "2026-12-01T02:41:30.407Z",
   "nextScheduledSyncAt": "2026-12-01T06:00:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T18:49:43.790Z",
+      "lastSyncedAt": "2026-12-01T02:41:27.790Z",
       "recordsFetched": 25,
       "note": "Synced 25 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T18:49:43.826Z",
+      "lastSyncedAt": "2026-12-01T02:41:27.811Z",
       "recordsFetched": 34,
       "note": "Merged 34 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
-      "status": "cached",
-      "lastSyncedAt": "2026-11-30T18:49:43.828Z",
-      "recordsFetched": 0,
-      "note": "Jooble daily request limit reached (HTTP 429); resets 00:00 UTC or request higher quota via support@jooble.org."
+      "status": "live",
+      "lastSyncedAt": "2026-12-01T02:41:27.813Z",
+      "recordsFetched": 114,
+      "note": "Merged 114 live UK openings from Jooble UK."
     },
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T18:49:43.833Z",
+      "lastSyncedAt": "2026-12-01T02:41:27.816Z",
       "recordsFetched": 126,
       "note": "Merged 126 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-11-30T18:49:43.835Z",
+      "lastSyncedAt": "2026-12-01T02:41:27.817Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
       "status": "live",
-      "lastSyncedAt": "2026-11-30T18:49:43.835Z",
-      "recordsFetched": 13,
-      "note": "Merged 13 live UK roles from Google Jobs (including LinkedIn-indexed posts)."
+      "lastSyncedAt": "2026-12-01T02:41:27.817Z",
+      "recordsFetched": 24,
+      "note": "Merged 24 live UK roles from Google Jobs (including LinkedIn-indexed posts)."
     }
   ],
   "apiUsage": [
     {
       "provider": "Direct UK Biotech ATS (Greenhouse / Lever / Ashby)",
-      "callsThisMonth": 111,
+      "callsThisMonth": 9,
       "callsTotal": 111,
       "quotaLimit": "Unlimited · No Key",
       "guardNote": "15 public biotech boards polled every 24h",
@@ -56,15 +56,15 @@
     },
     {
       "provider": "Jooble UK Life Science API",
-      "callsThisMonth": 38,
-      "callsTotal": 38,
+      "callsThisMonth": 6,
+      "callsTotal": 43,
       "quotaLimit": "Free tier (~100–500 calls/day)",
       "guardNote": "6 queries × 1 page daily via Supabase jooble-proxy (18h cooldown + 429 guard)",
       "riskLevel": "watch"
     },
     {
       "provider": "Reed.co.uk UK API",
-      "callsThisMonth": 50,
+      "callsThisMonth": 10,
       "callsTotal": 50,
       "quotaLimit": "Free · No Card (~1,000/day)",
       "guardNote": "10 queries × 100 results (10 calls per 24h sync)",
@@ -72,7 +72,7 @@
     },
     {
       "provider": "Adzuna UK API",
-      "callsThisMonth": 4,
+      "callsThisMonth": 0,
       "callsTotal": 4,
       "quotaLimit": "25 test calls total",
       "guardNote": "1 call every 7 days; skipped in GitHub Actions CI",
@@ -80,7 +80,7 @@
     },
     {
       "provider": "SerpAPI (Google Jobs / LinkedIn Index)",
-      "callsThisMonth": 20,
+      "callsThisMonth": 5,
       "callsTotal": 20,
       "quotaLimit": "250 searches / month",
       "guardNote": "5 UK queries every 48h (~75/mo, well under 250/mo cap)",
@@ -88,7 +88,7 @@
     },
     {
       "provider": "NHS Jobs Official UK XML API",
-      "callsThisMonth": 30,
+      "callsThisMonth": 6,
       "callsTotal": 30,
       "quotaLimit": "Unlimited · No Key",
       "guardNote": "6 R&D / Genomics / Biomedical queries every 24h",
@@ -107,7 +107,7 @@
       "seniority": "Principal / Director",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 17,
+      "daysOpen": 18,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -128,7 +128,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 24,
+      "daysOpen": 25,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -149,7 +149,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 49,
+      "daysOpen": 50,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -170,7 +170,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 83,
+      "daysOpen": 84,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -275,7 +275,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 14,
+      "daysOpen": 15,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -317,7 +317,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 40,
+      "daysOpen": 41,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -338,7 +338,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 13,
+      "daysOpen": 14,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -359,7 +359,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 136,
+      "daysOpen": 137,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -485,7 +485,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 73,
+      "daysOpen": 74,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -506,7 +506,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 11,
+      "daysOpen": 12,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -527,7 +527,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 11,
+      "daysOpen": 12,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -569,7 +569,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 55,
+      "daysOpen": 56,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -653,7 +653,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 32073,
       "salaryMaxGbp": 39043,
-      "daysOpen": 5,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -662,27 +662,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9156-8306388",
       "summary": "The Royal Cornwall Hospitals NHS Trust is looking for a highly motivated and experienced Biomedical Scientist to join our busy, friendly and professio..."
-    },
-    {
-      "id": "NHS-5740525",
-      "title": "Biomedical Scientist/Specialist Biomedical Scientist",
-      "employer": "North Tees & Hartlepool NHS Foundation Trust",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 48117,
-      "daysOpen": 10,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9345-26-00010",
-      "summary": "Advert may close early due to a high volume of applications, The pathology departments at NTH and STH are working collaboratively to develop a joint s..."
     },
     {
       "id": "NHS-5745086",
@@ -695,7 +674,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 40559,
       "salaryMaxGbp": 48841,
-      "daysOpen": 7,
+      "daysOpen": 8,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -725,27 +704,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-92067",
       "summary": "We have an exciting opportunity for a Biomedical Scientist Microbiology at Buckinghamshire Healthcare NHS Trust to join the Microbiology Department at..."
-    },
-    {
-      "id": "NHS-5751572",
-      "title": "Biomedical Scientist, Histology",
-      "employer": "University Hospitals Coventry and Warwickshire NHS Trust",
-      "clusterId": "birmingham",
-      "clusterName": "Birmingham",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9218-26-00036",
-      "summary": "Coventry and Warwickshire Pathology Services (CWPS) offer a range of diagnostics tests across a number of departments. The Cellular Pathology service ..."
     },
     {
       "id": "NHS-5760861",
@@ -800,7 +758,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 32073,
       "salaryMaxGbp": 39043,
-      "daysOpen": 5,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -830,6 +788,48 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9259-26-00047",
       "summary": "An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership's (ESEL) Haematology Department. We are looking to ..."
+    },
+    {
+      "id": "NHS-5760024",
+      "title": "Biomedical Scientist",
+      "employer": "Milton Keynes University Hospital NHS Foundation Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32073,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9430-26-00019",
+      "summary": "Biomedical Scientist Department: Microbiology Band 5 pro rata if part-time Hours: 37.5 per week, all MKUH roles will be considered for flexible workin..."
+    },
+    {
+      "id": "NHS-5385024",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "NHS Professionals Limited",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-89321",
+      "summary": "We have an exciting opportunity for a Specialist Biomedical Scientist for a Haematology role in South Tees Hospitals NHS Trust to join the Haematology..."
     },
     {
       "id": "NHS-5757576",
@@ -884,7 +884,7 @@
       "seniority": "Senior",
       "salaryMinGbp": 58133,
       "salaryMaxGbp": 65261,
-      "daysOpen": 3,
+      "daysOpen": 4,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -916,27 +916,6 @@
       "summary": "Support the delivery of an important critical care clinical trial by following up patients and families after an ICU stay. You will play a key role in..."
     },
     {
-      "id": "NHS-5746578",
-      "title": "Specialist Pharmacist - Clinical Trials",
-      "employer": "The Royal Marsden NHS Foundation Trust",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 66274,
-      "salaryMaxGbp": 73496,
-      "daysOpen": 6,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "clinical trial"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9282-26-00015",
-      "summary": "Band 8a Specialist Pharmacist - Clinical Trials Cross Site,Location: Cross Site, A fantastic opportunity has emerged for a passionate, highly motivate..."
-    },
-    {
       "id": "NHS-5747421",
       "title": "Clinical Trial Research Nurse",
       "employer": "Barts Health NHS Trust",
@@ -947,7 +926,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 47951,
       "salaryMaxGbp": 56863,
-      "daysOpen": 5,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -968,7 +947,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 11,
+      "daysOpen": 12,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -989,7 +968,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 39959,
       "salaryMaxGbp": 48117,
-      "daysOpen": 4,
+      "daysOpen": 5,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -998,27 +977,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9180-26-00039",
       "summary": "We are seeking a Clinical Trials Monitor to join the Cambridge Clinical Trials Unit (CCTU) Regulatory Team. The Clinical Trials Monitor will have resp..."
-    },
-    {
-      "id": "NHS-5730907",
-      "title": "Specialist Pharmacist Clinical Trials (Cancer Care)",
-      "employer": "University Hospital Southampton NHS Trust",
-      "clusterId": "reading",
-      "clusterName": "Reading & Thames Valley",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 14,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "clinical trial"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9188-26-1033",
-      "summary": "University Hospital Southampton is delighted to offer a fantastic opportunity to work with us Job Title: Specialist Pharmacist Clinical Trials (Cancer..."
     },
     {
       "id": "NHS-5737203",
@@ -1042,6 +1000,48 @@
       "summary": "Are you a dynamic, proactive and enthusiastic pharmacy technician looking for a specialist role, whilst still maintaining core skills such as medicine..."
     },
     {
+      "id": "NHS-5744979",
+      "title": "Advanced Pharmacist - Clinical Cancer & Clinical Trials, Band 8a",
+      "employer": "Gloucestershire Hospitals NHS Foundation Trust",
+      "clusterId": "bristol",
+      "clusterName": "Bristol & Bath",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 57528,
+      "salaryMaxGbp": 64750,
+      "daysOpen": 8,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9318-26-00020",
+      "summary": "Advanced Pharmacist - Band 8a Clinical Cancer Services, (22.5 hours a week), with Band 8a Clinical Trials (15 hours a week) This advanced pharmacist p..."
+    },
+    {
+      "id": "NHS-5683850",
+      "title": "Pharmacy technician for Clinical Trials",
+      "employer": "NHS Professionals Limited",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 38,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M0042-91965",
+      "summary": "We have an exciting opportunity for a Lead Pharmacy Technician Clinical Trials at Nottingham University Hospitals NHS Trust, joining the Pharmacy Clin..."
+    },
+    {
       "id": "NHS-5751505",
       "title": "Senior Bioinformatician",
       "employer": "Great Ormond Street Hospital for Children NHS Foundation Trust",
@@ -1052,7 +1052,7 @@
       "seniority": "Senior",
       "salaryMinGbp": 66274,
       "salaryMaxGbp": 73496,
-      "daysOpen": 5,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1073,7 +1073,7 @@
       "seniority": "Principal / Director",
       "salaryMinGbp": 60207,
       "salaryMaxGbp": 70769,
-      "daysOpen": 11,
+      "daysOpen": 12,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1094,7 +1094,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 3,
+      "daysOpen": 4,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1178,7 +1178,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 79504,
       "salaryMaxGbp": 91609,
-      "daysOpen": 7,
+      "daysOpen": 8,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1199,7 +1199,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 58133,
       "salaryMaxGbp": 65261,
-      "daysOpen": 7,
+      "daysOpen": 8,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1241,7 +1241,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 113565,
       "salaryMaxGbp": 150569,
-      "daysOpen": 12,
+      "daysOpen": 13,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1262,7 +1262,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 4,
+      "daysOpen": 5,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1271,27 +1271,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/E0336-26-00000",
       "summary": "Are you looking for a role where your work has a direct impact on patient care and outcomes? The Christie Pathology Partnership (CPP) is seeking a ded..."
-    },
-    {
-      "id": "NHS-5758904",
-      "title": "Clinical Research Nurse",
-      "employer": "Cambridgeshire and Peterborough NHS Foundation Trust",
-      "clusterId": "cambridge",
-      "clusterName": "Cambridge",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 1,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "research nurse"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9310-26-00034",
-      "summary": "This post is full-time 37.5 hours p/w, 24 months Fixed Term Contract. This post is part of a growing team of clinical research nurses and practitioner..."
     },
     {
       "id": "NHS-5739302",
@@ -1325,7 +1304,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 32073,
       "salaryMaxGbp": 39043,
-      "daysOpen": 7,
+      "daysOpen": 8,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1334,6 +1313,2358 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9267-26-00043",
       "summary": "Would you like to help and contribute to the treatments of the future at theNIHR Clinical Research Facility: Oxford Health ? As a Band 5 Research Nurs..."
+    },
+    {
+      "id": "NHS-5758904",
+      "title": "Clinical Research Nurse",
+      "employer": "Cambridgeshire and Peterborough NHS Foundation Trust",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32073,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "research nurse"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9310-26-00034",
+      "summary": "This post is full-time 37.5 hours p/w, 24 months Fixed Term Contract. This post is part of a growing team of clinical research nurses and practitioner..."
+    },
+    {
+      "id": "JBL--6182915555914784000",
+      "title": "Scientist 2/ Senior Scientist 1 - Electrophysiology (FTC)",
+      "employer": "Sygnature Discovery",
+      "clusterId": "glasgow",
+      "clusterName": "Glasgow",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 25,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6182915555914783364?ckey=biotech+scientist&rgn=0&pos=1&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=602&brelb=100&bscr=117.34696&scr=117.34696",
+      "summary": "...and for our people, who help make this possible. We’re 700+ scientists from over 50 countries, working as one across Europe and North... ...projects. Over 90% of our customers choose to stay with us – from biotechs ra"
+    },
+    {
+      "id": "JBL--4867983612732579000",
+      "title": "Principal Scientist, Immunogenicity and Ligand Binding Assays",
+      "employer": "Moderna",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 27,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4867983612732579189?ckey=biotech+scientist&rgn=0&pos=2&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=657&brelb=100&bscr=117.34696&scr=117.34696",
+      "summary": "...A Ph.D. in infectious disease, Immuno-oncology, Immunology, Cancer Biology, or related fields and a minimum of 10+ years of industry biotech/pharmaceutical experience. M.S. with extensive bioanalytical experience are "
+    },
+    {
+      "id": "JBL-3360036320760899000",
+      "title": "Computational Chemistry, Structural Biology & Drug Discovery Scientist (PhD)",
+      "employer": "micro1",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3360036320760899229?ckey=biotech+scientist&rgn=0&pos=3&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=530&brelb=100&bscr=117.34696&scr=117.34696",
+      "summary": "...Professional written and spoken English (C1 or higher). Preferred Skills Postdoctoral or industry research experience (pharma/biotech) in drug discovery or structural biology. Strong publication record, particularly f"
+    },
+    {
+      "id": "JBL--503916572610937860",
+      "title": "Principal Scientist, Structural Biology / Protein Biophysics",
+      "employer": "Flagship Pioneering, Inc.",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": 163000,
+      "salaryMaxGbp": 214500,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-503916572610937879?ckey=biotech+scientist&rgn=0&pos=4&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=68&brelb=100&bscr=117.34696&scr=117.34696",
+      "summary": "...This is a unique opportunity to be one of the first employees of a biotech startup that combines an innovative mindset with the resources... .... This is a hands-on role with significant responsibility for a scientist"
+    },
+    {
+      "id": "JBL-5464142010951506000",
+      "title": "Senior Scientist, AMS",
+      "employer": "Pharmaron",
+      "clusterId": "stevenage",
+      "clusterName": "Stevenage",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 21,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/5464142010951505452?ckey=biotech+scientist&rgn=0&pos=5&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=530&brelb=100&bscr=116.899185&scr=116.899185",
+      "summary": "...Job Introduction Senior Scientist I, AMS UK – Hoddesdon Pharmaron is a global CRO helping pharma and biotech companies bring new therapies to life. With over 25,000 employees worldwide across 23 locations in the US, U"
+    },
+    {
+      "id": "JBL-5925191290618911000",
+      "title": "Senior Machine Learning Scientist",
+      "employer": "Qureight Ltd",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 21,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/5925191290618910751?ckey=biotech+scientist&rgn=0&pos=6&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=502&brelb=110&bscr=116.899185&scr=116.899185",
+      "summary": "...and London, you’ll join our multidisciplinary team of clinicians, scientists, and engineers. What unites us is our open culture, continuous... ...fields. Experience working in clinical trial, pharmaceutical, biotech o"
+    },
+    {
+      "id": "JBL-6399337790756768000",
+      "title": "Preclinical R&D Scientist - Drug Development",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 30,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6399337790756768218?ckey=biotech+scientist&rgn=0&pos=7&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=722&brelb=100&bscr=116.899185&scr=116.899185",
+      "summary": "...program through lead optimization or IND-enabling/preclinical development. Experience at mid-sized, emerging, or resource-constrained biotech, ideally outside the top-20 pharmaceutical companies. Application Process ("
+    },
+    {
+      "id": "JBL-1537433604061143300",
+      "title": "Scientist, Clinical Biomarker Laboratory, Immuno-Assays - Cell Based",
+      "employer": "Moderna Biotech Manufacturing UK Ltd",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 68,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1537433604061143185?ckey=biotech+scientist&rgn=0&pos=8&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=1634&brelb=100&bscr=116.899185&scr=116.899185",
+      "summary": "The Role: Joining Moderna means advancing mRNA science to transform medicine. Work with exceptional global teams on a broad pipeline and build a career that makes a real difference for patients. At Harwell, you will play"
+    },
+    {
+      "id": "JBL-2883556956328047600",
+      "title": "Senior Particle Scientist",
+      "employer": "AstraZeneca",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Big Pharma",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2883556956328047430?ckey=biotech+scientist&rgn=0&pos=9&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=314&brelb=100&bscr=116.62973&scr=116.62973",
+      "summary": "...Introduction to role: Are you a particle scientist ready to turn complex materials into medicines that reach patients faster? Join us... ...move through an agile pipeline with collaborators from academia, biotechs and"
+    },
+    {
+      "id": "JBL--3145087073478309000",
+      "title": "Senior Scientist - Synthetic Organic and Medicinal...",
+      "employer": "Sygnature Discovery",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-3145087073478309047?ckey=biotech+scientist&rgn=0&pos=10&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=290&brelb=100&bscr=116.62973&scr=116.62973",
+      "summary": "...and for our people, who help make this possible. We’re 700+ scientists from over 50 countries, working as one across Europe and North... ...projects. Over 90% of our customers choose to stay with us – from biotechs ra"
+    },
+    {
+      "id": "JBL-7563069002076653000",
+      "title": "Scientist, In Vivo Pharmacology",
+      "employer": "Flagship Pioneering, Inc.",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": 100000,
+      "salaryMaxGbp": 143000,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7563069002076652520?ckey=biotech+scientist&rgn=0&pos=11&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=68&brelb=100&bscr=116.62973&scr=116.62973",
+      "summary": "...Agriculture. Position Summary: We are looking for an experienced scientist to join the in vivo pharmacology group at Serif. This position... .... Ability to thrive in a fast-paced, and rapidly growing biotech environm"
+    },
+    {
+      "id": "JBL-7406836740949669000",
+      "title": "Bispecifics Scientist - Fully Remote | Upto $100/hr",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 43,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7406836740949668803?ckey=biotech+scientist&rgn=0&pos=12&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=1034&brelb=100&bscr=116.62973&scr=116.62973",
+      "summary": "...program through lead optimization or IND-enabling/preclinical development. Experience at mid-sized, emerging, or resource-constrained biotech, ideally outside the top-20 pharmaceutical companies. Application Process ("
+    },
+    {
+      "id": "JBL-8491527592434309000",
+      "title": "Scientist, Structural Biology / Biochemistry",
+      "employer": "Flagship Pioneering, Inc.",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": 100000,
+      "salaryMaxGbp": 143000,
+      "daysOpen": 4,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8491527592434309174?ckey=biotech+scientist&rgn=0&pos=14&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=92&brelb=100&bscr=116.3926&scr=116.3926",
+      "summary": "...This is a unique opportunity to be one of the first employees of a biotech startup that combines an innovative mindset with the resources... .... This is a hands-on role with significant responsibility for a scientist"
+    },
+    {
+      "id": "JBL-2553410816125455400",
+      "title": "Scientist II - Molecular Biology",
+      "employer": "imubiosciences",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 4,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2553410816125455457?ckey=biotech+scientist&rgn=0&pos=15&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=87&brelb=100&bscr=116.3926&scr=116.3926",
+      "summary": "...machine learning analytics to uncover novel clinical immune signatures. IMU continues to establish partnerships with leading pharma and biotech companies to advance disease diagnosis, optimise product selection, and i"
+    },
+    {
+      "id": "JBL--5020366638675987000",
+      "title": "Forward Deployed Scientist",
+      "employer": "adaptyv",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 18,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5020366638675987187?ckey=biotech+scientist&rgn=0&pos=17&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=426&brelb=100&bscr=116.157455&scr=116.157455",
+      "summary": "...access to the physical world. We are one of the fastest growing biotech companies, trusted by leading biopharmas, frontier AI labs, and... ...experimentation. About the Role You work directly with scientists to design"
+    },
+    {
+      "id": "JBL-311367252701834800",
+      "title": "Senior Scientist - Protein Expression and Purification",
+      "employer": "LabGenius",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 18,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/311367252701834789?ckey=biotech+scientist&rgn=0&pos=18&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=428&brelb=100&bscr=116.157455&scr=116.157455",
+      "summary": "...company is staffed by a multidisciplinary team of more than 50 scientists and engineers. You’ll be a pivotal member of the Antibody Engineering... ...in protein expression and purification techniques. Any relevant bio"
+    },
+    {
+      "id": "JBL-7753907042833089000",
+      "title": "Applications Scientist",
+      "employer": "Schrödinger",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": 120000,
+      "salaryMaxGbp": 165000,
+      "daysOpen": 7,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7753907042833088291?ckey=biotech+scientist&rgn=0&pos=19&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=164&brelb=100&bscr=116.157455&scr=116.157455",
+      "summary": "...We’re looking to hire an Applications Scientist to join us in our mission to improve human health and quality of life through the development... ...for life-science customers ranging from large pharmas to biotechs, as"
+    },
+    {
+      "id": "JBL--6739075725389924000",
+      "title": "(Senior) Scientist, Translational Biology",
+      "employer": "Flagship Pioneering, Inc.",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 126000,
+      "salaryMaxGbp": 165000,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotech scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6739075725389924661?ckey=biotech+scientist&rgn=0&pos=20&groupId=1392212265&elckey=-5730044334853601498&p=1&aq=8158079433693555197&cid=566&jobAge=68&brelb=100&bscr=115.555016&scr=115.555016",
+      "summary": "...Position Summary We are seeking a highly motivated and experienced Scientist to join our research team. The ideal candidate will have deep... ...silencing, protein over-expression) Experience working in a biotech or p"
+    },
+    {
+      "id": "JBL-4206372062704479000",
+      "title": "Bioinformatics Expert - Single-Cell Genomics",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 85,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/4206372062704479435?ckey=bioinformatics&rgn=0&pos=1&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=2042&brelb=100&bscr=52.48981&scr=52.48981",
+      "summary": "...include Benchmark , General Catalyst , Peter Thiel , Adam D'Angelo , Larry Summers , and Jack Dorsey . Position: Bioinformatics & Computational Single-Cell Genomics Expert Type: Contract Compensation: $70–$100/hour Lo"
+    },
+    {
+      "id": "JBL-251580395778979550",
+      "title": "Bioinformatics Expert - Genomics Specialist",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 47,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/251580395778979550?ckey=bioinformatics&rgn=0&pos=2&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=1130&brelb=100&bscr=52.025417&scr=52.025417",
+      "summary": "...include Benchmark , General Catalyst , Peter Thiel , Adam D'Angelo , Larry Summers , and Jack Dorsey . Position: BioInformatics Experts Type: Contract Compensation: $90–$110/hour Location: Remote Role Responsibilities"
+    },
+    {
+      "id": "JBL--441263121101157900",
+      "title": "Computational Genomics PhD - Bioinformatics",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-441263121101157896?ckey=bioinformatics&rgn=0&pos=3&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=2402&brelb=100&bscr=51.623474&scr=51.623474",
+      "summary": "...Catalyst , Peter Thiel , Adam D'Angelo , Larry Summers , and Jack Dorsey . Position: Computational Genomics, Statistical Bioinformatics Expert (PhD) Type: Contract Compensation: $120/hour Location: Remote Role Respons"
+    },
+    {
+      "id": "JBL-8963923748609091000",
+      "title": "Computational Biology & Bioinformatics Expert (PhD)",
+      "employer": "micro1",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8963923748609090338?ckey=bioinformatics&rgn=0&pos=4&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=530&brelb=100&bscr=45.935646&scr=45.935646",
+      "summary": "...advanced model performance. Our pipeline performance system ensures both quality and velocity. Job Title: Computational Biology & Bioinformatics Expert (PhD) Job Type: Contractor Location: Remote (Worldwide) Job Summa"
+    },
+    {
+      "id": "JBL--4198077310442200600",
+      "title": "STEM Expert - Biology & Bioinformatics (PhD)",
+      "employer": "micro1",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4198077310442200687?ckey=bioinformatics&rgn=0&pos=5&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=530&brelb=100&bscr=42.002575&scr=42.002575",
+      "summary": "...Key Responsibilities Design, evaluate, and critique biology, bioinformatics, and computational biology workflows to support AI benchmarking initiatives. Provide expert-level insights on genomic, transcriptomic, proteo"
+    },
+    {
+      "id": "JBL-3242870049714430500",
+      "title": "Postdoctoral Fellow Computational Biology - Lung Cancer Initiation & Progression - Swanton Lab",
+      "employer": "Francis Crick Institute",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 47500,
+      "salaryMaxGbp": 47500,
+      "daysOpen": 13,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3242870049714430679?ckey=bioinformatics&rgn=0&pos=6&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=319&brelb=100&bscr=38.33421&scr=38.33421",
+      "summary": "...at lab meetings, conferences and in publications. About you You will have: ~ PhD (or MD/PhD) in computational biology, bioinformatics, cancer biology, genomics, or a related field, or equivalent experience.* ~ Genuine"
+    },
+    {
+      "id": "JBL-607587541798522900",
+      "title": "Principal Investigators (All Levels) - Generative Biology Institute",
+      "employer": "Ellison Institute of Technology",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/607587541798522882?ckey=bioinformatics&rgn=0&pos=7&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=3183&brelb=110&bscr=37.903526&scr=37.903526",
+      "summary": "...be supported by cutting edge facilities including mass spectrometry, flow cytometry, sequencing, automation, scientific computing, bioinformatics, and machine learning. GBI will also have access to substantial compute"
+    },
+    {
+      "id": "JBL--1319182997605665800",
+      "title": "CE-HID R&D Scientist III, Molecular Biology",
+      "employer": "Thermo Fisher Scientific",
+      "clusterId": "manchester",
+      "clusterName": "Manchester",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-1319182997605665712?ckey=bioinformatics&rgn=0&pos=9&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=122&brelb=100&bscr=35.348564&scr=35.348564",
+      "summary": "...library preparation, and workflow optimization Experience with regulated environments (ISO 13485, 21 CFR Part 820) Proficiency in bioinformatics tools and data visualization (JMP, R, Python) Experience with automated "
+    },
+    {
+      "id": "JBL--5002661672009987000",
+      "title": "Post Doctoral Fellow - Generative Biology Institute",
+      "employer": "Ellison Institute of Technology",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 52,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5002661672009987042?ckey=bioinformatics&rgn=0&pos=10&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=1241&brelb=100&bscr=35.348564&scr=35.348564",
+      "summary": "...have access to substantial compute resources that can be leveraged to further accelerate progress, including scientific compute, bioinformatics, and machine learning. The environment at GBI will allow researchers to u"
+    },
+    {
+      "id": "JBL-8471312237887777000",
+      "title": "Principal Scientist (Comp. Bio/ML) - Genomics",
+      "employer": "Helical",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 67,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8471312237887776267?ckey=bioinformatics&rgn=0&pos=11&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=1607&brelb=110&bscr=35.05633&scr=35.05633",
+      "summary": "...edge biology + ML into deliverables that matter for customers. Requirements ~ PhD in Computational Biology, Machine Learning, Bioinformatics, or a related field, with a strong focus on Genomics + ML , and 2+ years of "
+    },
+    {
+      "id": "JBL--6839835558855304000",
+      "title": "Senior Research Investigator (Biologics Computational Science), London",
+      "employer": "Isomorphic Labs",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 38,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6839835558855304258?ckey=bioinformatics&rgn=0&pos=12&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=914&brelb=100&bscr=34.821312&scr=34.821312",
+      "summary": "...strategies and model-aware prioritization to improve machine learning performance Requirements Expertise in computational biology or bioinformatics applied to protein therapeutics Strong background in machine learning"
+    },
+    {
+      "id": "JBL--1007793925972850800",
+      "title": "Biology Expert (ALE)",
+      "employer": "Anyone AI",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 39,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-1007793925972850863?ckey=bioinformatics&rgn=0&pos=13&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=938&brelb=100&bscr=34.821312&scr=34.821312",
+      "summary": "...software. Responsibilities Design tasks involving areas such as molecular biology, genetics, cell biology, microbiology, or bioinformatics. Develop reference solutions with clear reasoning, supporting evidence, and re"
+    },
+    {
+      "id": "JBL-622989063391441500",
+      "title": "Computational Biologists (Wet Lab): Building Research Tasks for",
+      "employer": "Terac",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/622989063391441534?ckey=bioinformatics&rgn=0&pos=14&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=290&brelb=100&bscr=34.821312&scr=34.821312",
+      "summary": "...Professional background as a computational biologist or wet lab scientist Strong understanding of experimental design, genomics, or bioinformatics workflows Comfortable working independently on complex, domain-specifi"
+    },
+    {
+      "id": "JBL--7946691874065433000",
+      "title": "Postdoctoral Research Associate",
+      "employer": "University of Oxford",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Junior",
+      "salaryMinGbp": 40180,
+      "salaryMaxGbp": 48700,
+      "daysOpen": 17,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-7946691874065432711?ckey=bioinformatics&rgn=0&pos=15&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=434&brelb=100&bscr=34.758545&scr=34.758545",
+      "summary": "...incorporate them into OrthoFinder. About you Applicants must hold a PhD/DPhil in comparative genomics, molecular evolution, bioinformatics, or a closely related field, with extensive research experience in phylogeneti"
+    },
+    {
+      "id": "JBL--2654885697670781000",
+      "title": "Bioinformatics Engineer - Customer Engagement",
+      "employer": "Customer Service· Full-time",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 69,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-2654885697670780958?ckey=bioinformatics&rgn=0&pos=16&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=1682&brelb=100&bscr=33.08246&scr=33.08246",
+      "summary": "...beyond. As we continue to grow, we’re strengthening our internal foundations - and that’s where you come in. About the role As a Bioinformatics Engineer on our Scientific Engagement team, you will be the technical fac"
+    },
+    {
+      "id": "JBL--4820873414021658000",
+      "title": "Senior Bioinformatician",
+      "employer": "Radcliffe Department of Medicine, Univeristy of Oxford",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 50070,
+      "salaryMaxGbp": 50070,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4820873414021657196?ckey=bioinformatics&rgn=0&pos=18&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=109&brelb=100&bscr=32.37897&scr=32.37897",
+      "summary": "...role in the analysis and integration of large-scale transcriptomic, proteomic and genomic datasets, developing robust, reproducible bioinformatics pipelines and analytical approaches, working closely with basic scient"
+    },
+    {
+      "id": "JBL--8554162827099936000",
+      "title": "Bioinformatics Scientist",
+      "employer": "micro1",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-8554162827099936247?ckey=bioinformatics&rgn=0&pos=19&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=530&brelb=100&bscr=32.15877&scr=32.15877",
+      "summary": "...Pay: $45 - $90/hour Required Skills medicinal chemistry Bioinformatics WetLab About micro1 micro1 is a data lab that helps AI labs & Enterprises train foundational models and agents. We provide frontier evaluations an"
+    },
+    {
+      "id": "JBL-2291463292797436400",
+      "title": "AI Trainer (Life Sciences)",
+      "employer": "micro1",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "bioinformatics"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2291463292797436507?ckey=bioinformatics&rgn=0&pos=20&groupId=39089&elckey=-2373360721283054104&p=1&aq=8027096400026011072&cid=566&jobAge=530&brelb=100&bscr=32.09548&scr=32.09548",
+      "summary": "...in at least one relevant life-science specialization. Hands-on experience using computational methods for modeling, simulation, bioinformatics, biomedical analysis, statistics, or reproducible research. Relevant speci"
+    },
+    {
+      "id": "JBL-7555342254499000000",
+      "title": "Senior Manager, Regulatory Affairs, Dx/CDx and Medical Devices",
+      "employer": "BeOne Medicines",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 76800,
+      "salaryMaxGbp": 96000,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7555342254499000713?ckey=regulatory+affairs&rgn=0&pos=1&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=98&brelb=100&bscr=81.48134&scr=81.48134",
+      "summary": ".... General Description BeOne is seeking a highly motivated regulatory professional to support the development and execution of regulatory... ...EU, UK and emerging markets. The Senior Manager, Regulatory Affairs, Dx/CD"
+    },
+    {
+      "id": "JBL-8535083431574222000",
+      "title": "Vice President, Regulatory Affairs - CMC Large Molecule and Device Quality & Regulatory",
+      "employer": "MSD",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Big Pharma",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8535083431574222077?ckey=regulatory+affairs&rgn=0&pos=2&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=314&brelb=100&bscr=75.78666&scr=75.78666",
+      "summary": "Job Description We are seeking an exceptional leader to serve as Vice President, Regulatory Affairs – CMC Large Molecule and Device Quality & Regulatory, the single point of executive accountability for large molecule Re"
+    },
+    {
+      "id": "JBL-5951676134756056000",
+      "title": "Regulatory Affairs Lead (we have office locations in Cambridge, Leeds & London)",
+      "employer": "Genomics England",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 63800,
+      "salaryMaxGbp": 63800,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/5951676134756056444?ckey=regulatory+affairs&rgn=0&pos=3&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=146&brelb=100&bscr=68.15835&scr=68.15835",
+      "summary": "...the fabric of everyday healthcare through the lifetime – from birth to old age. Job Description We are looking for a Regulatory Affairs Lead to guide and develop the regulatory strategy for Genomics England’s software"
+    },
+    {
+      "id": "JBL-8631139024779395000",
+      "title": "Sr. Manager, Regulatory Affairs",
+      "employer": "Alnylam Pharmaceuticals",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "CRO / CDMO",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 26,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8631139024779395138?ckey=regulatory+affairs&rgn=0&pos=4&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=650&brelb=100&bscr=65.849915&scr=65.849915",
+      "summary": "...The Senior Manager, Regulatory Affairs will work with EU regulatory lead(s) and/or directly with global regulatory lead(s) and within cross-functional teams to facilitate submission of applications to EU and Internati"
+    },
+    {
+      "id": "JBL-8524080869708678000",
+      "title": "Senior Professional Regulatory Affairs - Lifecycle Management - Medical Devices",
+      "employer": "Perrigo Company plc",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8524080869708677926?ckey=regulatory+affairs&rgn=0&pos=5&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=146&brelb=100&bscr=61.33048&scr=61.33048",
+      "summary": "...Lifecycle Management, you will play a key role in leading lifecycle regulatory activities for Medical Devices and other non-medicinal... ...will also contribute to the continuous improvement of Regulatory Affairs proc"
+    },
+    {
+      "id": "JBL--4890748158048625000",
+      "title": "Regulatory & Compliance (UK & EMEA) - Vice President",
+      "employer": "iCapital",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4890748158048624295?ckey=regulatory+affairs&rgn=0&pos=6&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=68&brelb=100&bscr=61.222557&scr=61.222557",
+      "summary": "...About the Role iCapital is seeking a Vice President, Regulatory & Compliance to join its International Regulatory & Compliance Team, based... ...~6-10 years of experience in compliance, regulatory affairs, risk manage"
+    },
+    {
+      "id": "JBL-3206317757924296000",
+      "title": "Regulatory Affairs Lead",
+      "employer": "Quant Capital",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "Hybrid 3d",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3206317757924295953?ckey=regulatory+affairs&rgn=0&pos=7&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=14554&brelb=100&bscr=57.731777&scr=57.731777",
+      "summary": "...Regulatory Affairs Lead Hybrid 2 Days per week Quant Capital is urgently looking for a Regulatory Affairs Lead to join our high profile client. I am seeking an experienced Regulatory Affairs and Engagement Specialist "
+    },
+    {
+      "id": "JBL-4632600911119885000",
+      "title": "Head of Compliance Expert",
+      "employer": "Ethos",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/4632600911119884988?ckey=regulatory+affairs&rgn=0&pos=8&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=146&brelb=100&bscr=57.137924&scr=57.137924",
+      "summary": "...matches you to projects like Head of Compliance. Keep your CV open and cover these: 5+ years in financial services compliance, regulatory affairs, or risk management â 5+ years in financial services compliance, regu"
+    },
+    {
+      "id": "JBL--5408578062671286000",
+      "title": "Head of Regulatory Affairs",
+      "employer": "checkout.com",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 18,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5408578062671285891?ckey=regulatory+affairs&rgn=0&pos=9&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=426&brelb=100&bscr=56.57226&scr=56.57226",
+      "summary": "....com holds licences in many countries, and the way we work with our supervisors matters more every year. We are creating a new Regulatory Affairs function to lead that work, and we are looking for the person to build "
+    },
+    {
+      "id": "JBL--7535435422710682000",
+      "title": "Head of Regulatory Affairs",
+      "employer": "Corin",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": 100000,
+      "salaryMaxGbp": 120000,
+      "daysOpen": 21,
+      "visaSponsorship": false,
+      "hybridPolicy": "Hybrid 3d",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-7535435422710681792?ckey=regulatory+affairs&rgn=0&pos=10&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=530&brelb=100&bscr=53.19245&scr=53.19245",
+      "summary": "Head of Regulatory Affairs Location: Flexible / Hybrid Travel: Frequent international travel required Lead Global Regulatory Strategy for Innovative Medical Technologies Corin is seeking an experienced and strategic Head"
+    },
+    {
+      "id": "JBL-6332393883242423000",
+      "title": "Regulatory Affairs Lead UK & Ireland",
+      "employer": "Ferring",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6332393883242423489?ckey=regulatory+affairs&rgn=0&pos=11&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=314&brelb=100&bscr=52.324368&scr=52.324368",
+      "summary": "...and work better. Ferring+You You will: Formulate sound regulatory strategies for products in the assigned therapeutic area(s) to support... ..., implementation and compliance of relevant SOPs for Regulatory Affairs. T"
+    },
+    {
+      "id": "JBL--8133685462186096000",
+      "title": "Manager Study Start Up and Regulatory Affairs",
+      "employer": "Ergomed",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 19,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-8133685462186096107?ckey=regulatory+affairs&rgn=0&pos=12&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=458&brelb=100&bscr=50.289288&scr=50.289288",
+      "summary": "...Ergomed seeks a Manager for Study Start-Up and Regulatory Affairs in Guildford to lead regulatory strategy and site initiation activities for clinical projects of medium to high complexity. The role involves coordinat"
+    },
+    {
+      "id": "JBL-3806279659928163300",
+      "title": "Regulatory Affairs Apprentice",
+      "employer": "C.S.T PHARMA LTD",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3806279659928163275?ckey=regulatory+affairs&rgn=0&pos=13&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=2282&brelb=100&bscr=49.813572&scr=49.813572",
+      "summary": "...completing an apprenticeship. The postholder will develop the technical knowledge and practical skills needed to progress within Regulatory Affairs, with particular exposure to parallel import licensing, packaging com"
+    },
+    {
+      "id": "JBL--386717366246600960",
+      "title": "Healthcare & FDA Regulatory Law Expert",
+      "employer": "Turing",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 25,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-386717366246600973?ckey=regulatory+affairs&rgn=0&pos=14&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=602&brelb=100&bscr=45.883003&scr=45.883003",
+      "summary": "...the P&L. Role Overview Turing invites Healthcare and FDA Regulatory Law experts to join projects that fine-tune AI models like ChatGPT... ...years of U.S. legal practice in healthcare law, FDA regulatory affairs, or h"
+    },
+    {
+      "id": "JBL--3031373385106829300",
+      "title": "Regulatory Affairs Manager Expert",
+      "employer": "Ethos",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-3031373385106829112?ckey=regulatory+affairs&rgn=0&pos=15&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=146&brelb=100&bscr=45.135902&scr=45.135902",
+      "summary": "...works Your application is a 10-minute call. Begun's AI interviewer asks about your career, then matches you to projects like Regulatory Affairs Manager. Keep your CV open and walk through the roles and skills that fit"
+    },
+    {
+      "id": "JBL-1434855059114326800",
+      "title": "Regulatory Lead (UK & I)",
+      "employer": "UK Life Science Employer",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 61450,
+      "salaryMaxGbp": 76810,
+      "daysOpen": 14,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1434855059114326764?ckey=regulatory+affairs&rgn=0&pos=17&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=329&brelb=100&bscr=43.675285&scr=43.675285",
+      "summary": "...Regulatory Lead (UK & I) for renewable and power generation business Energy markets, renewables development, or regulatory affairs About Our Client Renewable and power generation business Job Description I am recruiti"
+    },
+    {
+      "id": "JBL-4559889561765058000",
+      "title": "Branch Compliance Manager UK",
+      "employer": "U.S. Bank Europe DAC - United Kingdom Branch",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 18,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "regulatory affairs"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/4559889561765057887?ckey=regulatory+affairs&rgn=0&pos=18&groupId=40028&elckey=1812304721688101885&p=1&aq=-2849740621303669574&cid=566&jobAge=434&brelb=100&bscr=42.94412&scr=42.94412",
+      "summary": "...Compliance and Conduct Risk programs including but not exclusively regulatory change, risk and compliance assessments, rtc; Act as... ...local regulatory bodies and in conjunction with the USBE Regulatory Affairs team"
+    },
+    {
+      "id": "JBL-2108345368407876000",
+      "title": "Clinical Research Associate II",
+      "employer": "AbbVie",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 13,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2108345368407876057?ckey=clinical+trial&rgn=0&pos=1&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=314&brelb=100&bscr=43.670036&scr=43.670036",
+      "summary": "...Field-based Clinical Research Associate II position at AbbVie in Maidenhead, supporting clinical trial execution across investigative sites. The role focuses on site management, data integrity, regulatory compliance, "
+    },
+    {
+      "id": "JBL-758849940605486000",
+      "title": "Strategic Pricing Intern (Leeds, United Kingdom)",
+      "employer": "Fortrea",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 27,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/758849940605485979?ckey=clinical+trial&rgn=0&pos=2&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=650&brelb=100&bscr=42.95778&scr=42.95778",
+      "summary": "...Fortrea seeks an intern to support the global Strategic Pricing team in commercial bid preparation and pricing analysis for clinical trials. The 12-month remote-based role includes RFP support, stakeholder communicati"
+    },
+    {
+      "id": "JBL-1554364765264247000",
+      "title": "Clinical Trials Practitioner",
+      "employer": "NHS Lanarkshire",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 43230,
+      "salaryMaxGbp": 52680,
+      "daysOpen": 4,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1554364765264247115?ckey=clinical+trial&rgn=0&pos=3&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=122&brelb=100&bscr=42.328896&scr=42.328896",
+      "summary": "...and surrounding areas. The Role The post exists to provide support for local Principal Investigators who are carrying out Clinical Trials within NHS Lanarkshire, facilitating recruitment into those Clinical Trials, an"
+    },
+    {
+      "id": "JBL--6441220957464607000",
+      "title": "Clinical Research Associate",
+      "employer": "ICON plc",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Regulatory & QA",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6441220957464606782?ckey=clinical+trial&rgn=0&pos=4&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=26&brelb=100&bscr=42.008385&scr=42.008385",
+      "summary": "...candidates) Location - Must be based in the UK Fully sponsor dedicated As a Senior CRA at ICON Plc, you will oversee and manage clinical trial activities to ensure they are conducted according to protocol, regulatory "
+    },
+    {
+      "id": "JBL-1613700188702912000",
+      "title": "University Student Internship - Pricing team",
+      "employer": "Fortrea",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 49,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1613700188702911874?ckey=clinical+trial&rgn=0&pos=6&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=1178&brelb=100&bscr=41.756935&scr=41.756935",
+      "summary": "...Fortrea seeks an intern to support the Clinical Pricing Team in developing budgets and costing strategies for late-stage clinical trials. The role combines training in drug development processes with hands-on project "
+    },
+    {
+      "id": "JBL--4305928046637677000",
+      "title": "Clinical Research Associate",
+      "employer": "MSD",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4305928046637676878?ckey=clinical+trial&rgn=0&pos=7&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=98&brelb=100&bscr=41.19941&scr=41.19941",
+      "summary": "Job Description Clinical Research Associate Location: UK Nationwide Travel: Approximately 65–75% (about 2–3 days per week, domestic... ...sustain strong relationships with investigative sites across all trial phases. Per"
+    },
+    {
+      "id": "JBL-350845417880331460",
+      "title": "Clinical Research Associate",
+      "employer": "Newcastle University",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Junior",
+      "salaryMinGbp": 45590,
+      "salaryMaxGbp": 62050,
+      "daysOpen": 24,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/350845417880331443?ckey=clinical+trial&rgn=0&pos=8&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=602&brelb=100&bscr=39.919895&scr=39.919895",
+      "summary": "...The Role We are excited to launch this new opportunity for a Clinical Research Associate in Rheumatology and Dermatology to join us in... ...this is particularly the case for those living with obesity. Recent trial da"
+    },
+    {
+      "id": "JBL-1108262483798839700",
+      "title": "Clinical Trial Coordinator UK",
+      "employer": "Thermo Fisher Scientific",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 11,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1108262483798839622?ckey=clinical+trial&rgn=0&pos=11&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=266&brelb=100&bscr=38.824986&scr=38.824986",
+      "summary": "...Thermo Fisher Scientific seeks a Clinical Trial Coordinator for their Cambridge or Bellshill office to provide administrative and technical support across clinical trials. The role involves coordinating trial activiti"
+    },
+    {
+      "id": "JBL-2678932548118954000",
+      "title": "Clinical Research Associate I / II",
+      "employer": "Syneos Health",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 24,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2678932548118953862?ckey=clinical+trial&rgn=0&pos=12&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=602&brelb=100&bscr=38.514206&scr=38.514206",
+      "summary": "...navigate complexity, anticipate change and accelerate progress. Our Clinical Solutions team members act with a drug development mindset,... ...timeliness and completeness. Reconciles contents of the ISF with the Trial"
+    },
+    {
+      "id": "JBL-3245932431334156300",
+      "title": "Clinical Research Associate",
+      "employer": "Abbott",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 15,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3245932431334156098?ckey=clinical+trial&rgn=0&pos=13&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=386&brelb=100&bscr=38.205894&scr=38.205894",
+      "summary": "...Location : Witney Start your clinical research career helping to shape the future of diabetes care. At Abbott, we're committed to helping... ...research. You may be a recent Life Sciences graduate, a Clinical Trial As"
+    },
+    {
+      "id": "JBL-3636435909403559400",
+      "title": "BDC Study Designer - CPS",
+      "employer": "Fortrea",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 47,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3636435909403559398?ckey=clinical+trial&rgn=0&pos=14&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=1130&brelb=100&bscr=38.096344&scr=38.096344",
+      "summary": "...Fortrea seeks a BDC Study Designer to configure electronic data capture systems for Phase I clinical trials. The role involves translating study protocols into practical data collection solutions, maintaining complian"
+    },
+    {
+      "id": "JBL-6198980994278869000",
+      "title": "Clinical Trial Coordinator - FSP - UK",
+      "employer": "Thermo Fisher Scientific",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 27,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6198980994278869202?ckey=clinical+trial&rgn=0&pos=15&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=650&brelb=100&bscr=38.06392&scr=38.06392",
+      "summary": "...Thermo Fisher Scientific seeks a Clinical Trial Coordinator II to provide administrative and technical support across assigned clinical trials. The role includes file reviews, site activation coordination, feasibility"
+    },
+    {
+      "id": "JBL-3279545903982962000",
+      "title": "Senior/Principal Biostatistician - sponsor dedicated",
+      "employer": "Fortrea",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "CRO / CDMO",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3279545903982962327?ckey=clinical+trial&rgn=0&pos=16&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=146&brelb=100&bscr=38.06392&scr=38.06392",
+      "summary": "...Fortrea seeks a Senior Biostatistician to design and analyze clinical trials across multiple therapeutic areas. The role involves developing statistical strategies, creating analysis plans, and performing SAS programm"
+    },
+    {
+      "id": "JBL--5395075272281551000",
+      "title": "CRA II/SCRA , London (client-dedicated)",
+      "employer": "FTMAI Fortrea Development Ltd",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 64,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5395075272281550897?ckey=clinical+trial&rgn=0&pos=17&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=1538&brelb=100&bscr=37.90924&scr=37.90924",
+      "summary": "...and company SOPs. Why Join Fortrea? Be part of a global, innovative organization driving advancements in clinical research. Work on cutting-edge trials across a range of therapeutic areas. Enjoy flexible career progre"
+    },
+    {
+      "id": "JBL--8730315643766300000",
+      "title": "Pipeline MSL, Immunology - French Speaking",
+      "employer": "AbbVie",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Medical Affairs & HEOR",
+      "subSector": "Big Pharma",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-8730315643766299675?ckey=clinical+trial&rgn=0&pos=18&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=146&brelb=100&bscr=37.475628&scr=37.475628",
+      "summary": "...AbbVie seeks a field-based Pipeline Medical Science Liaison with immunology expertise and French fluency to support clinical trial sites and investigators. The role involves scientific dialogue, clinical research supp"
+    },
+    {
+      "id": "JBL--5953380101334049000",
+      "title": "Clinical Research Assistant",
+      "employer": "Derbyshire Healthcare NHS Foundation Trust",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 28390,
+      "salaryMaxGbp": 31160,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5953380101334048363?ckey=clinical+trial&rgn=0&pos=19&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=26&brelb=100&bscr=37.187122&scr=37.187122",
+      "summary": "Derbyshire Healthcare NHS Foundation Trust Clinical Research Assistant The closing date is 07 December 2026 Apply for this job Job summary All applicants must be able to demonstrate that they meet the essential criteria."
+    },
+    {
+      "id": "JBL-832576300099268500",
+      "title": "Assistant Clinical Research Practitioner",
+      "employer": "University Hospitals of North Midlands NHS Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 28390,
+      "salaryMaxGbp": 31160,
+      "daysOpen": 10,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/832576300099268518?ckey=clinical+trial&rgn=0&pos=20&groupId=38515&elckey=8486597421270888984&p=1&aq=-7260298338741852342&cid=566&jobAge=266&brelb=100&bscr=36.193092&scr=36.193092",
+      "summary": "University Hospital of North Midlands NHS Trust Assistant Clinical Research Practitioner The closing date is 06 December 2026 Job... ...required. The role requires responsibility for ensuring that clinical trials are run"
+    },
+    {
+      "id": "JBL-6139973445805070000",
+      "title": "Biochemistry Biomedical Scientist",
+      "employer": "Barts Health NHS Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 45950,
+      "salaryMaxGbp": 54250,
+      "daysOpen": 10,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6139973445805070737?ckey=biomedical+scientist&rgn=0&pos=1&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=266&brelb=100&bscr=87.0179&scr=87.0179",
+      "summary": "Barts Health NHS Trust Biochemistry Biomedical Scientist The closing date is 05 December 2026 Job summary An exciting opportunity has arisen within the NHS East and South East London Pathology Partnership's (ESEL) Automa"
+    },
+    {
+      "id": "JBL--3154805971236141000",
+      "title": "Microbiology Biomedical Scientist",
+      "employer": "Mersey and West Lancashire Teaching Hospitals NHS Trust",
+      "clusterId": "manchester",
+      "clusterName": "Manchester",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": 32070,
+      "salaryMaxGbp": 39040,
+      "daysOpen": 7,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-3154805971236140986?ckey=biomedical+scientist&rgn=0&pos=2&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=194&brelb=100&bscr=82.928444&scr=82.928444",
+      "summary": "Mersey and West Lancashire Teaching Hospitals NHS Trust Microbiology Biomedical Scientist The closing date is 06 December 2026 Job summary The Microbiology Department based at Warrington Hospital is seeking to recruit an"
+    },
+    {
+      "id": "JBL--8646912736879288000",
+      "title": "Histology Biomedical Scientist - Norfolk",
+      "employer": "Pulse",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-8646912736879288160?ckey=biomedical+scientist&rgn=0&pos=3&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=2304&brelb=100&bscr=81.07659&scr=81.07659",
+      "summary": "...Job Title: Biomedical Scientist in Histology Location: Norfolk Start Date: ASAP Duration: Ongoing Working Pattern: Core hours only Hourly Rate: £25 – £30 We are currently seeking a Band 6 Biomedical Scientist speciali"
+    },
+    {
+      "id": "JBL--6476631190892889000",
+      "title": "Histology Biomedical Scientist - Hull Royal Infirmary",
+      "employer": "Pulse",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6476631190892888809?ckey=biomedical+scientist&rgn=0&pos=4&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=2304&brelb=100&bscr=81.03325&scr=81.03325",
+      "summary": "...Job Title: Biomedical Scientist in Histology Banding: Band 6 Location: Hull Royal Infirmary Start Date: ASAP Duration: Ongoing Working Pattern: Core hours only Hourly Rate: TBC We are currently seeking a Band 6 Biomed"
+    },
+    {
+      "id": "JBL-9204604871755402000",
+      "title": "Histology Biomedical Scientist - York",
+      "employer": "Pulse",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/9204604871755402243?ckey=biomedical+scientist&rgn=0&pos=5&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=2304&brelb=100&bscr=81.03325&scr=81.03325",
+      "summary": "...Job Title: Biomedical Scientist in Histology Banding: Band 6 Location: York Hospital Start Date: ASAP Duration: Ongoing Working Pattern: Core hours only Hourly rate: TBC We are currently seeking a Band 6 Biomedical Sc"
+    },
+    {
+      "id": "JBL-8007196791066565000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "North West London Pathology",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": 47950,
+      "salaryMaxGbp": 56860,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8007196791066564649?ckey=biomedical+scientist&rgn=0&pos=6&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=314&brelb=100&bscr=77.99063&scr=77.99063",
+      "summary": "Job summary Calling all experienced Biomedical Scientists! Are you yearning for a career progression, filled with dynamic challenges and a variety of opportunities? Your search ends here! We are on the hunt for a passion"
+    },
+    {
+      "id": "JBL--6933395190558950000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "UK Life Science Employer",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 4,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6933395190558950524?ckey=biomedical+scientist&rgn=0&pos=7&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=98&brelb=100&bscr=77.99063&scr=77.99063",
+      "summary": "...Specialist Biomedical Scientist | Pathology | Private Hospital | Spire St Anthony's Hospital | Full Time | Permanent | Sutton We’re looking for a motivated Specialist Biomedical Scientist and POCT Lead to join our Pat"
+    },
+    {
+      "id": "JBL--9135765514219245000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "Cwm Taf Morgannwg University Health Board",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 40560,
+      "salaryMaxGbp": 48840,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-9135765514219244864?ckey=biomedical+scientist&rgn=0&pos=8&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=26&brelb=100&bscr=77.99063&scr=77.99063",
+      "summary": "Cwm Taf Morgannwg University Health Board Specialist Biomedical Scientist The closing date is 14 December 2026 Job summary We are seeking a HCPC registered Specialist Biomedical Scientist for this exciting role within Ha"
+    },
+    {
+      "id": "JBL--6702139483636551000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "Hywel Dda University Health Board",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 19,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-6702139483636550979?ckey=biomedical+scientist&rgn=0&pos=9&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=482&brelb=100&bscr=77.50493&scr=77.50493",
+      "summary": "...UNIVERSITY HEALTH BOARD We are currently looking for an enthusiastic, motivated, suitably qualified, and experienced HCPC Registered Biomedical Scientist for a Specialist BMS role within the Blood Sciences Department,"
+    },
+    {
+      "id": "JBL--1244723099334098200",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "NHS Grampian",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 43230,
+      "salaryMaxGbp": 52680,
+      "daysOpen": 8,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-1244723099334098211?ckey=biomedical+scientist&rgn=0&pos=10&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=194&brelb=100&bscr=77.50493&scr=77.50493",
+      "summary": "...: NHS Grampian Department: Haematology Laboratory The Haematology Department is looking for a HCPC Registered Specialist Biomedical Scientist to join their busy, dynamic and friendly team. The Department provides a di"
+    },
+    {
+      "id": "JBL--706836526568399100",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "University Hospitals of North Midlands NHS Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 7,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-706836526568399112?ckey=biomedical+scientist&rgn=0&pos=11&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=194&brelb=100&bscr=77.38425&scr=77.38425",
+      "summary": "University Hospital of North Midlands NHS Trust Specialist Biomedical Scientist The closing date is 07 December 2026 Job summary **Previous applicants need not apply** The University Hospital of North Midlands, Mid Chesh"
+    },
+    {
+      "id": "JBL-8298979946193161000",
+      "title": "Specialist Biomedical Scientist - Immunology",
+      "employer": "University Hospitals Dorset NHS Foundation Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8298979946193160735?ckey=biomedical+scientist&rgn=0&pos=12&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=146&brelb=100&bscr=77.38425&scr=77.38425",
+      "summary": "University Hospitals Dorset NHS Foundation Trust Specialist Biomedical Scientist - Immunology The closing date is 09 December 2026 Job summary An exciting opportunity has arisen for a suitably qualified and experienced H"
+    },
+    {
+      "id": "JBL--1703019601110044400",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "University Hospital Southampton NHS Foundation Trust",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-1703019601110044392?ckey=biomedical+scientist&rgn=0&pos=13&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=26&brelb=100&bscr=75.973495&scr=75.973495",
+      "summary": "...Hospital Southampton NHS Foundation Trust is delighted to offer a fantastic opportunity to work with us. Job Title: Specialist Biomedical Scientist Start Date: January 2027 Contract Type: Permanent Please be advised t"
+    },
+    {
+      "id": "JBL-1647633417434689800",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "NHS Highland",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 43230,
+      "salaryMaxGbp": 52680,
+      "daysOpen": 4,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/1647633417434689716?ckey=biomedical+scientist&rgn=0&pos=14&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=122&brelb=100&bscr=75.95683&scr=75.95683",
+      "summary": "...situated within the department. The current vacancy is fixed in the Bacteriology section and a suitably qualified HCPC registered Biomedical Scientist is required to join our friendly, dedicated and professional team."
+    },
+    {
+      "id": "JBL-7998961174582554000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "Cambridge University Hospitals NHS Foundation Trust",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7998961174582553275?ckey=biomedical+scientist&rgn=0&pos=15&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=122&brelb=100&bscr=75.95683&scr=75.95683",
+      "summary": "Cambridge University Hospital NHS Foundation Trust Specialist Biomedical Scientist The closing date is 01 December 2026 Job summary The Histopathology Department has recently moved to a brand new, state-of-the-art facili"
+    },
+    {
+      "id": "JBL-6044010664075340000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "Countess of Chester Hospital NHS Foundation Trust",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6044010664075339462?ckey=biomedical+scientist&rgn=0&pos=16&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=122&brelb=100&bscr=75.95683&scr=75.95683",
+      "summary": "Countess of Chester Hospital NHS Foundation Trust Specialist Biomedical Scientist The closing date is 03 December 2026 Job summary Working Part time: 22.5 hours per week An opportunity has arisen for a part-time Band 6 S"
+    },
+    {
+      "id": "JBL-7182477991297124000",
+      "title": "Specialist Biomedical Scientist",
+      "employer": "University Hospitals of Leicester NHS Trust",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 39960,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7182477991297124176?ckey=biomedical+scientist&rgn=0&pos=17&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=122&brelb=100&bscr=75.95683&scr=75.95683",
+      "summary": "Job summary Specialist Biomedical Scientist Point of Care Testing (POCT) We have an exciting opportunity for a dynamic Specialist Biomedical Scientist to join our small but highly committed point of care team. With a pas"
+    },
+    {
+      "id": "JBL--4609216132531299300",
+      "title": "Biomedical Scientist (Clinical Chemistry) - Registered/Specialist",
+      "employer": "Sheffield Teaching Hospitals NHS Foundation Trust",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32070,
+      "salaryMaxGbp": 48120,
+      "daysOpen": 8,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4609216132531299121?ckey=biomedical+scientist&rgn=0&pos=18&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=194&brelb=100&bscr=75.840904&scr=75.840904",
+      "summary": "Sheffield Teaching Hospitals NHS Foundation Trust Biomedical Scientist (Clinical Chemistry) - Registered/Specialist The closing date is 30 November 2026 Job summary South Yorkshire and Bassetlaw (SYB) Pathology provides "
+    },
+    {
+      "id": "JBL-2275934826520097300",
+      "title": "Locum Biochemistry Biomedical Scientist in Wiltshire - Nights",
+      "employer": "Pulse Healthcare",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2275934826520097406?ckey=biomedical+scientist&rgn=0&pos=19&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=68&brelb=100&bscr=71.82702&scr=71.82702",
+      "summary": "...Locum Band 6 Biochemistry Biomedical Scientist - Wiltshire - Nights Banding: Band 6 Location: UK Rate: £32.50 - £35.10 per hour (Umbrella equivalent) Start date: ASAP Duration: Ongoing Working hours: 37.5 hours per we"
+    },
+    {
+      "id": "JBL--289724954117519800",
+      "title": "Band 6 - Locum Biochemistry Biomedical Scientist - London",
+      "employer": "Pulse Healthcare",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-289724954117519798?ckey=biomedical+scientist&rgn=0&pos=20&groupId=1634&elckey=4100797158745877160&p=1&aq=-6217015504604821427&cid=566&jobAge=68&brelb=100&bscr=71.3348&scr=71.3348",
+      "summary": "...Job Title : Locum Biochemistry Biomedical Scientist Banding: Band 6 Locat io n: L ondon , Greater London Start date: ASAP Duration: Ongoing Rate : £23- £25 per hour Working hours: Monday – Friday An exciting opportuni"
+    },
+    {
+      "id": "JBL-2174683315643230700",
+      "title": "Lead formulation technician",
+      "employer": "Thermo Fisher Scientific",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "CRO / CDMO",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 11,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2174683315643230631?ckey=pharmaceutical&rgn=0&pos=1&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=266&brelb=100&bscr=95.46631&scr=95.46631",
+      "summary": "...Thermo Fisher Scientific seeks a Lead Formulation Technician to support pharmaceutical manufacturing operations in a GMP-regulated environment. The role involves operating bulk formulation and filling lines, ensuring "
+    },
+    {
+      "id": "JBL--2930012823285160400",
+      "title": "Pharmacy Team Leader",
+      "employer": "Lincolnshire Co-operative Limited",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-2930012823285160647?ckey=pharmaceutical&rgn=0&pos=2&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=530&brelb=100&bscr=94.29736&scr=94.29736",
+      "summary": "...must hold a Level 3 Dispensary qualification (or equivalent) and be registered as a Qualified Pharmacy Technician with the General Pharmaceutical Council (GPhC). Experience at Accuracy Checking Technician or Dispensin"
+    },
+    {
+      "id": "JBL--2047453005655036200",
+      "title": "Apprentice",
+      "employer": "Day Lewis",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-2047453005655036156?ckey=pharmaceutical&rgn=0&pos=3&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=290&brelb=100&bscr=93.71274&scr=93.71274",
+      "summary": "...Responsibilities Gain experience in retail Learn about over-the-counter medicines Assist in dispensing prescription medicines Order pharmaceutical stock Advise customers on over-the-counter medication Assist with mino"
+    },
+    {
+      "id": "JBL-7540661045201186000",
+      "title": "Pharmacy Services Apprentice",
+      "employer": "Crossflatts Pharmacy",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7540661045201185794?ckey=pharmaceutical&rgn=0&pos=4&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=299&brelb=100&bscr=88.78305&scr=88.78305",
+      "summary": "...do at work The successful candidate will be part of a dynamic and enthusiastic team providing over the counter and prescription pharmaceutical services to the local community. Helping with day-to-day tasks, such as co"
+    },
+    {
+      "id": "JBL-8951768198438104000",
+      "title": "Pharmacy Colleague",
+      "employer": "Asda",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8951768198438104283?ckey=pharmaceutical&rgn=0&pos=5&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=290&brelb=100&bscr=80.56635&scr=80.56635",
+      "summary": "...Dispensing Assistant qualifications completed by a GPhC accredited route (GPhC approved courses and recognised qualifications General Pharmaceutical Council ) Our stores operate 24 hours per day, 7 days per week, with"
+    },
+    {
+      "id": "JBL-8220945721308269000",
+      "title": "Band 5 Pharmacy Technician - Checker/Dispenser - West London",
+      "employer": "Pulse Healthcare",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8220945721308268558?ckey=pharmaceutical&rgn=0&pos=6&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=68&brelb=100&bscr=75.25235&scr=75.25235",
+      "summary": "...records and documentation in accordance with professional standards. Qualifications and Experience Be registered with the General Pharmaceutical Council (GPhC). Hold an Accredited Checking Technician (ACT) qualificati"
+    },
+    {
+      "id": "JBL-3135646384017701000",
+      "title": "Formulation Associate",
+      "employer": "Target Healthcare",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3135646384017700991?ckey=pharmaceutical&rgn=0&pos=7&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=26&brelb=100&bscr=74.70058&scr=74.70058",
+      "summary": "...UK’s leading manufacturer and supplier of unlicensed medicines and hard-to-source products, we serve retail pharmacies, hospitals, pharmaceutical wholesalers, and homecare markets with unmatched expertise and passion."
+    },
+    {
+      "id": "JBL--4401582654932097000",
+      "title": "Pharmaceutical Analyst",
+      "employer": "Betsi Cadwaladr University Health Board",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": 28820,
+      "salaryMaxGbp": 31630,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-4401582654932097136?ckey=pharmaceutical&rgn=0&pos=8&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=146&brelb=100&bscr=73.12009&scr=73.12009",
+      "summary": "Betsi Cadwaladr University Health Board Pharmaceutical Analyst The closing date is 02 December 2026 Job summary It is an exciting time for Pharmacy Technical Services across North Wales. Through the Transforming access t"
+    },
+    {
+      "id": "JBL-8858826425530021000",
+      "title": "Pharmacy Dispenser/Technician",
+      "employer": "Day Lewis Pharmacy",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 1,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/8858826425530020952?ckey=pharmaceutical&rgn=0&pos=9&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=26&brelb=100&bscr=70.33713&scr=70.33713",
+      "summary": "...to develop the next generation of Pharmacy Technicians (we support with course/training and course reimbursement). The National Pharmaceutical Association's new BTEC Level 3 Diploma - Principles and practices for Phar"
+    },
+    {
+      "id": "JBL-6808579616989940000",
+      "title": "Band 7/8A PPU Pharmacist & Band 6/7 Pharmacy Technician - North Wales",
+      "employer": "Pulse Healthcare",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/6808579616989940012?ckey=pharmaceutical&rgn=0&pos=10&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=68&brelb=100&bscr=68.580925&scr=68.580925",
+      "summary": "...assurance, and release of aseptically prepared medicines. The successful candidates will play a vital role in maintaining high-quality pharmaceutical production services while ensuring compliance with regulatory and q"
+    },
+    {
+      "id": "JBL-7176748623995308000",
+      "title": "Locum Clinical Pharmacist",
+      "employer": "Pertemps Medical",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 49,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/7176748623995307923?ckey=pharmaceutical&rgn=0&pos=11&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=1177&brelb=100&bscr=66.80766&scr=66.80766",
+      "summary": "...use of medicines Supporting discharge planning and patient counselling Requirements Current registration with the General Pharmaceutical Council (GPhC) Previous NHS hospital ward experience essential Strong clinical a"
+    },
+    {
+      "id": "JBL--3945956667012459000",
+      "title": "Clinical Trials Pharmacist",
+      "employer": "Fortrea",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 31,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-3945956667012459254?ckey=pharmaceutical&rgn=0&pos=12&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=746&brelb=100&bscr=66.28306&scr=66.28306",
+      "summary": "...products Requirements Master of Pharmacy (MPharm) degree from accredited university Current registration with UK General Pharmaceutical Council (GPhC) Pharmacy experience in clinical research, hospital, or industry se"
+    },
+    {
+      "id": "JBL--1413636883505064700",
+      "title": "Lead formulation technician",
+      "employer": "UK Life Science Employer",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 10,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-1413636883505064766?ckey=pharmaceutical&rgn=0&pos=13&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=242&brelb=100&bscr=66.112236&scr=66.112236",
+      "summary": "...daily operational support to the Process Coordinator. The technician will focus on manufacturing, filling, inspection, and packing pharmaceuticals (both sterile and non-sterile). They will follow Standard Operating Pr"
+    },
+    {
+      "id": "JBL--5178722958570945000",
+      "title": "Locum Clinical Pharmacist - Sussex",
+      "employer": "Locum Meds GP",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 47,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5178722958570944966?ckey=pharmaceutical&rgn=0&pos=14&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=1154&brelb=100&bscr=66.110275&scr=66.110275",
+      "summary": "...job properly. The practice would welcome a pharmacist for regular ongoing work. Requirements: - Registration with the General Pharmaceutical Council (GPhC) - Independent Prescriber qualification (preferred) - Experien"
+    },
+    {
+      "id": "JBL--582121250158849300",
+      "title": "Healthcare Survey Methodology Specialist",
+      "employer": "Mercor",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 65,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-582121250158849224?ckey=pharmaceutical&rgn=0&pos=15&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=1562&brelb=100&bscr=65.996925&scr=65.996925",
+      "summary": "...Location: Remote Role Responsibilities Design, review, and refine physician and patient survey instruments for pharmaceutical and healthcare research. Translate research objectives into clear, methodologically sound q"
+    },
+    {
+      "id": "JBL--3422172633795630000",
+      "title": "Clinical Pharmacist - FlexiBank",
+      "employer": "Phoenix Hospital Group",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 18,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-3422172633795629993?ckey=pharmaceutical&rgn=0&pos=16&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=434&brelb=100&bscr=65.71677&scr=65.71677",
+      "summary": "...a FlexiBank arrangement at One Ashford Hospital, part of Phoenix Hospital Group. This role offers a unique opportunity to provide pharmaceutical care and support to patients, ensuring the safe and effective use of med"
+    },
+    {
+      "id": "JBL-3039254914232290300",
+      "title": "Band 7 / Band 8 Clinical Pharmacist",
+      "employer": "Pertemps Medical",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/3039254914232290437?ckey=pharmaceutical&rgn=0&pos=17&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=4021&brelb=100&bscr=65.51407&scr=65.51407",
+      "summary": "...Band 7 / Band 8 Clinical Pharmacist Main Duties and Responsibilities Provide specialist pharmaceutical advice to medical, nursing, and pharmacy staff on areas including therapeutic drug selection, supportive care, saf"
+    },
+    {
+      "id": "JBL--7725459139707185000",
+      "title": "Drug Discovery Specialist, Pharmacology & ADME/Tox",
+      "employer": "Mercor",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 40,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-7725459139707185609?ckey=pharmaceutical&rgn=0&pos=18&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=962&brelb=100&bscr=65.338905&scr=65.338905",
+      "summary": "...other subject matter experts to ensure consistency and accuracy in training data. 3\\. Core Qualifications ~ PhD in pharmacology, pharmaceutical sciences, toxicology, DMPK, biochemistry or a closely related discipline,"
+    },
+    {
+      "id": "JBL--5023870425210456000",
+      "title": "Remote Clinical Pharmacist",
+      "employer": "Ortus Health",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 13,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/-5023870425210455839?ckey=pharmaceutical&rgn=0&pos=19&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=314&brelb=100&bscr=65.247955&scr=65.247955",
+      "summary": "...Monitor and evaluate patient responses to medications and recommend adjustments to therapy as needed. Stay updated with current pharmaceutical and clinical guidelines and contribute to the development of practice prot"
+    },
+    {
+      "id": "JBL-2256326045690723000",
+      "title": "Band 7 Locum Clinical Pharmacist - Leeds",
+      "employer": "Pulse Healthcare",
+      "clusterId": "leeds",
+      "clusterName": "Leeds & Bradford",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmaceutical"
+      ],
+      "postedSource": "Jooble UK",
+      "applyUrl": "https://uk.jooble.org/desc/2256326045690723147?ckey=pharmaceutical&rgn=0&pos=20&groupId=45336&elckey=-302461608940038728&p=1&aq=-1895754987966626152&cid=566&jobAge=68&brelb=100&bscr=64.82113&scr=64.82113",
+      "summary": "...governance, audit, and service improvement initiatives. Qualifications and Experience Registered Pharmacist with the General Pharmaceutical Council (GPhC). Previous experience working within a hospital pharmacy enviro"
+    },
+    {
+      "id": "REED-57610886",
+      "title": "German Speaking Business Developer – Life Sciences & Lab Equipment",
+      "employer": "French Selection UK",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": 50000,
+      "salaryMaxGbp": 70000,
+      "daysOpen": 6,
+      "visaSponsorship": false,
+      "hybridPolicy": "Remote UK",
+      "skills": [
+        "biotechnology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/german-speaking-business-developer--life-sciences-lab-equipment/57610886",
+      "summary": "FRENCH SELECTION (FS) German Speaking Business Developer – Life Sciences & Lab Equipment Location: Remote – UK based Travel: Occasional office visits and business travel across Europe Salary: circa 50,000– 70,000 per ann"
     },
     {
       "id": "REED-57524072",
@@ -1357,25 +3688,25 @@
       "summary": "An opportunity has arisen for a Senior Biotechnology Patent Attorney to join a highly regarded intellectual property practice experiencing significant growth. This firm has an established reputation for handling complex,"
     },
     {
-      "id": "REED-57610886",
-      "title": "German Speaking Business Developer – Life Sciences & Lab Equipment",
-      "employer": "French Selection UK",
-      "clusterId": "cambridge",
-      "clusterName": "Cambridge",
-      "roleFamily": "Med Chem & DMPK",
+      "id": "REED-57542980",
+      "title": "Clinical Research Associate II",
+      "employer": "IQVIA",
+      "clusterId": "edinburgh",
+      "clusterName": "Edinburgh",
+      "roleFamily": "Clinical Trials & Ops",
       "subSector": "CRO / CDMO",
-      "seniority": "Mid",
-      "salaryMinGbp": 50000,
-      "salaryMaxGbp": 70000,
-      "daysOpen": 6,
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
       "visaSponsorship": false,
-      "hybridPolicy": "Remote UK",
+      "hybridPolicy": "On-site Lab",
       "skills": [
         "biotechnology"
       ],
       "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/german-speaking-business-developer--life-sciences-lab-equipment/57610886",
-      "summary": "FRENCH SELECTION (FS) German Speaking Business Developer – Life Sciences & Lab Equipment Location: Remote – UK based Travel: Occasional office visits and business travel across Europe Salary: circa 50,000– 70,000 per ann"
+      "applyUrl": "https://www.reed.co.uk/jobs/clinical-research-associate-ii/57542980",
+      "summary": "Why Join Clinical Functional Service Partnerships (CFSP)? At IQVIA, our Clinical Functional Service Partnership (CFSP) model gives you the best of both worlds: the variety and sponsor-level exposure of working as an embe"
     },
     {
       "id": "REED-57545435",
@@ -1418,27 +3749,6 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/ip-associate/57521339",
       "summary": "An opportunity has arisen for an Associate to join a highly regarded intellectual property practice with an established international client base across the life sciences and technology sectors. The firm is recognised fo"
-    },
-    {
-      "id": "REED-57542980",
-      "title": "Clinical Research Associate II",
-      "employer": "IQVIA",
-      "clusterId": "edinburgh",
-      "clusterName": "Edinburgh",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "CRO / CDMO",
-      "seniority": "Junior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 22,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biotechnology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/clinical-research-associate-ii/57542980",
-      "summary": "Why Join Clinical Functional Service Partnerships (CFSP)? At IQVIA, our Clinical Functional Service Partnership (CFSP) model gives you the best of both worlds: the variety and sponsor-level exposure of working as an embe"
     },
     {
       "id": "REED-57537824",
@@ -1546,48 +3856,6 @@
       "summary": "We are seeking an experienced Senior Scientist in In Vivo Pharmacology & Translational Research to join a fast-paced, high-growth biotechnology company. In this pivotal role, you will design, coordinate, and oversee prec"
     },
     {
-      "id": "REED-57544603",
-      "title": "Principal Formulation Scientist",
-      "employer": "Mackie Myers",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Bioprocess & CGT",
-      "subSector": "CRO / CDMO",
-      "seniority": "Principal / Director",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 22,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biotechnology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/principal-formulation-scientist/57544603",
-      "summary": "Provide scientific leadership across complex biologics programmes. Drive innovation and development of new formulation approaches. Work directly with clients and multidisciplinary scientific teams. Summary Principal Scie"
-    },
-    {
-      "id": "REED-57537659",
-      "title": "Formulation Development Manager",
-      "employer": "Mackie Myers",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Bioprocess & CGT",
-      "subSector": "Biotech",
-      "seniority": "Senior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 25,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biotechnology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/formulation-development-manager/57537659",
-      "summary": "Lead client-facing formulation development projects for biologic drug products. Manage, mentor and develop scientists within a growing team. Drive innovation, project delivery and technical excellence. Summary Formulatio"
-    },
-    {
       "id": "REED-57496892",
       "title": "IVD Scientist",
       "employer": "Russell Taylor",
@@ -1630,14 +3898,14 @@
       "summary": "ROLE OVERVIEW We are currently looking for an Associate Principal Scientist to join our client, a growing scientific organisation based in the Edinburgh area. As the Associate Principal Scientist you will be responsible "
     },
     {
-      "id": "REED-57544073",
-      "title": "Senior Pharmacovigilance Safety Data Transformation Lead",
-      "employer": "Hays Specialist Recruitment Limited",
+      "id": "REED-57544603",
+      "title": "Principal Formulation Scientist",
+      "employer": "Mackie Myers",
       "clusterId": "unspecified",
       "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Medical Affairs & HEOR",
-      "subSector": "Biotech",
-      "seniority": "Senior",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "CRO / CDMO",
+      "seniority": "Principal / Director",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
       "daysOpen": 22,
@@ -1647,8 +3915,29 @@
         "biotechnology"
       ],
       "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/senior-pharmacovigilance-safety-data-transformation-lead/57544073",
-      "summary": "Your new company Are you an experienced Pharmacovigilance professional looking to make a significant impact within a global, research-driven pharmaceutical organisation? We are partnering with a leading international bio"
+      "applyUrl": "https://www.reed.co.uk/jobs/principal-formulation-scientist/57544603",
+      "summary": "Provide scientific leadership across complex biologics programmes. Drive innovation and development of new formulation approaches. Work directly with clients and multidisciplinary scientific teams. Summary Principal Scie"
+    },
+    {
+      "id": "REED-57537659",
+      "title": "Formulation Development Manager",
+      "employer": "Mackie Myers",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 25,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotechnology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/formulation-development-manager/57537659",
+      "summary": "Lead client-facing formulation development projects for biologic drug products. Manage, mentor and develop scientists within a growing team. Drive innovation, project delivery and technical excellence. Summary Formulatio"
     },
     {
       "id": "REED-57589241",
@@ -1712,6 +4001,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/internal-recruiter-technology-life-sciences-remote/57617568",
       "summary": "Are you a recruiter with experience in the technology, life sciences or similar sectors ? This could be an excellent remote working opportunity for you! An opportunity has arisen for a Internal Recruiter to join a biotec"
+    },
+    {
+      "id": "REED-57544073",
+      "title": "Senior Pharmacovigilance Safety Data Transformation Lead",
+      "employer": "Hays Specialist Recruitment Limited",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Medical Affairs & HEOR",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 22,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotechnology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/senior-pharmacovigilance-safety-data-transformation-lead/57544073",
+      "summary": "Your new company Are you an experienced Pharmacovigilance professional looking to make a significant impact within a global, research-driven pharmaceutical organisation? We are partnering with a leading international bio"
     },
     {
       "id": "REED-57544596",
@@ -3142,27 +5452,6 @@
       "summary": "Vivid Healthcare are looking for an experienced Band 5 Specialist Biomedical Scientist (BMS) Locum within Histology in Guildford Pay: 20- 26 per hour Position Details: Microtomy experience, minimum 20 blocks per hour Sta"
     },
     {
-      "id": "REED-57236983",
-      "title": "Band 4 or 5 Specialist Histology Biomedical Scientist (BMS) Locum Gloucester",
-      "employer": "Vivid Healthcare Search Limited",
-      "clusterId": "bristol",
-      "clusterName": "Bristol & Bath",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "CRO / CDMO",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 90,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/band-4-or-5-specialist-histology-biomedical-scientist-bms-locum-gloucester/57236983",
-      "summary": "Vivid Healthcare are looking for an experienced Band 4 or 5 Specialist Biomedical Scientist (BMS) Locum within Histology in Gloucester Pay: 20- 26 per hour Position Details: Microtomy experience, minimum 20 blocks per ho"
-    },
-    {
       "id": "REED-57236949",
       "title": "Band 5 or 6 Specialist Histology Biomedical Scientist (BMS) Locum Coventry",
       "employer": "Vivid Healthcare Search Limited",
@@ -3182,6 +5471,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/band-5-or-6-specialist-histology-biomedical-scientist-bms-locum-coventry/57236949",
       "summary": "Vivid Healthcare are looking for an experienced Band 5 or 6 Specialist Biomedical Scientist (BMS) Locum within Histology in Coventry Pay: 20- 26 per hour Position Details: Microtomy experience, minimum 20 blocks per hour"
+    },
+    {
+      "id": "REED-57236983",
+      "title": "Band 4 or 5 Specialist Histology Biomedical Scientist (BMS) Locum Gloucester",
+      "employer": "Vivid Healthcare Search Limited",
+      "clusterId": "bristol",
+      "clusterName": "Bristol & Bath",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "CRO / CDMO",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 90,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/band-4-or-5-specialist-histology-biomedical-scientist-bms-locum-gloucester/57236983",
+      "summary": "Vivid Healthcare are looking for an experienced Band 4 or 5 Specialist Biomedical Scientist (BMS) Locum within Histology in Gloucester Pay: 20- 26 per hour Position Details: Microtomy experience, minimum 20 blocks per ho"
     },
     {
       "id": "REED-57505647",
@@ -3268,27 +5578,6 @@
       "summary": "LOCUM PHARMACISTS WANTED – NORTH WALES! Band 6 | Band 7 | Band 8a Ready for a change of scenery? Fancy combining your pharmacy career with stunning landscapes, coastline, great communities and a better work-life balance?"
     },
     {
-      "id": "REED-57516201",
-      "title": "Pharmacist Prescriber",
-      "employer": "Reed",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Biotech",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 29,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "pharmacology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/pharmacist-prescriber/57516201",
-      "summary": "Locum Band 7 Clinical Pharmacist Moray, Scotland Competitive Agency Rate Full-Time | 37.5 Hours per Week 3-Month Initial Contract (Potential Extension) Agency Locum Opportunity The Opportunity We are currently recruiting"
-    },
-    {
       "id": "REED-56951870",
       "title": "Oncology Pharmacy Technician – Locum Contract | London",
       "employer": "Diverse Recruitment Group",
@@ -3308,6 +5597,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/oncology-pharmacy-technician--locum-contract--london/56951870",
       "summary": "Oncology Pharmacy Technician – Locum Contract London | Ongoing Contract | Competitive Hourly Rate Through Amaré Health Amaré Health are currently recruiting for an experienced Oncology Pharmacy Technician to join a busy "
+    },
+    {
+      "id": "REED-57516201",
+      "title": "Pharmacist Prescriber",
+      "employer": "Reed",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 29,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "pharmacology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/pharmacist-prescriber/57516201",
+      "summary": "Locum Band 7 Clinical Pharmacist Moray, Scotland Competitive Agency Rate Full-Time | 37.5 Hours per Week 3-Month Initial Contract (Potential Extension) Agency Locum Opportunity The Opportunity We are currently recruiting"
     },
     {
       "id": "REED-57605415",
@@ -3457,13 +5767,13 @@
       "summary": "Pharmacy Business Manager Bristol, England, United Kingdom Full time R1579651 Pharmacy Field Sales Representative Territory: West Midlands Kickstart Your Career in Healthcare Sales Are you passionate about building relat"
     },
     {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJDbGluaWNhbCBSZXNl",
-      "title": "Clinical Research Associate",
-      "employer": "Icon Clinical PLC",
-      "clusterId": "cardiff",
-      "clusterName": "Cardiff",
-      "roleFamily": "Regulatory & QA",
-      "subSector": "CRO / CDMO",
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJCaW9zY2llbmNlIEdy",
+      "title": "Bioscience Graduate",
+      "employer": "Recruitment Solutions",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
       "seniority": "Junior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
@@ -3471,11 +5781,305 @@
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
-        "Jobrapido"
+        "reed.co.uk"
       ],
       "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://uk.jobrapido.com/jobpreview/1227372427294539776?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "Overview As a Senior CRA, you will lead high-quality clinical trial monitoring to ensure protocol compliance and regulatory alignment. You will work with cross-functional teams to drive data integrity and timely reportin"
+      "applyUrl": "https://www.reed.co.uk/jobs/bioscience-graduate/57492088?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Join a progressive life sciences company where your degree will make a real impact on innovative projects. Kickstart your career now! Excellent Science Graduate Opportunity - Progressive and Modern Company Are you a grad"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJHcmFkdWF0ZSBNaWNy",
+      "title": "Graduate Microbial Process Development Scientist",
+      "employer": "UCB",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/ucb/graduate-microbial-process-development-scientist-60084406/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "UCB UK Research and Development Hub in Slough is seeking a motivated graduate scientist to join the Microbial team within Bio Tech Sciences. You will contribute to process development for novel protein-based therapeutics"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJSZXNlYXJjaCBhbmQg",
+      "title": "Research and Development (R&D) Graduate programme - Bioscience - UK",
+      "employer": "ASTRAZENECA UK LIMITED",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/astrazeneca-uk-limited/hartford/research-and-development-rd-graduate-programme-bioscience-uk-19840860/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Key Responsibilities Hands‑On Experience: Engage in diverse R&D projects and gain insights into drug discovery and development. Professional Growth: Receive mentorship and support from a dedicated management team and exp"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJCaW90ZWNoIFdyaXRl",
+      "title": "Biotech Writer - Graduate Chemist",
+      "employer": "STEM Recruitment",
+      "clusterId": "glasgow",
+      "clusterName": "Glasgow",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Learn4Good"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://www.learn4good.com/jobs/viewpark/uk/science/5665537969/e/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Position: Biotech Contract Writer - Graduate Chemist STEM Recruitment in Glasgow/Strathclyde, Scotland is seeking a motivated Graduate Chemist with a biotechnology background to join our client’s team.You will prepare an"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJSXHUwMDI2RCBCaW9z",
+      "title": "R&D Bioscience Graduate: Drug Discovery Trainee",
+      "employer": "ASTRAZENECA UK LIMITED",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/astrazeneca-uk-limited/hartford/rd-bioscience-graduate-drug-discovery-trainee-19846524/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "A leading biopharmaceutical company is offering a two-year R&D Bioscience Graduate Programme for graduates with a life science-based degree. This program provides hands-on experience in drug discovery across various func"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJHcmFkdWF0ZSBTY2ll",
+      "title": "Graduate Scientist",
+      "employer": "targetjobs UK",
+      "clusterId": "oxford",
+      "clusterName": "Oxford",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/targetjobs-uk/eynsham/graduate-scientist-31732588/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "ProImmune is a leading biotechnology company focusing on immunology headquartered in Oxford. We provide a unique range of products and services that support research into areas such as cancer, allergy and infectious dise"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJBc3NvY2lhdGUgc2Np",
+      "title": "Associate scientist graduate placement -UCB",
+      "employer": "UCB",
+      "clusterId": "reading",
+      "clusterName": "Reading & Thames Valley",
+      "roleFamily": "Bioprocess & CGT",
+      "subSector": "Big Pharma",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/ucb/associate-scientist-graduate-placement-ucb-9492991/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "We are looking for a highly motivated graduate scientist to join the Microbial team within the BioTech Sciences department at UCB's UK Research and Development Hub in Slough. As part of the upstream microbial team, you w"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJSZXNlYXJjaCBTY2ll",
+      "title": "Research Scientist – Antibody Discovery",
+      "employer": "RxBiologics",
+      "clusterId": "birmingham",
+      "clusterName": "Birmingham",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/rxbiologics/research-scientist-antibody-discovery-14701063/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "The RxCelerate group of companies provides a platform for out-sourced drug discovery and development services and has a client base ranging from virtual biotech companies to some of the top 15 global pharmaceutical compa"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJIeWJyaWQgQmlvaW5m",
+      "title": "Hybrid Bioinformatics Scientist: Genomics & Data Analytics",
+      "employer": "MastarRec",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/mastarrec/hybrid-bioinformatics-scientist-genomics-data-analytics-24138681/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "A biotech company in the United Kingdom is hiring a Bioinformatics Analyst to contribute to biomedical research projects by analyzing complex genomic data. The ideal candidate will have proven experience in bioinformatic"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJCaW9pbmZvcm1hdGlj",
+      "title": "Bioinformatics Analyst",
+      "employer": "Revvity",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "LinkedIn"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://uk.linkedin.com/jobs/view/bioinformatics-analyst-at-revvity-4484400238?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Revvity Omics is one of the world’s largest providers of newborn screening services and offers comprehensive genetic testing solutions that help provide insight into the complex nature of rare and inherited diseases. We "
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJHZW5vbWljIERhdGEg",
+      "title": "Genomic Data Scientist — Multi-omics & Disease Genomics",
+      "employer": "Genomics England",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/genomics-england/london/genomic-data-scientist-multi-omics-disease-genomics-26693324/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "A leading genomics organization in the UK is seeking a Genomic Data Scientist to join the Bioinformatics Consulting team. This role involves analyzing complex genomic data, collaborating with researchers, and applying ad"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJEYXRhIENvb3JkaW5h",
+      "title": "Data Coordinator and Bioinformatician",
+      "employer": "University of Oxford",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "CompBioJobs"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://www.compbiojobs.com/jobs/7454/data-coordinator-and-bioinformatician?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "We are looking for a Data Coordinator and Bioinformatician to join the Cader Group at NDCN. The Medical Research Council (MRC), in collaboration with the Wellcome Trust, NC3Rs and Innovate UK, has invested £15.9 million "
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJSZW1vdGUgQUkgQmlv",
+      "title": "Remote AI Bioinformatics Scientist — Model Evaluation & Design",
+      "employer": "DataAnnotation",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "JobLeads"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://www.jobleads.com/gb/job/remote-ai-bioinformatics-scientist-model-evaluation-design--united-kingdom--ec9c7b3071a6d4706e2f977b76d478438?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "DataAnnotation is seeking experienced computational biologists to design realistic AI evaluation tasks, run them through frontier AI agents, and grade the outputs against professional standards. You will write clear rubr"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJEYXRhIFNjaWVudGlz",
+      "title": "Data Scientist/Bioinformatician – Digital Pathology Image Analysis",
+      "employer": "OBN (UK) Ltd",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Biotech",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Talents By StudySmarter"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://talents.studysmarter.co.uk/companies/obn-uk-ltd/nottingham/data-scientist-bioinformatician-digital-pathology-image-analysis-16684710/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "At HistologiX we support our clients’ cutting-edge research, helping innovative biopharmaceuticals, monoclonal antibody, biomarker and immuno-oncology treatments gain regulatory approval. We are a niche GLP and GCP compl"
+    },
+    {
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJHZW5vbWljcyBCaW9p",
+      "title": "Genomics Bioinformatician",
+      "employer": "University of Cambridge",
+      "clusterId": "cambridge",
+      "clusterName": "Cambridge",
+      "roleFamily": "Bioinformatics & AI",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "Biotechnology Jobs"
+      ],
+      "postedSource": "Google Jobs (LinkedIn)",
+      "applyUrl": "https://biotechnologyjobs.co.uk/jobs/genomics-bioinformatician-fixed-term-university-of-cambridge-cambridge?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Do you have great computational, analytical and organisational skills? Interested in a role which is contributing to changing lives for the better? Looking for your next challenge? We are recruiting a Genomics Bioinforma"
     },
     {
       "id": "GJOB-eyJqb2JfdGl0bGUiOiJDbGluaWNhbCBUcmlh",
@@ -3499,48 +6103,6 @@
       "summary": "Perfect role for a mid professional looking to grow their Healthcare career in London. Clinical trials are the engine room of Healthcare innovation, and the teams running them need people who can keep the detail straight"
     },
     {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJKdW5pb3IgQ2xpbmlj",
-      "title": "Junior Clinical Trial Associate",
-      "employer": "ICON PLC",
-      "clusterId": "cambridge",
-      "clusterName": "Cambridge",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Biotech",
-      "seniority": "Junior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "Jobs24"
-      ],
-      "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://www.jobs24.co.uk/job/junior-clinical-trial-associate-127805650?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "Clinical Trial Associate to start ASAP! At ICON Strategic Solutions, you will work in a sponsor-dedicated model, supported by ICON's global expertise. As the world's largest FSP organisation, with over 90 sponsor partner"
-    },
-    {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJDbGluaWNhbCBEYXRh",
-      "title": "Clinical Data Associate (UK)",
-      "employer": "CellCentric",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "CRO / CDMO",
-      "seniority": "Junior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "LinkedIn"
-      ],
-      "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://uk.linkedin.com/jobs/view/clinical-data-associate-uk-at-cellcentric-4491944576?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "Clinical Data Associate (UK) Position Summary The Clinical Data Associate supports the collection, review, and quality of clinical trial data across CellCentric’s oncology development programs. Working with clinical stud"
-    },
-    {
       "id": "GJOB-eyJqb2JfdGl0bGUiOiJSZW1vdGUgQ2xpbmlj",
       "title": "Remote Clinical Research Associate - Pharmaceutical Trials",
       "employer": "Placements24",
@@ -3562,13 +6124,13 @@
       "summary": "About the RoleOur client, a rapidly growing pharmaceutical company dedicated to advancing global health through innovative research, is seeking a dedicated and experienced Remote Clinical Research Associate (CRA) to join"
     },
     {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJQYXJ0aWNpcGFudCBS",
-      "title": "Participant Recruitment Associate",
-      "employer": "Richmond Pharmacology",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Biotech",
+      "id": "GJOB-eyJqb2JfdGl0bGUiOiJDbGluaWNhbCBEYXRh",
+      "title": "Clinical Data Associate (UK)",
+      "employer": "CellCentric",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "CRO / CDMO",
       "seniority": "Junior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
@@ -3579,8 +6141,8 @@
         "LinkedIn"
       ],
       "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://uk.linkedin.com/jobs/view/participant-recruitment-associate-at-richmond-pharmacology-4490652230?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "Department: Operations Location: Richmond Pharmacology HQ Description Job Title: Tele-Recruiter Location: On-Site (London Bridge) Term: Permanent, Full Time Salary: £26,000 per annum + Benefits (Private Medical, Private "
+      "applyUrl": "https://uk.linkedin.com/jobs/view/clinical-data-associate-uk-at-cellcentric-4491944576?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+      "summary": "Clinical Data Associate (UK) Position Summary The Clinical Data Associate supports the collection, review, and quality of clinical trial data across CellCentric’s oncology development programs. Working with clinical stud"
     },
     {
       "id": "GJOB-eyJqb2JfdGl0bGUiOiJVSyBSZWd1bGF0b3J5",
@@ -3686,48 +6248,6 @@
       "postedSource": "Google Jobs (LinkedIn)",
       "applyUrl": "https://meeveem.com/job/csl-head-of-pharmacovigilance-and-regulatory-quality-assurance-job-seqirus-uk-maidenhead-head-pv-and-regulatory-qa-r-274196-1?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
       "summary": "Role Overview The Head of Pharmacovigilance and Regulatory Quality Assurance leads the global quality and compliance function for our pharmacovigilance system. You are the independent quality authority ensuring that our "
-    },
-    {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJRQSBNYW5hZ2VyLCBC",
-      "title": "QA Manager, Biotech",
-      "employer": "Stirling Q&R",
-      "clusterId": "cambridge",
-      "clusterName": "Cambridge",
-      "roleFamily": "Regulatory & QA",
-      "subSector": "Biotech",
-      "seniority": "Senior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "Hybrid 3d",
-      "skills": [
-        "Stirling Q&R"
-      ],
-      "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://www.stirlingqr.com/job/qa-manager-biotech/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "Role QA Manager, Biotech Cambridge, UK (hybrid) £60,000 to £75,000 per year About the company Our client is a biotech company based in Cambridge, UK. They are looking for a QA Manager to lead and develop Quality Assuranc"
-    },
-    {
-      "id": "GJOB-eyJqb2JfdGl0bGUiOiJQaGFybWEgVmFsaWRh",
-      "title": "Pharma Validation QA Specialist: Documentation & Compliance",
-      "employer": "Energy Jobline ZR",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Regulatory & QA",
-      "subSector": "Biotech",
-      "seniority": "Mid",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "Recruit.net"
-      ],
-      "postedSource": "Google Jobs (LinkedIn)",
-      "applyUrl": "https://www.recruit.net/job/pharma-validation-qa-specialist-documentation-jobs/5B481DFBFA54412F?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
-      "summary": "GAT is seeking a detail-oriented professional to manage validation and computerized validation activities within its Pharmaceutical Services Division. The role focuses on creating IQ/OQ/PQ documents, reports, and SOPs in"
     }
   ]
 }
