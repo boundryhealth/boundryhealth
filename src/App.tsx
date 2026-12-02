@@ -501,10 +501,10 @@ export default function App() {
           >
             <img
               src="/assets/aistudio/image0_c88c1611.png"
-              alt="Boundry UK logo"
+              alt="Boundry logo"
               className="w-8 h-8 object-contain shrink-0"
             />
-            <span>Boundry UK</span>
+            <span>Boundry</span>
           </a>
 
           <nav aria-label="Main navigation" className="flex items-center gap-6 overflow-x-auto">
@@ -554,10 +554,10 @@ export default function App() {
           >
             <img
               src="/assets/aistudio/image0_c88c1611.png"
-              alt="Boundry UK logo"
+              alt="Boundry logo"
               className="w-7 h-7 object-contain shrink-0"
             />
-            <span>Boundry UK</span>
+            <span>Boundry</span>
           </a>
 
           <nav aria-label="Mobile navigation" className="flex items-center gap-4">
@@ -724,12 +724,12 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[#78756E]">
           <div className="space-y-0.5">
             <div className="text-[#1C1B18] font-medium">
-              Boundry UK (United Kingdom) — UK life science jobs, cluster salaries &amp; hiring forecast.
+              Boundry (United Kingdom) — UK life science jobs, cluster salaries &amp; hiring forecast.
             </div>
             <div>
               Data Controller &amp; takedowns:{' '}
-              <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-                brief@boundry.space
+              <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
+                boundryhealth@gmail.com
               </a>{' '}
               · Postal contact available via email under UK GDPR Art. 13.
             </div>

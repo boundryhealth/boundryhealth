@@ -38,7 +38,7 @@ Deno.serve(async (req: Request) => {
 
   const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
   const fromEmail = (
-    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>'
+    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry <brief@boundry.space>'
   )
     .trim()
     .replace(/^["']|["']$/g, '');
@@ -69,9 +69,9 @@ Deno.serve(async (req: Request) => {
         <table role="presentation" cellpadding="0" cellspacing="0">
           <tr>
             <td style="padding-right:10px;vertical-align:middle;">
-              <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry UK logo" width="26" height="26" style="display:block;width:26px;height:26px;border:0;" />
+              <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry logo" width="26" height="26" style="display:block;width:26px;height:26px;border:0;" />
             </td>
-            <td style="vertical-align:middle;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#78756E;">BOUNDRY UK &middot; DOUBLE OPT-IN</td>
+            <td style="vertical-align:middle;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#78756E;">BOUNDRY &middot; DOUBLE OPT-IN</td>
           </tr>
         </table>
         <h1 style="margin:12px 0 0;font-size:20px;font-weight:600;color:#1C1B18;">Confirm your Monday brief</h1>
@@ -79,12 +79,12 @@ Deno.serve(async (req: Request) => {
     </tr>
     <tr>
       <td style="padding:24px;font-size:14px;line-height:1.6;color:#3E3C37;">
-        <p style="margin:0 0 14px;">You asked to receive the Boundry UK Monday email (<strong>${pref}</strong>).</p>
+        <p style="margin:0 0 14px;">You asked to receive the Boundry Monday UK life science email (<strong>${pref}</strong>).</p>
         <p style="margin:0 0 20px;">Click below once to confirm your address so weekly sends start next Monday morning.</p>
         <p style="margin:0 0 20px;">
           <a href="${confirmUrl}" style="display:inline-block;padding:10px 18px;background:#1C1B18;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:600;border-radius:4px;">Confirm subscription</a>
         </p>
-        <p style="margin:0;font-size:12px;color:#78756E;">If you did not request this, ignore this email and nothing will be sent. Data Controller: Boundry UK (United Kingdom) · <a href="mailto:brief@boundry.space" style="color:#78756E;">brief@boundry.space</a></p>
+        <p style="margin:0;font-size:12px;color:#78756E;">If you did not request this, ignore this email and nothing will be sent. Data Controller: Boundry (United Kingdom) · <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;">boundryhealth@gmail.com</a></p>
       </td>
     </tr>
   </table>
@@ -99,9 +99,9 @@ Deno.serve(async (req: Request) => {
     },
     body: JSON.stringify({
       from: fromEmail,
-      reply_to: 'brief@boundry.space',
+      reply_to: 'boundryhealth@gmail.com',
       to: [rec.email],
-      subject: 'Confirm your Boundry UK Monday brief',
+      subject: 'Confirm your Boundry Monday brief',
       html,
     }),
   });

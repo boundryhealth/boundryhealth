@@ -36,7 +36,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
         type: 'success',
         text:
           res.status === 'already_confirmed_updated'
-            ? 'Preferences updated for your Boundry UK brief.'
+            ? 'Preferences updated for your Boundry brief.'
             : 'Saved. Please click the confirmation link in your inbox (check spam if unseen) before Monday sends start.',
       });
     } finally {
@@ -45,7 +45,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
   };
 
   const forwardMailto = `mailto:?subject=${encodeURIComponent(
-    'Boundry UK Weekly Life Science Brief'
+    'Boundry Weekly UK Life Science Brief'
   )}&body=${encodeURIComponent(
     'Worth subscribing to if you track UK biotech, pharma, and medtech roles or salary bands: https://boundry.space/#weekly-brief'
   )}`;
@@ -131,7 +131,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
           </form>
 
           <p className="text-[11px] text-[#78756E]">
-            Double opt-in · Stored solely by Boundry UK (Data Controller) · One-click unsubscribe ·{' '}
+            Double opt-in · Stored solely by Boundry (Data Controller) · One-click unsubscribe ·{' '}
             <a
               href="/privacy"
               onClick={(e) => {

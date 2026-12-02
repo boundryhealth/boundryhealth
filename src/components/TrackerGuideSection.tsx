@@ -375,8 +375,8 @@ Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storag
               <strong className="text-[#1C1B18]">Open aggregate licensing &amp; takedowns:</strong>{' '}
               Boundry UK&apos;s derived cluster counts and modelled benchmark CSVs are published
               under CC BY 4.0. Request immediate listing removal via{' '}
-              <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-                brief@boundry.space
+              <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
+                boundryhealth@gmail.com
               </a>
               .
             </li>

@@ -246,8 +246,8 @@ function renderSiteShell(
   <header class="bg-white border-b border-[#E5E3DC]">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
       <a href="/" class="inline-flex items-center gap-2.5 text-lg font-semibold text-[#1C1B18]">
-        <img src="/assets/aistudio/image0_c88c1611.png" alt="Boundry UK logo" class="w-8 h-8 object-contain" />
-        <span>Boundry UK</span>
+        <img src="/assets/aistudio/image0_c88c1611.png" alt="Boundry logo" class="w-8 h-8 object-contain" />
+        <span>Boundry</span>
       </a>
       <nav aria-label="Main navigation" class="flex items-center gap-5 text-sm font-medium text-[#57544D]">
         <a href="/cluster-map" class="hover:text-[#1C1B18]">Cluster Map</a>
@@ -285,7 +285,7 @@ function renderSiteShell(
   </main>
   <footer class="border-t border-[#E5E3DC] bg-white">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#78756E]">
-      <div>Boundry UK (United Kingdom) · Data Controller &amp; takedowns: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a>.</div>
+      <div>Boundry (United Kingdom) · Data Controller &amp; takedowns: <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>.</div>
       <div class="flex flex-wrap gap-4">
         <a href="/cluster-map">Cluster Map</a>
         <a href="/market-forecast">Market Forecast</a>
@@ -803,7 +803,7 @@ function main(): void {
             <li>Locations outside the UK (such as Cambridge, MA) are rejected during ingestion.</li>
             <li>UK towns are matched to the nearest cluster only within a 75 km radius; national, remote, or unrecognised roles go to Unspecified UK / Remote.</li>
             <li>Job metadata is retrieved via Adzuna Publisher API, Reed Jobseeker API, Jooble Partner API, NHS Jobs XML, SerpAPI Google Jobs, and public ATS boards; full descriptions and marks belong to originating employers/boards and every role links directly to source.</li>
-            <li>Removal requests or attribution questions: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a>.</li>
+            <li>Removal requests or attribution questions: <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>.</li>
           </ul>
         </section>
         ${clusterTableHtml}`,
@@ -836,7 +836,7 @@ function main(): void {
         'Privacy Policy & UK GDPR Notice',
         `<section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-3 text-sm text-[#57544D]">
           <h2 class="text-base font-semibold text-[#1C1B18]">1. Data Controller &amp; Operator Contact</h2>
-          <p>Boundry UK (operated in the United Kingdom) acts as Data Controller under UK GDPR for personal data collected on boundry.space. Contact for access, erasure, or takedown requests: <a href="mailto:brief@boundry.space" class="text-[#1E40AF] underline">brief@boundry.space</a> (or <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>). UK postal correspondence details are supplied on request via email under UK GDPR Art. 13.</p>
+          <p>Boundry (operated in the United Kingdom) acts as Data Controller under UK GDPR for personal data collected on boundry.space. Contact for access, erasure, or takedown requests: <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>. UK postal correspondence details are supplied on request via email under UK GDPR Art. 13.</p>
           <p>Newsletter email addresses, preferences, consent timestamps, and opt-in/unsubscribe tokens are stored solely in Supabase (London eu-west-2) under explicit Article 6(1)(a) consent to send the Monday brief via Resend (eu-west-1). Anonymous browser sessionStorage analytics run only after consent with zero IP addresses or ad cookies.</p>
         </section>`,
         eligibleClusterLinks,
@@ -1071,9 +1071,9 @@ function main(): void {
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   // Write dist/llms.txt
-  const llmsTxt = `# Boundry UK (boundry.space)
+  const llmsTxt = `# Boundry (boundry.space)
 
-> ${BRAND_DISAMBIGUATION}. Operator & UK GDPR Data Controller: Boundry UK (United Kingdom), contact brief@boundry.space.
+> ${BRAND_DISAMBIGUATION}. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
 Last synced: ${formatGmtDateTime(lastSyncAt)} (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: ${vacancies.length}

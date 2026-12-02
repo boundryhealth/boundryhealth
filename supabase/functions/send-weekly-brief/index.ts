@@ -232,9 +232,9 @@ function buildNaiveNewsletterHtml(params: {
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding-right:10px;vertical-align:middle;">
-                    <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry UK logo" width="28" height="28" style="display:block;width:28px;height:28px;border:0;" />
+                    <img src="https://boundry.space/assets/aistudio/image0_c88c1611.png" alt="Boundry logo" width="28" height="28" style="display:block;width:28px;height:28px;border:0;" />
                   </td>
-                  <td style="vertical-align:middle;font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#1C1B18;">Boundry UK</td>
+                  <td style="vertical-align:middle;font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#1C1B18;">Boundry</td>
                 </tr>
               </table>
             </td>
@@ -322,7 +322,7 @@ function buildNaiveNewsletterHtml(params: {
     <!-- Footer -->
     <tr>
       <td style="padding:16px 24px;font-size:11px;color:#78756E;line-height:1.6;">
-        <div>Boundry UK (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring forecast &middot; Contact: <a href="mailto:brief@boundry.space" style="color:#78756E;text-decoration:underline;">brief@boundry.space</a></div>
+        <div>Boundry (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring forecast &middot; Contact: <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;text-decoration:underline;">boundryhealth@gmail.com</a></div>
         <div style="margin-top:4px;">
           Preference: <strong>${escapeHtml(
             listPreference
@@ -359,7 +359,7 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
   const fromEmail = (
-    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry UK <brief@boundry.space>'
+    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry <brief@boundry.space>'
   )
     .trim()
     .replace(/^["']|["']$/g, '');
@@ -568,9 +568,9 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         from: fromEmail,
-        reply_to: 'brief@boundry.space',
+        reply_to: 'boundryhealth@gmail.com',
         to: [sub.email],
-        subject: `Boundry UK Monday Brief: Top 10 roles & market forecast (${issueDateGmt})`,
+        subject: `Boundry Monday Brief: Top 10 UK roles & market forecast (${issueDateGmt})`,
         html,
         headers: {
           'List-Unsubscribe': `<${unsubscribeUrl}>`,

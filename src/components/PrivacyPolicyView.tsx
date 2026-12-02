@@ -42,20 +42,15 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
         <ul className="list-disc pl-5 space-y-1 text-xs text-[#3E3C37]">
           <li>
             <strong className="text-[#1C1B18]">Privacy, erasure &amp; takedown email:</strong>{' '}
-            <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-              brief@boundry.space
-            </a>{' '}
-            (direct operator inbox:{' '}
             <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
               boundryhealth@gmail.com
             </a>
-            )
           </li>
           <li>
             <strong className="text-[#1C1B18]">Postal correspondence:</strong> UK correspondence
             details are provided promptly upon request via{' '}
-            <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-              brief@boundry.space
+            <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
+              boundryhealth@gmail.com
             </a>{' '}
             under UK GDPR Article 13.
           </li>
@@ -140,8 +135,8 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
         </p>
         <p>
           Any employer or publisher requesting removal or attribution adjustment can email{' '}
-          <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-            brief@boundry.space
+          <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
+            boundryhealth@gmail.com
           </a>{' '}
           for same-day action.
         </p>
@@ -157,8 +152,8 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           Resend EU-West-1 (transactional double opt-in and Monday digest email delivery). Under UK
           GDPR you have the right to access, rectify, or erase your email record, withdraw consent
           at any time via any unsubscribe link or{' '}
-          <a href="mailto:brief@boundry.space" className="text-[#1E40AF] underline">
-            brief@boundry.space
+          <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
+            boundryhealth@gmail.com
           </a>
           , or lodge a complaint with the UK Information Commissioner&apos;s Office (ICO).
         </p>
