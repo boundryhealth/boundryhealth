@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T22:02:40.047Z",
+  "generatedAt": "2026-12-02T23:41:43.334Z",
   "retentionDays": 365,
   "days": [
     {
@@ -703,110 +703,80 @@
     },
     {
       "date": "2026-12-02",
-      "totalRoles": 297,
-      "entryRoles": 26,
-      "disclosedPayCount": 77,
-      "medianSalaryGbp": 47500,
+      "totalRoles": 184,
+      "entryRoles": 13,
+      "disclosedPayCount": 50,
+      "medianSalaryGbp": 45000,
       "cells": [
         {
           "roleFamily": "MedTech & Diagnostics",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
-          "openRoles": 38,
+          "openRoles": 28,
           "entryRoles": 0,
-          "disclosedPayCount": 14,
-          "medianSalaryGbp": 44040,
-          "meanDaysOpen": 29
+          "disclosedPayCount": 8,
+          "medianSalaryGbp": 39000,
+          "meanDaysOpen": 33.9
+        },
+        {
+          "roleFamily": "Med Chem & DMPK",
+          "clusterId": "london",
+          "clusterName": "London",
+          "openRoles": 17,
+          "entryRoles": 0,
+          "disclosedPayCount": 1,
+          "medianSalaryGbp": 45000,
+          "meanDaysOpen": 32.4
         },
         {
           "roleFamily": "Bioinformatics & AI",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 23,
+          "openRoles": 15,
           "entryRoles": 0,
-          "disclosedPayCount": 5,
-          "medianSalaryGbp": 69885,
-          "meanDaysOpen": 33.3
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
-          "clusterId": "london",
-          "clusterName": "London",
-          "openRoles": 18,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 45000,
-          "meanDaysOpen": 30.8
+          "disclosedPayCount": 3,
+          "medianSalaryGbp": 80721,
+          "meanDaysOpen": 39.3
         },
         {
           "roleFamily": "Med Chem & DMPK",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
-          "openRoles": 18,
-          "entryRoles": 6,
-          "disclosedPayCount": 4,
+          "openRoles": 13,
+          "entryRoles": 5,
+          "disclosedPayCount": 3,
           "medianSalaryGbp": 65488,
-          "meanDaysOpen": 18.4
+          "meanDaysOpen": 21.9
         },
         {
           "roleFamily": "Clinical Trials & Ops",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
-          "openRoles": 17,
-          "entryRoles": 2,
-          "disclosedPayCount": 6,
-          "medianSalaryGbp": 43192,
-          "meanDaysOpen": 13.9
-        },
-        {
-          "roleFamily": "Bioinformatics & AI",
-          "clusterId": "unspecified",
-          "clusterName": "Unspecified UK / Remote",
-          "openRoles": 16,
+          "openRoles": 11,
           "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 80000,
-          "meanDaysOpen": 21
+          "disclosedPayCount": 4,
+          "medianSalaryGbp": 34500,
+          "meanDaysOpen": 9.7
         },
         {
           "roleFamily": "MedTech & Diagnostics",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 13,
+          "openRoles": 9,
           "entryRoles": 0,
-          "disclosedPayCount": 3,
-          "medianSalaryGbp": 52405,
-          "meanDaysOpen": 29.2
+          "disclosedPayCount": 2,
+          "medianSalaryGbp": 52407,
+          "meanDaysOpen": 32.1
         },
         {
           "roleFamily": "Clinical Trials & Ops",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 12,
-          "entryRoles": 3,
+          "openRoles": 8,
+          "entryRoles": 1,
           "disclosedPayCount": 6,
           "medianSalaryGbp": 42670,
-          "meanDaysOpen": 16.3
-        },
-        {
-          "roleFamily": "Regulatory & QA",
-          "clusterId": "unspecified",
-          "clusterName": "Unspecified UK / Remote",
-          "openRoles": 8,
-          "entryRoles": 0,
-          "disclosedPayCount": 3,
-          "medianSalaryGbp": 86400,
-          "meanDaysOpen": 18.1
-        },
-        {
-          "roleFamily": "Regulatory & QA",
-          "clusterId": "london",
-          "clusterName": "London",
-          "openRoles": 7,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 69130,
-          "meanDaysOpen": 35.6
+          "meanDaysOpen": 6
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -819,94 +789,24 @@
           "meanDaysOpen": 22.3
         },
         {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "reading",
-          "clusterName": "Reading & Thames Valley",
-          "openRoles": 6,
-          "entryRoles": 2,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 14
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
-          "clusterId": "cambridge",
-          "clusterName": "Cambridge",
-          "openRoles": 6,
-          "entryRoles": 0,
-          "disclosedPayCount": 6,
-          "medianSalaryGbp": 121500,
-          "meanDaysOpen": 11.2
-        },
-        {
           "roleFamily": "Bioinformatics & AI",
-          "clusterId": "oxford",
-          "clusterName": "Oxford",
+          "clusterId": "unspecified",
+          "clusterName": "Unspecified UK / Remote",
           "openRoles": 5,
           "entryRoles": 0,
           "disclosedPayCount": 1,
-          "medianSalaryGbp": 50070,
-          "meanDaysOpen": 32.6
+          "medianSalaryGbp": 80000,
+          "meanDaysOpen": 10.8
         },
         {
           "roleFamily": "MedTech & Diagnostics",
           "clusterId": "nottingham",
           "clusterName": "Nottingham",
-          "openRoles": 5,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 44040,
-          "meanDaysOpen": 70.6
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "oxford",
-          "clusterName": "Oxford",
-          "openRoles": 5,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 40500,
-          "meanDaysOpen": 57
-        },
-        {
-          "roleFamily": "Regulatory & QA",
-          "clusterId": "reading",
-          "clusterName": "Reading & Thames Valley",
-          "openRoles": 5,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 14.4
-        },
-        {
-          "roleFamily": "Bioprocess & CGT",
-          "clusterId": "unspecified",
-          "clusterName": "Unspecified UK / Remote",
-          "openRoles": 4,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 19.3
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "leeds",
-          "clusterName": "Leeds & Bradford",
-          "openRoles": 4,
-          "entryRoles": 2,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 40.5
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
-          "clusterId": "alderley",
-          "clusterName": "Alderley Park & Cheshire",
           "openRoles": 4,
           "entryRoles": 0,
-          "disclosedPayCount": 2,
-          "medianSalaryGbp": 44000,
-          "meanDaysOpen": 31.3
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 86.5
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -920,43 +820,23 @@
         },
         {
           "roleFamily": "Bioprocess & CGT",
-          "clusterId": "london",
-          "clusterName": "London",
+          "clusterId": "unspecified",
+          "clusterName": "Unspecified UK / Remote",
           "openRoles": 3,
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 12.7
+          "meanDaysOpen": 25
         },
         {
           "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "oxford",
-          "clusterName": "Oxford",
-          "openRoles": 3,
-          "entryRoles": 1,
-          "disclosedPayCount": 2,
-          "medianSalaryGbp": 35558,
-          "meanDaysOpen": 13
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
-          "clusterId": "glasgow",
-          "clusterName": "Glasgow",
-          "openRoles": 3,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 14.3
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
           "clusterId": "reading",
           "clusterName": "Reading & Thames Valley",
           "openRoles": 3,
-          "entryRoles": 1,
+          "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 7
+          "meanDaysOpen": 9.3
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -989,16 +869,6 @@
           "meanDaysOpen": 30.7
         },
         {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "leeds",
-          "clusterName": "Leeds & Bradford",
-          "openRoles": 3,
-          "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 90
-        },
-        {
           "roleFamily": "Regulatory & QA",
           "clusterId": "stevenage",
           "clusterName": "Stevenage",
@@ -1007,46 +877,6 @@
           "disclosedPayCount": 1,
           "medianSalaryGbp": 111000,
           "meanDaysOpen": 8.3
-        },
-        {
-          "roleFamily": "Bioinformatics & AI",
-          "clusterId": "reading",
-          "clusterName": "Reading & Thames Valley",
-          "openRoles": 2,
-          "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 3
-        },
-        {
-          "roleFamily": "Bioinformatics & AI",
-          "clusterId": "cambridge",
-          "clusterName": "Cambridge",
-          "openRoles": 2,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 61139,
-          "meanDaysOpen": 8.5
-        },
-        {
-          "roleFamily": "Bioinformatics & AI",
-          "clusterId": "manchester",
-          "clusterName": "Manchester",
-          "openRoles": 2,
-          "entryRoles": 1,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 42710,
-          "meanDaysOpen": 6.5
-        },
-        {
-          "roleFamily": "Bioprocess & CGT",
-          "clusterId": "oxford",
-          "clusterName": "Oxford",
-          "openRoles": 2,
-          "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 12.5
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -1060,33 +890,33 @@
         },
         {
           "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "oxford",
+          "clusterName": "Oxford",
+          "openRoles": 2,
+          "entryRoles": 0,
+          "disclosedPayCount": 2,
+          "medianSalaryGbp": 35558,
+          "meanDaysOpen": 11.5
+        },
+        {
+          "roleFamily": "Med Chem & DMPK",
           "clusterId": "cambridge",
           "clusterName": "Cambridge",
           "openRoles": 2,
           "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 35558,
-          "meanDaysOpen": 7.5
+          "disclosedPayCount": 2,
+          "medianSalaryGbp": 95000,
+          "meanDaysOpen": 23
         },
         {
           "roleFamily": "Med Chem & DMPK",
-          "clusterId": "oxford",
-          "clusterName": "Oxford",
-          "openRoles": 2,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 13
-        },
-        {
-          "roleFamily": "Med Chem & DMPK",
-          "clusterId": "leeds",
-          "clusterName": "Leeds & Bradford",
+          "clusterId": "bristol",
+          "clusterName": "Bristol & Bath",
           "openRoles": 2,
           "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 1.5
+          "disclosedPayCount": 1,
+          "medianSalaryGbp": 52500,
+          "meanDaysOpen": 21.5
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -1099,6 +929,16 @@
           "meanDaysOpen": 14.5
         },
         {
+          "roleFamily": "Med Chem & DMPK",
+          "clusterId": "reading",
+          "clusterName": "Reading & Thames Valley",
+          "openRoles": 2,
+          "entryRoles": 1,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 3
+        },
+        {
           "roleFamily": "MedTech & Diagnostics",
           "clusterId": "alderley",
           "clusterName": "Alderley Park & Cheshire",
@@ -1106,27 +946,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 44038,
-          "meanDaysOpen": 21.5
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "manchester",
-          "clusterName": "Manchester",
-          "openRoles": 2,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 35555,
-          "meanDaysOpen": 49.5
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "reading",
-          "clusterName": "Reading & Thames Valley",
-          "openRoles": 2,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 44040,
-          "meanDaysOpen": 46
+          "meanDaysOpen": 22
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -1137,6 +957,46 @@
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
           "meanDaysOpen": 90
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "leeds",
+          "clusterName": "Leeds & Bradford",
+          "openRoles": 2,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 90
+        },
+        {
+          "roleFamily": "Regulatory & QA",
+          "clusterId": "unspecified",
+          "clusterName": "Unspecified UK / Remote",
+          "openRoles": 2,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 8
+        },
+        {
+          "roleFamily": "Bioinformatics & AI",
+          "clusterId": "reading",
+          "clusterName": "Reading & Thames Valley",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 1
+        },
+        {
+          "roleFamily": "Bioinformatics & AI",
+          "clusterId": "cambridge",
+          "clusterName": "Cambridge",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 1,
+          "medianSalaryGbp": 61139,
+          "meanDaysOpen": 8
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -1169,14 +1029,24 @@
           "meanDaysOpen": 5
         },
         {
-          "roleFamily": "Bioprocess & CGT",
-          "clusterId": "nottingham",
-          "clusterName": "Nottingham",
+          "roleFamily": "Bioinformatics & AI",
+          "clusterId": "oxford",
+          "clusterName": "Oxford",
           "openRoles": 1,
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 1
+          "meanDaysOpen": 5
+        },
+        {
+          "roleFamily": "Bioprocess & CGT",
+          "clusterId": "london",
+          "clusterName": "London",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 19
         },
         {
           "roleFamily": "Bioprocess & CGT",
@@ -1200,23 +1070,13 @@
         },
         {
           "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "bristol",
-          "clusterName": "Bristol & Bath",
+          "clusterId": "cambridge",
+          "clusterName": "Cambridge",
           "openRoles": 1,
           "entryRoles": 0,
           "disclosedPayCount": 1,
-          "medianSalaryGbp": 35555,
-          "meanDaysOpen": 1
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "alderley",
-          "clusterName": "Alderley Park & Cheshire",
-          "openRoles": 1,
-          "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 1
+          "medianSalaryGbp": 35558,
+          "meanDaysOpen": 2
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -1230,33 +1090,43 @@
         },
         {
           "roleFamily": "Med Chem & DMPK",
-          "clusterId": "stevenage",
-          "clusterName": "Stevenage",
+          "clusterId": "leeds",
+          "clusterName": "Leeds & Bradford",
           "openRoles": 1,
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 23
+          "meanDaysOpen": 2
         },
         {
           "roleFamily": "Med Chem & DMPK",
-          "clusterId": "bristol",
-          "clusterName": "Bristol & Bath",
+          "clusterId": "alderley",
+          "clusterName": "Alderley Park & Cheshire",
           "openRoles": 1,
           "entryRoles": 0,
           "disclosedPayCount": 1,
-          "medianSalaryGbp": 52500,
-          "meanDaysOpen": 30
+          "medianSalaryGbp": 44000,
+          "meanDaysOpen": 90
         },
         {
-          "roleFamily": "Medical Affairs & HEOR",
-          "clusterId": "reading",
-          "clusterName": "Reading & Thames Valley",
+          "roleFamily": "Med Chem & DMPK",
+          "clusterId": "glasgow",
+          "clusterName": "Glasgow",
           "openRoles": 1,
-          "entryRoles": 0,
+          "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 8
+          "meanDaysOpen": 5
+        },
+        {
+          "roleFamily": "Med Chem & DMPK",
+          "clusterId": "oxford",
+          "clusterName": "Oxford",
+          "openRoles": 1,
+          "entryRoles": 1,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 5
         },
         {
           "roleFamily": "Medical Affairs & HEOR",
@@ -1280,6 +1150,16 @@
         },
         {
           "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "oxford",
+          "clusterName": "Oxford",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 1,
+          "medianSalaryGbp": 40500,
+          "meanDaysOpen": 31
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
           "clusterId": "cambridge",
           "clusterName": "Cambridge",
           "openRoles": 1,
@@ -1290,6 +1170,16 @@
         },
         {
           "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "manchester",
+          "clusterName": "Manchester",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 90
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
           "clusterId": "belfast",
           "clusterName": "Belfast & Craigavon",
           "openRoles": 1,
@@ -1297,6 +1187,16 @@
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
           "meanDaysOpen": 9
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "reading",
+          "clusterName": "Reading & Thames Valley",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 90
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -1316,17 +1216,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 44038,
-          "meanDaysOpen": 6
-        },
-        {
-          "roleFamily": "Regulatory & QA",
-          "clusterId": "birmingham",
-          "clusterName": "Birmingham",
-          "openRoles": 1,
-          "entryRoles": 0,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 6
+          "meanDaysOpen": 7
         },
         {
           "roleFamily": "Regulatory & QA",
@@ -1337,6 +1227,16 @@
           "disclosedPayCount": 1,
           "medianSalaryGbp": 47500,
           "meanDaysOpen": 13
+        },
+        {
+          "roleFamily": "Regulatory & QA",
+          "clusterId": "reading",
+          "clusterName": "Reading & Thames Valley",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 5
         }
       ]
     }
