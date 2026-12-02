@@ -107,6 +107,7 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 7000): Promise<T
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
+      cache: 'no-store',
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
@@ -190,16 +191,19 @@ export function getCachedForecast(): SyncedForecastModel {
 
 async function loadPriorMonthlyHistory(): Promise<MonthlyHistoryPoint[]> {
   const local = getCachedForecast();
-  if (local.monthlyHistory.length > 0) {
-    return local.monthlyHistory;
+  const byMonth = new Map<string, MonthlyHistoryPoint>();
+  for (const pt of local.monthlyHistory) {
+    if (pt?.month) byMonth.set(pt.month, pt);
   }
   if (process.env.GITHUB_ACTIONS === 'true') {
     const remote = await fetchJsonWithTimeout<Partial<SyncedForecastModel>>(REMOTE_FORECAST_URL, 5000);
     if (remote && Array.isArray(remote.monthlyHistory)) {
-      return remote.monthlyHistory;
+      for (const pt of remote.monthlyHistory) {
+        if (pt?.month) byMonth.set(pt.month, pt);
+      }
     }
   }
-  return [];
+  return [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
 async function fetchOnsWageGrowth(): Promise<{ pct: number | null; period: string | null }> {

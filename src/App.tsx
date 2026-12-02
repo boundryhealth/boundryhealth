@@ -324,7 +324,7 @@ export default function App() {
     };
 
     try {
-      const res = await fetch('/api/market-data');
+      const res = await fetch('/api/market-data', { cache: 'no-store' });
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         applySnapshot((await res.json()) as SyncedMarketSnapshot);
         return;
@@ -334,7 +334,7 @@ export default function App() {
     }
 
     try {
-      const staticRes = await fetch('/data/live-snapshot.json');
+      const staticRes = await fetch('/data/live-snapshot.json', { cache: 'no-store' });
       if (staticRes.ok) {
         applySnapshot((await staticRes.json()) as SyncedMarketSnapshot);
       }
@@ -345,7 +345,7 @@ export default function App() {
 
   const loadLiveForecastData = async () => {
     try {
-      const res = await fetch('/api/forecast-data');
+      const res = await fetch('/api/forecast-data', { cache: 'no-store' });
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         setForecastModel((await res.json()) as SyncedForecastModel);
         return;
@@ -355,7 +355,7 @@ export default function App() {
     }
 
     try {
-      const staticRes = await fetch('/data/live-forecast.json');
+      const staticRes = await fetch('/data/live-forecast.json', { cache: 'no-store' });
       if (staticRes.ok) {
         setForecastModel((await staticRes.json()) as SyncedForecastModel);
       }

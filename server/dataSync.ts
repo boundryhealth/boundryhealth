@@ -1653,7 +1653,7 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
     const now = new Date();
     let next: Date;
     if (process.env.GITHUB_ACTIONS === 'true') {
-      next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 6, 0, 0, 0));
+      next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 6, 13, 0, 0));
       if (next.getTime() <= now.getTime()) {
         next = new Date(next.getTime() + 24 * 60 * 60 * 1000);
       }

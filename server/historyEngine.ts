@@ -245,28 +245,41 @@ function readLocalRollupFile(): MarketHistoryRollupPayload | null {
 
 async function loadExistingRollup(): Promise<MarketHistoryRollupPayload | null> {
   const local = readLocalRollupFile();
-  if (local && local.days.length > 0) {
-    return local;
-  }
+  let remote: MarketHistoryRollupPayload | null = null;
+
   if (process.env.GITHUB_ACTIONS === 'true') {
     try {
       const controller = new AbortController();
       const t = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(REMOTE_HISTORY_URL, {
+        cache: 'no-store',
         headers: { Accept: 'application/json' },
         signal: controller.signal,
       }).finally(() => clearTimeout(t));
       if (res.ok) {
         const parsed = (await res.json()) as MarketHistoryRollupPayload;
         if (parsed && Array.isArray(parsed.days)) {
-          return parsed;
+          remote = parsed;
         }
       }
     } catch {
       // Ignore remote fetch failure on first CI run
     }
   }
-  return null;
+
+  if (!local && !remote) return null;
+  const merged = new Map<string, DailyMarketHistoryPoint>();
+  for (const d of local?.days ?? []) {
+    if (d && d.date && Array.isArray(d.cells)) merged.set(d.date, d);
+  }
+  for (const d of remote?.days ?? []) {
+    if (d && d.date && Array.isArray(d.cells)) merged.set(d.date, d);
+  }
+  return {
+    generatedAt: remote?.generatedAt || local?.generatedAt || new Date().toISOString(),
+    retentionDays: 365,
+    days: [...merged.values()].sort((a, b) => a.date.localeCompare(b.date)),
+  };
 }
 
 function upsertLocalJobHistory(todayDate: string, incomingJobs: HistoricalJobRecord[]): void {

@@ -1,23 +1,21 @@
 {
-  "month": "2026-11",
+  "month": "2026-12",
   "monthly": {
-    "ats": 102,
-    "jooble": 37,
-    "reed": 40,
-    "serpapi": 15,
-    "openprescribing": 21,
-    "nice": 6,
-    "nhsjobs": 24,
-    "adzuna": 4
+    "ats": 18,
+    "nhsjobs": 12,
+    "jooble": 6,
+    "reed": 10,
+    "adzuna": 1,
+    "serpapi": 5
   },
   "total": {
-    "ats": 102,
-    "jooble": 37,
-    "reed": 40,
-    "serpapi": 15,
+    "ats": 120,
+    "jooble": 43,
+    "reed": 50,
+    "serpapi": 20,
     "openprescribing": 21,
     "nice": 6,
-    "nhsjobs": 24,
-    "adzuna": 4
+    "nhsjobs": 36,
+    "adzuna": 5
   }
 }

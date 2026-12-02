@@ -5,7 +5,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: '0 6 * * *' # Runs automatically every day at 06:00 GMT
+    - cron: '13 6 * * *' # Runs automatically every day at 06:13 GMT (off-peak minute to avoid :00 UTC queue drops)
   workflow_dispatch:
 
 permissions:
