@@ -36,7 +36,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
         text:
           res.status === 'already_subscribed' || res.status === 'already_confirmed_updated'
             ? "You're already subscribed to the Monday Boundry brief."
-            : "Subscribed. You'll receive the Monday Boundry brief at 07:00 GMT.",
+            : "You're subscribed — check your inbox for a quick welcome note. Your first Monday brief arrives at 07:00 GMT.",
       });
     } finally {
       setSubmitting(false);
