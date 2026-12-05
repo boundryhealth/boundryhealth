@@ -30,6 +30,47 @@ interface MonthlySeriesPoint {
   exports: number;
 }
 
+interface JobEngagementRow {
+  jobId: string;
+  title: string;
+  employer: string;
+  clusterName: string;
+  roleFamily: string;
+  seniority: string;
+  postedSource: string;
+  views: number;
+  applies: number;
+  ctrPct: number;
+}
+
+interface EmployerEngagementRow {
+  employer: string;
+  views: number;
+  applies: number;
+  ctrPct: number;
+}
+
+interface DisciplineEngagementRow {
+  roleFamily: string;
+  views: number;
+  applies: number;
+  ctrPct: number;
+}
+
+interface JobEngagementSummary {
+  totalJobViews: number;
+  totalJobApplies: number;
+  thisMonthJobViews: number;
+  thisMonthJobApplies: number;
+  clusterMapViews: number;
+  drawerToApplyCtrPct: number;
+  pageToApplyCtrPct: number;
+  uniqueApplySessions: number;
+  topJobs: JobEngagementRow[];
+  topEmployers: EmployerEngagementRow[];
+  topDisciplines: DisciplineEngagementRow[];
+}
+
 interface AnalyticsSummary {
   totalViews: number;
   thisMonthKey?: string;
@@ -42,6 +83,7 @@ interface AnalyticsSummary {
   viewsByModule: Record<string, number>;
   topClusters: { name: string; clicks: number }[];
   topSearches?: { term: string; count: number }[];
+  jobEngagement?: JobEngagementSummary;
   dailySeries: { date: string; views: number; exports: number }[];
   monthlySeries?: MonthlySeriesPoint[];
   lastUpdatedAt: string;
@@ -95,6 +137,7 @@ jobs:
           JOOBLE_PROXY_SECRET: \${{ secrets.JOOBLE_PROXY_SECRET }}
           REED_API_KEY: \${{ secrets.REED_API_KEY }}
           SERPAPI_API_KEY: \${{ secrets.SERPAPI_API_KEY }}
+          APIFY_API_TOKEN: \${{ secrets.APIFY_API_TOKEN }}
           ADZUNA_APP_ID: \${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: \${{ secrets.ADZUNA_APP_KEY }}
           ENABLE_ADZUNA_IN_CI: \${{ secrets.ENABLE_ADZUNA_IN_CI }}
@@ -635,7 +678,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       tile: 'Bubble Map, Top 5 Cities & Live Vacancies',
       updated: formatTs(jobFeedTs),
       cadence: 'Every 24h',
-      source: 'Direct ATS · NHS Jobs · Reed · SerpAPI · Adzuna',
+      source: 'Direct ATS · NHS Jobs · Reed · LinkedIn (Apify) · SerpAPI · Adzuna',
       isOk: liveJobFeedsOk && syncIsRecent,
       statusLabel: liveJobFeedsOk && syncIsRecent ? 'OK' : 'Check feed',
     },
@@ -1051,6 +1094,201 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 )}
               </div>
             </section>
+
+            {/* Job Click-Through & Recruiter Demand Intelligence */}
+            {(() => {
+              const je = analytics?.jobEngagement;
+              const topJobs = je?.topJobs ?? [];
+              const topEmployers = je?.topEmployers ?? [];
+              const topDisciplines = je?.topDisciplines ?? [];
+
+              return (
+                <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-[#E5E3DC] flex flex-wrap items-center justify-between gap-3 bg-[#F3F2EE]">
+                    <div>
+                      <h2 className="text-xs font-semibold text-[#1C1B18]">
+                        Job Click-Through &amp; Recruiter Demand{' '}
+                        <span className="font-mono font-normal text-[#78756E]">
+                          · 6M window (cookie-consented sessions)
+                        </span>
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (topJobs.length === 0) return;
+                        downloadCsv(
+                          `boundry-job-click-through-demand-${new Date().toISOString().slice(0, 10)}.csv`,
+                          [
+                            'Job ID',
+                            'Role Title',
+                            'Employer',
+                            'Cluster',
+                            'Discipline',
+                            'Seniority',
+                            'Source',
+                            'Drawer Views',
+                            'Outbound Apply Clicks',
+                            'Drawer-to-Apply CTR %',
+                          ],
+                          topJobs.map((j) => [
+                            j.jobId,
+                            j.title,
+                            j.employer,
+                            j.clusterName,
+                            j.roleFamily,
+                            j.seniority,
+                            j.postedSource,
+                            j.views,
+                            j.applies,
+                            j.ctrPct,
+                          ])
+                        );
+                      }}
+                      disabled={topJobs.length === 0}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-[#D6D3CB] bg-white rounded-md text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <Download className="w-3 h-3" />
+                      Export Recruiter CSV
+                    </button>
+                  </div>
+
+                  <div className="px-4 py-3 border-b border-[#E5E3DC] grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div>
+                      <div className="text-[#78756E]">Job Drawer Views</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                        {je ? je.totalJobViews.toLocaleString('en-GB') : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        This month: {je?.thisMonthJobViews ?? 0}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Outbound Apply Clicks</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1E40AF]">
+                        {je ? je.totalJobApplies.toLocaleString('en-GB') : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        This month: {je?.thisMonthJobApplies ?? 0}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Drawer → Apply CTR</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#15803D]">
+                        {je ? `${je.drawerToApplyCtrPct}%` : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        Page → Apply: {je ? `${je.pageToApplyCtrPct}%` : '—'}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[#78756E]">Unique Apply Sessions</div>
+                      <div className="font-mono text-lg font-semibold tabular-nums text-[#1C1B18]">
+                        {je ? je.uniqueApplySessions.toLocaleString('en-GB') : '—'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-mono text-[#78756E] tabular-nums">
+                        Cluster views: {je?.clusterMapViews ?? 0}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 space-y-4">
+                    {topJobs.length > 0 ? (
+                      <>
+                        <div className="overflow-x-auto border border-[#E5E3DC] rounded-md">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                              <tr className="bg-[#F3F2EE] border-b border-[#E5E3DC] text-[#57544D] font-medium">
+                                <th className="py-2 px-3">Role Title &amp; Employer</th>
+                                <th className="py-2 px-3">Cluster</th>
+                                <th className="py-2 px-3">Discipline</th>
+                                <th className="py-2 px-3 text-right">Views</th>
+                                <th className="py-2 px-3 text-right">Apply Clicks</th>
+                                <th className="py-2 px-3 text-right">CTR</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#E5E3DC]">
+                              {topJobs.slice(0, 12).map((j) => (
+                                <tr key={j.jobId} className="hover:bg-[#FAF9F6]">
+                                  <td className="py-2 px-3">
+                                    <div className="font-medium text-[#1C1B18]">{j.title}</div>
+                                    <div className="text-[11px] text-[#57544D]">
+                                      {j.employer} · {j.seniority} · {j.postedSource}
+                                    </div>
+                                  </td>
+                                  <td className="py-2 px-3 text-[#57544D] whitespace-nowrap">
+                                    {j.clusterName}
+                                  </td>
+                                  <td className="py-2 px-3 text-[#57544D] whitespace-nowrap">
+                                    {j.roleFamily}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-mono tabular-nums text-[#57544D]">
+                                    {j.views}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-mono font-semibold tabular-nums text-[#1E40AF]">
+                                    {j.applies}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-mono tabular-nums text-[#15803D]">
+                                    {j.ctrPct}%
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                          <div className="border border-[#E5E3DC] rounded-md p-3">
+                            <h3 className="font-medium text-[#1C1B18] mb-2">
+                              Top Employers by Apply Intent
+                            </h3>
+                            <div className="divide-y divide-[#EFECE5]">
+                              {topEmployers.slice(0, 6).map((emp) => (
+                                <div
+                                  key={emp.employer}
+                                  className="py-1.5 flex items-center justify-between gap-2"
+                                >
+                                  <span className="text-[#1C1B18] truncate">{emp.employer}</span>
+                                  <span className="font-mono tabular-nums text-[#57544D] shrink-0">
+                                    {emp.applies} clicks / {emp.views} views ({emp.ctrPct}%)
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="border border-[#E5E3DC] rounded-md p-3">
+                            <h3 className="font-medium text-[#1C1B18] mb-2">
+                              Candidate Demand by Discipline
+                            </h3>
+                            <div className="divide-y divide-[#EFECE5]">
+                              {topDisciplines.slice(0, 7).map((d) => (
+                                <div
+                                  key={d.roleFamily}
+                                  className="py-1.5 flex items-center justify-between gap-2"
+                                >
+                                  <span className="text-[#1C1B18] truncate">{d.roleFamily}</span>
+                                  <span className="font-mono tabular-nums text-[#57544D] shrink-0">
+                                    {d.applies} clicks / {d.views} views ({d.ctrPct}%)
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs text-[#78756E] py-3">
+                        No job drawer views or outbound apply clicks recorded yet. Once visitors accept analytics and open/click roles on the Cluster Map (after the schema update &amp; Edge Function redeploy), per-role CTR, top employers, and discipline demand appear here for recruiter reports.
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            })()}
 
             {/* 3-Month Market History & Trend Explorer (Owner Analytics Only) */}
             {(() => {

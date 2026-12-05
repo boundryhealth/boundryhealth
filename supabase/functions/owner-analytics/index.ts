@@ -389,6 +389,7 @@ Deno.serve(async (req: Request) => {
     event_type: string;
     target: string | null;
     session_id: string;
+    meta?: Record<string, unknown> | null;
   }> = [];
   const PAGE_SIZE = 1000;
   for (let page = 0; page < 15; page += 1) {
@@ -396,7 +397,7 @@ Deno.serve(async (req: Request) => {
     const to = from + PAGE_SIZE - 1;
     const pageRes = await supabase
       .from('analytics_events')
-      .select('created_at, event_type, target, session_id')
+      .select('created_at, event_type, target, session_id, meta')
       .gte('created_at', sixMonthsStartIso)
       .order('created_at', { ascending: false })
       .range(from, to);
@@ -429,8 +430,29 @@ Deno.serve(async (req: Request) => {
   const searchCounts: Record<string, number> = {};
   const dailyMap: Record<string, { views: number; exports: number }> = {};
 
+  const applySessions = new Set<string>();
+  const jobStatsMap = new Map<
+    string,
+    {
+      jobId: string;
+      title: string;
+      employer: string;
+      clusterName: string;
+      roleFamily: string;
+      seniority: string;
+      postedSource: string;
+      views: number;
+      applies: number;
+    }
+  >();
+
   let sixMonthViews = 0;
   let csvExports = 0;
+  let totalJobViews = 0;
+  let totalJobApplies = 0;
+  let thisMonthJobViews = 0;
+  let thisMonthJobApplies = 0;
+  let clusterMapViews = 0;
 
   for (const ev of events) {
     sessions.add(ev.session_id);
@@ -449,12 +471,24 @@ Deno.serve(async (req: Request) => {
       if (month && monthlyStats.has(month)) {
         monthlyStats.get(month)!.views += 1;
       }
-      const modKey =
-        ev.target === 'cluster-map'
-          ? 'clusters'
-          : ev.target === 'market-forecast'
-          ? 'forecast'
-          : ev.target || 'other';
+      const rawTarget = ev.target || '';
+      const isClusterPage =
+        rawTarget === '/' ||
+        rawTarget === 'cluster-map' ||
+        rawTarget === '/cluster-map' ||
+        rawTarget.startsWith('/clusters/') ||
+        rawTarget.startsWith('/roles/') ||
+        rawTarget.startsWith('/salaries/');
+      if (isClusterPage) {
+        clusterMapViews += 1;
+      }
+      const modKey = isClusterPage
+        ? 'clusters'
+        : rawTarget === 'market-forecast' || rawTarget === '/market-forecast'
+        ? 'forecast'
+        : rawTarget === '/methodology'
+        ? 'scope'
+        : rawTarget || 'other';
       if (modKey in viewsByModule) {
         viewsByModule[modKey] += 1;
       } else {
@@ -471,6 +505,38 @@ Deno.serve(async (req: Request) => {
     } else if (ev.event_type === 'search' && ev.target) {
       const term = ev.target.trim().toLowerCase();
       if (term) searchCounts[term] = (searchCounts[term] || 0) + 1;
+    } else if (ev.event_type === 'job_view' || ev.event_type === 'job_apply') {
+      const m = ev.meta && typeof ev.meta === 'object' ? ev.meta : {};
+      const str = (key: string, fallback: string, maxLen = 120) => {
+        const val = m[key];
+        return typeof val === 'string' && val.trim() ? val.trim().slice(0, maxLen) : fallback;
+      };
+      const jobId = str('jobId', ev.target || 'unknown-job', 120);
+      let entry = jobStatsMap.get(jobId);
+      if (!entry) {
+        entry = {
+          jobId,
+          title: str('title', jobId, 120),
+          employer: str('employer', 'Unknown Employer', 80),
+          clusterName: str('clusterName', 'UK', 80),
+          roleFamily: str('roleFamily', 'Life Science', 60),
+          seniority: str('seniority', 'Mid', 40),
+          postedSource: str('postedSource', 'Direct Career Page', 60),
+          views: 0,
+          applies: 0,
+        };
+        jobStatsMap.set(jobId, entry);
+      }
+      if (ev.event_type === 'job_view') {
+        entry.views += 1;
+        totalJobViews += 1;
+        if (month === thisMonthKey) thisMonthJobViews += 1;
+      } else {
+        entry.applies += 1;
+        totalJobApplies += 1;
+        if (month === thisMonthKey) thisMonthJobApplies += 1;
+        applySessions.add(ev.session_id);
+      }
     }
   }
 
@@ -511,6 +577,47 @@ Deno.serve(async (req: Request) => {
     .slice(-14)
     .map(([date, vals]) => ({ date, ...vals }));
 
+  const topJobs = [...jobStatsMap.values()]
+    .sort((a, b) => b.applies - a.applies || b.views - a.views)
+    .slice(0, 25)
+    .map((j) => ({
+      ...j,
+      ctrPct: j.views > 0 ? Math.round((j.applies / j.views) * 1000) / 10 : 0,
+    }));
+
+  const empEng = new Map<string, { views: number; applies: number }>();
+  const discEng = new Map<string, { views: number; applies: number }>();
+  for (const j of jobStatsMap.values()) {
+    const ec = empEng.get(j.employer) ?? { views: 0, applies: 0 };
+    ec.views += j.views;
+    ec.applies += j.applies;
+    empEng.set(j.employer, ec);
+
+    const dc = discEng.get(j.roleFamily) ?? { views: 0, applies: 0 };
+    dc.views += j.views;
+    dc.applies += j.applies;
+    discEng.set(j.roleFamily, dc);
+  }
+
+  const topEmployers = [...empEng.entries()]
+    .sort((a, b) => b[1].applies - a[1].applies || b[1].views - a[1].views)
+    .slice(0, 12)
+    .map(([employer, v]) => ({
+      employer,
+      views: v.views,
+      applies: v.applies,
+      ctrPct: v.views > 0 ? Math.round((v.applies / v.views) * 1000) / 10 : 0,
+    }));
+
+  const topDisciplines = [...discEng.entries()]
+    .sort((a, b) => b[1].applies - a[1].applies || b[1].views - a[1].views)
+    .map(([roleFamily, v]) => ({
+      roleFamily,
+      views: v.views,
+      applies: v.applies,
+      ctrPct: v.views > 0 ? Math.round((v.applies / v.views) * 1000) / 10 : 0,
+    }));
+
   const subs = subsRes.data ?? [];
   const activeSubs = subs.filter((s) => !s.unsubscribed_at);
   const byTrack = { jobs: 0, forecast: 0, both: activeSubs.length };
@@ -530,6 +637,21 @@ Deno.serve(async (req: Request) => {
         viewsByModule,
         topClusters,
         topSearches,
+        jobEngagement: {
+          totalJobViews,
+          totalJobApplies,
+          thisMonthJobViews,
+          thisMonthJobApplies,
+          clusterMapViews,
+          drawerToApplyCtrPct:
+            totalJobViews > 0 ? Math.round((totalJobApplies / totalJobViews) * 1000) / 10 : 0,
+          pageToApplyCtrPct:
+            clusterMapViews > 0 ? Math.round((totalJobApplies / clusterMapViews) * 1000) / 10 : 0,
+          uniqueApplySessions: applySessions.size,
+          topJobs,
+          topEmployers,
+          topDisciplines,
+        },
         dailySeries,
         monthlySeries,
         lastUpdatedAt: new Date().toISOString(),

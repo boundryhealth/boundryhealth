@@ -42,6 +42,7 @@ interface PersistedUsage {
   month: string;
   monthly: Record<string, number>;
   total: Record<string, number>;
+  lastAttemptAt?: Record<string, string>;
 }
 
 const PROVIDER_META: {
@@ -87,6 +88,13 @@ const PROVIDER_META: {
     riskLevel: 'watch',
   },
   {
+    key: 'apify',
+    provider: 'LinkedIn Jobs UK (Apify)',
+    quotaLimit: '$5/mo free credit ($0.0015/job)',
+    guardNote: '6 UK queries (max 60 items / $0.12 hard cap, CI-only) every 72h (~$0.90/mo)',
+    riskLevel: 'watch',
+  },
+  {
     key: 'nhsjobs',
     provider: 'NHS Jobs Official UK XML API',
     quotaLimit: 'Unlimited · No Key',
@@ -121,6 +129,29 @@ function buildApiUsageList(usage: PersistedUsage): ApiUsageItem[] {
     guardNote: m.guardNote,
     riskLevel: m.riskLevel,
   }));
+}
+
+function getLastProviderAttemptMs(key: string): number {
+  const usage = readUsageFile();
+  const iso = usage.lastAttemptAt?.[key];
+  const ms = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function recordProviderAttempt(key: string): void {
+  const usage = readUsageFile();
+  usage.lastAttemptAt = {
+    ...(usage.lastAttemptAt || {}),
+    [key]: new Date().toISOString(),
+  };
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(USAGE_FILE, JSON.stringify(usage, null, 2), 'utf-8');
+  } catch {
+    // Non-blocking
+  }
 }
 
 function recordProviderCalls(increments: Record<string, number>): ApiUsageItem[] {
@@ -463,7 +494,7 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
   }
 
   // Require positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
-  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research engineer|research fellow|phd|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
+  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research assistant|research engineer|research fellow|phd|studentship|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
     full
   );
 }
@@ -812,9 +843,12 @@ function loadPreviousFeedJobs(sourceLabel: string, maxAgeHours = 48): {
   jobs: JobVacancy[];
 } {
   const candidates = [CACHE_FILE, path.resolve(process.cwd(), 'public', 'data', 'live-snapshot.json')];
-  const feedNeedle = sourceLabel.toLowerCase().includes('google')
+  const lowerSource = sourceLabel.toLowerCase();
+  const feedNeedle = lowerSource.includes('google')
     ? 'serpapi'
-    : sourceLabel.toLowerCase().split(' ')[0];
+    : lowerSource.includes('linkedin')
+    ? 'apify'
+    : lowerSource.split(' ')[0];
   for (const filePath of candidates) {
     try {
       if (!fs.existsSync(filePath)) continue;
@@ -1396,6 +1430,302 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
   };
 }
 
+export interface ApifyLinkedInRawItem {
+  id?: string | number;
+  title?: string;
+  companyName?: string;
+  company?: string;
+  location?: string;
+  workType?: string;
+  salary?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  salaryCurrency?: string;
+  salaryPeriod?: string;
+  postedTime?: string;
+  publishedAt?: string;
+  applyUrl?: string;
+  jobUrl?: string;
+  description?: string;
+  scrapingInfo?: { title?: string };
+}
+
+function parsePostedTimeDaysOpen(rawTime?: string): number {
+  if (!rawTime) return 5;
+  const t = rawTime.toLowerCase();
+  const numMatch = t.match(/(\d+)/);
+  const n = numMatch ? Number(numMatch[1]) : 1;
+  if (/hour|minute|just now|today/.test(t)) return 1;
+  if (/day/.test(t)) return Math.min(Math.max(1, n), 90);
+  if (/week/.test(t)) return Math.min(Math.max(1, n * 7), 90);
+  if (/month/.test(t)) return Math.min(Math.max(1, n * 30), 90);
+  return 5;
+}
+
+export function normalizeApifyLinkedInItem(
+  item: ApifyLinkedInRawItem,
+  nowIso = new Date().toISOString()
+): JobVacancy | null {
+  const cleanTitle = decodeHtmlEntities(item.title);
+  if (!cleanTitle) return null;
+
+  const employer =
+    decodeHtmlEntities(item.companyName || item.company) || 'UK Life Science Employer';
+  const loc = decodeHtmlEntities(item.location || '');
+  const desc = decodeHtmlEntities((item.description || '').replace(/<[^>]+>/g, '')).slice(0, 220);
+
+  if (loc && !isUkLocation(loc)) return null;
+  if (!loc && !isUkLocation(desc)) return null;
+  if (!isLifeScienceInScope(cleanTitle, employer, desc)) return null;
+
+  const curr = (item.salaryCurrency || '').trim().toUpperCase();
+  const period = (item.salaryPeriod || '').trim().toLowerCase();
+  const salaryRaw = decodeHtmlEntities(item.salary || '');
+  const isNonGbp =
+    (curr !== '' && curr !== 'GBP' && curr !== '£') || /(\$|€|\bUSD\b|\bEUR\b)/i.test(salaryRaw);
+  const isSubAnnual =
+    /(hour|hr|day|week|month)/i.test(period) ||
+    /(\/\s*(hr|hour|day|wk|week|mo|month)|per\s+(hour|day|week|month))/i.test(salaryRaw);
+
+  let salary = { min: null as number | null, max: null as number | null };
+  if (!isNonGbp && !isSubAnnual) {
+    salary = normalizeAnnualSalaryRange(item.salaryMin, item.salaryMax);
+    if (salary.min === null && salary.max === null && /(£|\bgbp\b)/i.test(salaryRaw)) {
+      salary = parseSalaryRangeGbp(salaryRaw);
+    }
+  }
+
+  const daysOpen = item.publishedAt
+    ? parseReedDaysOpen(item.publishedAt)
+    : parsePostedTimeDaysOpen(item.postedTime);
+
+  const workTypeLower = decodeHtmlEntities(item.workType || '').toLowerCase();
+  const hybridPolicy: JobVacancy['hybridPolicy'] =
+    /remote/.test(workTypeLower) || /remote uk/i.test(loc)
+      ? 'Remote UK'
+      : /hybrid/.test(workTypeLower) || /\bhybrid\b/i.test(desc)
+      ? 'Hybrid 3d'
+      : 'On-site Lab';
+
+  const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${desc}`);
+  const idRaw = String(
+    item.id || Buffer.from(`${cleanTitle}-${employer}-${loc}`).toString('base64')
+  ).replace(/[^a-zA-Z0-9_-]/g, '');
+
+  const queryTag = decodeHtmlEntities(item.scrapingInfo?.title || '');
+
+  return {
+    id: `APIFY-${idRaw.slice(0, 32)}`,
+    title: cleanTitle,
+    employer,
+    clusterId: cluster.id,
+    clusterName: cluster.name,
+    roleFamily: classifyRoleFamily(cleanTitle, desc),
+    subSector: classifySubSector(employer, desc),
+    seniority: classifySeniority(cleanTitle, desc),
+    salaryMinGbp: salary.min,
+    salaryMaxGbp: salary.max,
+    daysOpen,
+    visaSponsorship: /visa|sponsorship|certificate of sponsorship/i.test(desc),
+    hybridPolicy,
+    skills: [queryTag || classifyRoleFamily(cleanTitle, desc)],
+    postedSource: 'LinkedIn UK',
+    applyUrl: sanitizeHttpUrl(item.applyUrl || item.jobUrl),
+    summary: desc || `UK opening indexed via LinkedIn (${loc || 'United Kingdom'}).`,
+  };
+}
+
+async function fetchApifyLinkedInJobs(
+  force = false
+): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
+  const nowIso = new Date().toISOString();
+  const apifyToken = cleanEnvSecret(process.env.APIFY_API_TOKEN);
+
+  if (!apifyToken) {
+    return {
+      feed: {
+        source: 'LinkedIn Jobs UK (Apify)',
+        status: 'needs_key',
+        lastSyncedAt: nowIso,
+        recordsFetched: 0,
+        note: 'Set APIFY_API_TOKEN in Secrets (runs bebity/linkedin-jobs-scraper every 72h, max 60 items / $0.12).',
+      },
+      callsMade: 0,
+      jobs: [],
+    };
+  }
+
+  const cachedFallback = loadPreviousFeedJobs('LinkedIn UK', 168);
+
+  // Never spend Apify credits on dev-server restarts unless CI or explicitly opted in
+  const allowApifyInRuntime =
+    process.env.GITHUB_ACTIONS === 'true' ||
+    process.env.ENABLE_APIFY_IN_DEV === 'true' ||
+    force;
+  if (!allowApifyInRuntime) {
+    return {
+      feed: {
+        source: 'LinkedIn Jobs UK (Apify)',
+        status: 'cached',
+        lastSyncedAt: cachedFallback.lastSyncedAt || nowIso,
+        recordsFetched: cachedFallback.jobs.length,
+        note:
+          cachedFallback.jobs.length > 0
+            ? `Reusing ${cachedFallback.jobs.length} LinkedIn UK jobs (live Apify runs in GitHub Actions every 72h).`
+            : 'Skipped in dev preview to protect Apify $5/mo credit (runs automatically in GitHub Actions every 72h).',
+      },
+      callsMade: 0,
+      jobs: cachedFallback.jobs,
+    };
+  }
+
+  // Respect Apify $5/mo free credit: reuse cached jobs OR enforce 72h attempt cooldown even if prior run timed out
+  if (!force) {
+    const prev = getCachedSnapshot();
+    const prevFeed = prev.feeds.find((f) => f.source.toLowerCase().includes('apify'));
+    const prevJobs = prev.vacancies.filter((v) => v.postedSource === 'LinkedIn UK');
+    const prevFeedMs = prevFeed ? Date.parse(prevFeed.lastSyncedAt) : NaN;
+    const lastAttemptMs = Math.max(
+      getLastProviderAttemptMs('apify'),
+      Number.isFinite(prevFeedMs) && prevJobs.length > 0 ? prevFeedMs : 0
+    );
+    if (lastAttemptMs > 0 && Date.now() - lastAttemptMs < 72 * 60 * 60 * 1000) {
+      return {
+        feed: {
+          source: 'LinkedIn Jobs UK (Apify)',
+          status: 'cached',
+          lastSyncedAt: prevFeed?.lastSyncedAt || new Date(lastAttemptMs).toISOString(),
+          recordsFetched: prevJobs.length,
+          note:
+            prevJobs.length > 0
+              ? `Reusing ${prevJobs.length} LinkedIn UK jobs (72h cooldown to stay inside Apify $5/mo credit).`
+              : '72h cooldown active after recent Apify run attempt.',
+        },
+        callsMade: 0,
+        jobs: prevJobs,
+      };
+    }
+  }
+
+  // Record attempt timestamp immediately before invoking Apify so retries/restarts never double-bill
+  recordProviderAttempt('apify');
+
+  const queries = [
+    'research scientist',
+    'bioinformatics scientist',
+    'regulatory affairs',
+    'medical affairs',
+    'graduate scientist',
+    'industrial placement',
+  ];
+
+  const jobs: JobVacancy[] = [];
+  const seen = new Set<string>();
+  let callsMade = 0;
+  let lastHttpStatus: number | null = null;
+  let runStatusLabel = '';
+
+  try {
+    // Use /runs?waitForFinish=160 so even a partial run returns defaultDatasetId instead of discarding scraped jobs
+    const runUrl =
+      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=60&maxTotalChargeUsd=0.12';
+    callsMade += 1;
+    const runRes = await fetchWithTimeout(
+      runUrl,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apifyToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          titles: queries,
+          locations: ['United Kingdom'],
+          publishedAt: 'r2592000',
+          rows: 10,
+          companyProfile: false,
+          enrichCompany: false,
+        }),
+      },
+      175_000
+    );
+
+    if (runRes.ok) {
+      const runJson = (await runRes.json()) as {
+        data?: { id?: string; status?: string; defaultDatasetId?: string };
+      };
+      const datasetId = runJson.data?.defaultDatasetId;
+      runStatusLabel = runJson.data?.status || '';
+
+      if (datasetId) {
+        const itemsRes = await fetchWithTimeout(
+          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=60`,
+          {
+            headers: {
+              Authorization: `Bearer ${apifyToken}`,
+              Accept: 'application/json',
+            },
+          },
+          20_000
+        );
+        if (itemsRes.ok) {
+          const items = (await itemsRes.json()) as ApifyLinkedInRawItem[];
+          if (Array.isArray(items)) {
+            for (const item of items) {
+              const normalized = normalizeApifyLinkedInItem(item, nowIso);
+              if (!normalized || seen.has(normalized.id)) continue;
+              seen.add(normalized.id);
+              jobs.push(normalized);
+            }
+          }
+        } else {
+          lastHttpStatus = itemsRes.status;
+        }
+      }
+    } else {
+      lastHttpStatus = runRes.status;
+    }
+  } catch {
+    // Fallback handled below
+  }
+
+  if (jobs.length === 0) {
+    if (cachedFallback.jobs.length > 0) {
+      return {
+        feed: {
+          source: 'LinkedIn Jobs UK (Apify)',
+          status: 'cached',
+          lastSyncedAt: cachedFallback.lastSyncedAt || nowIso,
+          recordsFetched: cachedFallback.jobs.length,
+          note: `Apify run returned 0 usable roles${
+            lastHttpStatus ? ` (HTTP ${lastHttpStatus})` : runStatusLabel ? ` (${runStatusLabel})` : ''
+          }; reusing ${cachedFallback.jobs.length} cached LinkedIn UK roles (< 7d old).`,
+        },
+        callsMade,
+        jobs: cachedFallback.jobs,
+      };
+    }
+  }
+
+  return {
+    feed: {
+      source: 'LinkedIn Jobs UK (Apify)',
+      status: jobs.length > 0 ? 'live' : 'cached',
+      lastSyncedAt: nowIso,
+      recordsFetched: jobs.length,
+      note:
+        jobs.length > 0
+          ? `Merged ${jobs.length} live UK life science & early-career roles from LinkedIn via Apify (72h cooldown).`
+          : lastHttpStatus
+          ? `Apify returned HTTP ${lastHttpStatus}; verify APIFY_API_TOKEN and monthly free credit.`
+          : 'APIFY_API_TOKEN configured; awaiting reachable Apify dataset response.',
+    },
+    callsMade,
+    jobs,
+  };
+}
+
 async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
   const nowIso = new Date().toISOString();
   const appId = process.env.ADZUNA_APP_ID?.trim();
@@ -1537,24 +1867,30 @@ async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus;
 
 export function getCachedSnapshot(): SyncedMarketSnapshot {
   const usageList = buildApiUsageList(readUsageFile());
-  try {
-    if (fs.existsSync(CACHE_FILE)) {
-      const raw = fs.readFileSync(CACHE_FILE, 'utf-8');
-      const parsed = JSON.parse(raw) as SyncedMarketSnapshot;
-      const sanitizedVacancies = Array.isArray(parsed.vacancies)
-        ? parsed.vacancies.map((v) => {
-            const norm = normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
-            return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
-          })
-        : UK_JOB_VACANCIES;
-      return {
-        ...parsed,
-        vacancies: sanitizedVacancies,
-        apiUsage: Array.isArray(parsed.apiUsage) ? parsed.apiUsage : usageList,
-      };
+  const snapshotCandidates = [
+    CACHE_FILE,
+    path.resolve(process.cwd(), 'public', 'data', 'live-snapshot.json'),
+  ];
+  for (const candidate of snapshotCandidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf-8');
+        const parsed = JSON.parse(raw) as SyncedMarketSnapshot;
+        const sanitizedVacancies = Array.isArray(parsed.vacancies)
+          ? parsed.vacancies.map((v) => {
+              const norm = normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
+              return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
+            })
+          : UK_JOB_VACANCIES;
+        return {
+          ...parsed,
+          vacancies: sanitizedVacancies,
+          apiUsage: Array.isArray(parsed.apiUsage) ? parsed.apiUsage : usageList,
+        };
+      }
+    } catch {
+      // Try next snapshot candidate
     }
-  } catch {
-    // Fallback
   }
 
   const now = new Date();
@@ -1608,6 +1944,15 @@ export function getCachedSnapshot(): SyncedMarketSnapshot {
           : 'Optional: set SERPAPI_API_KEY to pull LinkedIn & employer posts via Google Jobs UK.',
       },
       {
+        source: 'LinkedIn Jobs UK (Apify)',
+        status: process.env.APIFY_API_TOKEN ? 'cached' : 'needs_key',
+        lastSyncedAt: now.toISOString(),
+        recordsFetched: 0,
+        note: process.env.APIFY_API_TOKEN
+          ? 'API token configured; guarded by 72h cooldown.'
+          : 'Set APIFY_API_TOKEN in Secrets to merge LinkedIn UK life science & early-career roles.',
+      },
+      {
         source: 'NHS Jobs Official UK XML API (Daily · No Key)',
         status: 'cached',
         lastSyncedAt: now.toISOString(),
@@ -1632,15 +1977,23 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
   lastSyncAttemptMs = Date.now();
 
   try {
-    const [atsResult, nhsJobsResult, joobleResult, reedResult, adzunaResult, googleJobsResult] =
-      await Promise.all([
-        fetchDirectAtsFeeds(),
-        fetchNhsJobsUk(),
-        fetchJoobleUkJobs(),
-        fetchReedUkJobs(),
-        fetchAdzunaUkJobs(force),
-        fetchGoogleJobsUk(force),
-      ]);
+    const [
+      atsResult,
+      nhsJobsResult,
+      joobleResult,
+      reedResult,
+      adzunaResult,
+      apifyLinkedInResult,
+      googleJobsResult,
+    ] = await Promise.all([
+      fetchDirectAtsFeeds(),
+      fetchNhsJobsUk(),
+      fetchJoobleUkJobs(),
+      fetchReedUkJobs(),
+      fetchAdzunaUkJobs(force),
+      fetchApifyLinkedInJobs(force),
+      fetchGoogleJobsUk(force),
+    ]);
 
     const apiUsage = recordProviderCalls({
       ats: atsResult.callsMade,
@@ -1648,6 +2001,7 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       jooble: joobleResult.callsMade,
       reed: reedResult.callsMade,
       adzuna: adzunaResult.callsMade,
+      apify: apifyLinkedInResult.callsMade,
       serpapi: googleJobsResult.callsMade,
     });
 
@@ -1657,10 +2011,11 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       ...joobleResult.jobs,
       ...reedResult.jobs,
       ...adzunaResult.jobs,
+      ...apifyLinkedInResult.jobs,
       ...googleJobsResult.jobs,
     ];
 
-    // Deduplicate cross-board overlaps while preserving source priority (Direct ATS > NHS Jobs > Reed > Adzuna > Google)
+    // Deduplicate cross-board overlaps while preserving source priority (Direct ATS > NHS Jobs > Jooble > Reed > Adzuna > LinkedIn Apify > Google)
     const seenRoleKeys = new Set<string>();
     const dedupedLiveJobs: JobVacancy[] = [];
     for (const job of rawLiveJobs) {
@@ -1709,6 +2064,7 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
         joobleResult.feed,
         reedResult.feed,
         adzunaResult.feed,
+        apifyLinkedInResult.feed,
         googleJobsResult.feed,
       ],
       apiUsage,

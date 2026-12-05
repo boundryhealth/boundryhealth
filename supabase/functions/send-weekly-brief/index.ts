@@ -245,7 +245,7 @@ function buildNaiveNewsletterHtml(params: {
           </tr>
         </table>
         <div style="margin-top:10px;font-size:13px;color:#57544D;line-height:1.5;">
-          ${totalVacancies} verified UK life science roles active today &middot; Median disclosed pay: <strong style="color:#1C1B18;">£${medianDisclosedGbp.toLocaleString(
+          ${totalVacancies} live UK life science roles active today &middot; Median disclosed pay: <strong style="color:#1C1B18;">£${medianDisclosedGbp.toLocaleString(
     'en-GB'
   )}</strong> (n=${disclosedCount})
         </div>

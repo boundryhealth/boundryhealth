@@ -55,6 +55,7 @@ export interface JobVacancy {
     | 'Adzuna UK'
     | 'Reed Science'
     | 'Jooble UK'
+    | 'LinkedIn UK'
     | 'Google Jobs (LinkedIn)'
     | 'Direct Career Page'
     | 'NHS Jobs UK';

@@ -227,6 +227,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       return {
         cluster,
         vacancyCount: clusterJobs.length,
+        disclosedPayCount: salaries.length,
         medianSalaryGbp: medianSalary,
         meanDaysOpen: meanDays,
         juniorSharePct: clusterJobs.length > 0 ? Math.round((juniorCount / clusterJobs.length) * 100) : 0,
@@ -300,6 +301,23 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     [clusterAggregates, selectedClusterId]
   );
 
+  const buildJobEventMeta = (job: JobVacancy) => ({
+    jobId: job.id.slice(0, 120),
+    title: job.title.slice(0, 120),
+    employer: job.employer.slice(0, 80),
+    clusterId: job.clusterId.slice(0, 60),
+    clusterName: job.clusterName.slice(0, 80),
+    roleFamily: job.roleFamily,
+    seniority: job.seniority,
+    postedSource: job.postedSource,
+    salaryDisclosed: isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp),
+  });
+
+  const openJobDrawer = (job: JobVacancy) => {
+    setActiveJob(job);
+    trackEvent('job_view', job.id, buildJobEventMeta(job));
+  };
+
   const handleSort = (field: SortField) => {
     if (sortField === field) {
       setSortAsc(!sortAsc);
@@ -343,7 +361,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               : 'UK Life Science Job Cluster Map'}
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Live UK biotech, pharma, and medtech vacancies across 16 R&amp;D hubs, with entry-level share and disclosed advertised salaries.
+            Live sample of UK lab, clinical, computational, regulatory, graduate &amp; placement openings from tracked employers and authorised feeds across 16 hubs — not the entire UK market.
           </p>
           <p
             className="mt-1 text-xs font-mono text-[#78756E]"
@@ -796,7 +814,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 {paginatedJobs.map((job) => (
                   <tr
                     key={job.id}
-                    onClick={() => setActiveJob(job)}
+                    onClick={() => openJobDrawer(job)}
                     className="hover:bg-[#FAF9F6] transition-colors cursor-pointer"
                   >
                     <td className="py-3 px-4 font-medium text-[#1C1B18]">
@@ -866,7 +884,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
             UK Life Science Hub Breakdown ({formatLongGmtDate(lastSyncAt)})
           </h2>
           <div className="text-xs text-[#78756E]">
-            Median disclosed salary reflects advertised GBP bands only; see{' '}
+            Disclosed advertised GBP medians only (withheld where sample n &lt; 5); see{' '}
             <a
               href="/market-forecast"
               onClick={(e) => {
@@ -891,7 +909,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 <th className="py-2 px-3">Region</th>
                 <th className="py-2 px-3 text-right">Open Roles</th>
                 <th className="py-2 px-3 text-right">Entry Share</th>
-                <th className="py-2 px-3 text-right">Disclosed Median</th>
+                <th className="py-2 px-3 text-right">Disclosed Median (n)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E3DC]">
@@ -926,9 +944,18 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                       {agg.juniorSharePct}%
                     </td>
                     <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
-                      {agg.medianSalaryGbp > 0
-                        ? `£${Math.round(agg.medianSalaryGbp).toLocaleString('en-GB')}`
-                        : 'Undisclosed'}
+                      {agg.disclosedPayCount >= 5 && agg.medianSalaryGbp > 0 ? (
+                        <>
+                          £{Math.round(agg.medianSalaryGbp).toLocaleString('en-GB')}{' '}
+                          <span className="text-[#78756E]">(n={agg.disclosedPayCount})</span>
+                        </>
+                      ) : agg.disclosedPayCount > 0 ? (
+                        <span className="text-[#78756E]">
+                          Low sample (n={agg.disclosedPayCount} &lt; 5)
+                        </span>
+                      ) : (
+                        <span className="text-[#78756E]">Undisclosed (n=0)</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -1068,6 +1095,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                   }
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('job_apply', activeJob.id, buildJobEventMeta(activeJob))}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] transition-colors"
                 >
                   Apply / View Role

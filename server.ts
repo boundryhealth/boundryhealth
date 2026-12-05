@@ -64,8 +64,8 @@ async function createServer() {
 
   // Public write of anonymous non-PII analytics events
   app.post('/api/analytics/event', (req, res) => {
-    const { type, target, sessionId } = req.body ?? {};
-    const result = recordAnalyticsEvent({ type, target, sessionId });
+    const { type, target, sessionId, meta } = req.body ?? {};
+    const result = recordAnalyticsEvent({ type, target, sessionId, meta });
     if (!result.ok) {
       res.status(400).json({ ok: false, error: 'Invalid analytics event payload' });
       return;
@@ -173,7 +173,7 @@ async function createServer() {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Boundry UK server listening on http://0.0.0.0:${PORT}`);
     const runAllSyncTasks = async () => {
-      const snap = await runLiveSync(true);
+      const snap = await runLiveSync(false);
       await runMonthlyForecastSync(snap, false);
       await runDailyHistoryRollup(snap, false);
     };

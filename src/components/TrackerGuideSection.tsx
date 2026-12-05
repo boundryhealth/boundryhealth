@@ -315,6 +315,15 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
               HEOR, diagnostics &amp; medtech engineering.
             </div>
             <div>
+              <span className="font-semibold text-[#1C1B18]">
+                Early-Career, Placements &amp; Academic R&amp;D:
+              </span>{' '}
+              graduate schemes, 12-month industrial placements, summer internships, NHS Scientist
+              Training Programme (STP) &amp; trainee roles, science-matched PhD studentships,
+              postdoctoral fellows, and university research assistant posts — across both wet-lab
+              and non-lab tracks.
+            </div>
+            <div>
               <span className="font-semibold text-[#1C1B18]">Excluded:</span> general NHS ward or
               GP clinical staffing outside R&amp;D, unrelated generalist software/IT roles, retail
               high-street pharmacy, non-UK locations, and speculative CV talent pools.
@@ -333,8 +342,8 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
           <pre className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-[11px] sm:text-xs font-mono text-[#1C1B18] overflow-x-auto leading-relaxed">
 {`Direct UK Biotech ATS      15 public Greenhouse, Lever & Ashby boards (no key)
 NHS Jobs UK · Reed UK      Official NHS Jobs XML API + Reed Science UK API
-Jooble · Google Jobs       Jooble Partner API + SerpAPI Google Jobs (48h cooldown)
-Adzuna UK                  Adzuna Publisher API (7-day test-limit guard)
+LinkedIn (Apify) · Jooble  LinkedIn UK public listings (72h cap) + Jooble Partner API
+Google Jobs · Adzuna UK    SerpAPI Google Jobs (48h) + Adzuna UK (7-day test guard)
         │
         ▼
 server/dataSync.ts         HTML entity decoder, non-UK rejection, 75 km haversine
@@ -360,8 +369,9 @@ Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storag
             <li>
               <strong className="text-[#1C1B18]">Authorised publisher &amp; public feeds:</strong>{' '}
               listings are retrieved via the Adzuna Publisher API, Reed Jobseeker API, Jooble
-              Partner API, NHS Jobs XML feed, SerpAPI Google Jobs index (including LinkedIn and
-              employer snippets), and public Greenhouse, Lever, and Ashby career boards.
+              Partner API, NHS Jobs XML feed, public LinkedIn UK listings (via Apify), SerpAPI
+              Google Jobs index, and public Greenhouse, Lever, and Ashby career boards. Zero
+              personal recruiter contact fields are ingested or stored.
             </li>
             <li>
               <strong className="text-[#1C1B18]">Metadata-only &amp; source ownership:</strong>{' '}
@@ -387,6 +397,12 @@ Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storag
           <h2 className="text-base font-semibold text-[#1C1B18]">Limitations &amp; sync timing</h2>
           <ul className="space-y-2.5 text-xs text-[#57544D] leading-relaxed list-disc pl-4">
             <li>
+              <span className="font-mono text-[#1C1B18]">Sample coverage (not whole market):</span>{' '}
+              counts represent a daily sample of selected UK life science employers and authorised
+              job feeds rather than every vacancy in the UK market; smaller hubs can sit at 0 roles
+              on a given day.
+            </li>
+            <li>
               <span className="font-mono text-[#1C1B18]">Sync timestamp vs 06:00 GMT:</span>{' '}
               automated runs are scheduled daily for 06:00 GMT, while the timestamp displayed above
               reflects exact completion time (GitHub Actions cron queue variance or manual deploy
@@ -397,7 +413,8 @@ Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storag
               age reflects feed <span className="font-mono text-[#1C1B18]">created / updated_at</span>.
               Direct biotech ATS boards frequently omit salary bands (
               <span className="font-mono text-[#1C1B18]">Undisclosed</span>); Cluster Map medians
-              cover annual disclosed GBP postings only.
+              cover annual disclosed GBP postings only and are withheld where{' '}
+              <span className="font-mono text-[#1C1B18]">n &lt; 5</span>.
             </li>
             <li>
               <span className="font-mono text-[#1C1B18]">Unspecified UK / Remote:</span> national
@@ -407,8 +424,9 @@ Boundry UK React App       GitHub Pages + Supabase (EU-West-2 insert-only storag
             </li>
             <li>
               <span className="font-mono text-[#1C1B18]">Rate limits:</span> Adzuna UK runs under
-              its 7-day guard, SerpAPI Google Jobs uses a 48h cooldown, and Jooble UK reuses up to
-              48h cached postings if its daily partner cap triggers.
+              its 7-day guard, LinkedIn UK (Apify) runs on a 72h cooldown, SerpAPI Google Jobs uses
+              a 48h cooldown, and Jooble UK reuses up to 48h cached postings if its daily cap
+              triggers.
             </li>
           </ul>
         </div>

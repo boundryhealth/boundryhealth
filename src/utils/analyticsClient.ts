@@ -6,7 +6,9 @@ export type ClientEventType =
   | 'filter_change'
   | 'csv_export'
   | 'cluster_select'
-  | 'ai_referral';
+  | 'ai_referral'
+  | 'job_view'
+  | 'job_apply';
 
 export type AnalyticsConsentState = 'accepted' | 'declined' | 'unset';
 
@@ -114,6 +116,7 @@ export function trackEvent(
           sessionId,
           sourcePage,
           aiReferrer,
+          meta: meta ?? {},
         }),
         keepalive: true,
       }).catch(() => undefined);

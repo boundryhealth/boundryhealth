@@ -54,7 +54,7 @@ async function main() {
   const remoteSnapshot = await fetchRemoteSnapshot();
   const existingSnapshot = pickNewerSnapshot(localSnapshot, remoteSnapshot);
 
-  // Seed .data/live-market-cache.json on ephemeral CI runners so Jooble 18h/48h and SerpAPI 48h guards preserve roles
+  // Seed .data/live-market-cache.json on ephemeral CI runners so Jooble 18h/48h, SerpAPI 48h, and Apify 72h guards preserve roles
   if (existingSnapshot && Array.isArray(existingSnapshot.vacancies) && existingSnapshot.vacancies.length >= 25) {
     let localCacheTime = 0;
     try {

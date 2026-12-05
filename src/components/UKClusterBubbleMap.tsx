@@ -11,6 +11,7 @@ export type BubbleMetricMode = 'vacancies' | 'labSpace' | 'medianSalary';
 export interface ClusterAggregate {
   cluster: UKCluster;
   vacancyCount: number;
+  disclosedPayCount: number;
   medianSalaryGbp: number;
   meanDaysOpen: number;
   juniorSharePct: number;
@@ -200,7 +201,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
   const getMetricValue = (agg: ClusterAggregate): number => {
     if (metricMode === 'vacancies') return agg.vacancyCount;
     if (metricMode === 'labSpace') return agg.cluster.labSpaceSqFtK;
-    return agg.medianSalaryGbp;
+    return agg.disclosedPayCount >= 5 ? agg.medianSalaryGbp : 0;
   };
 
   const maxVal = useMemo(() => {
@@ -212,6 +213,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
     const val = getMetricValue(agg);
     if (metricMode === 'vacancies' && val === 0) return 5;
     if (metricMode === 'medianSalary') {
+      if (agg.disclosedPayCount < 5 || val <= 0) return 6;
       const normalized = Math.max(0.2, (val - 30000) / Math.max(1, maxVal - 30000));
       return baseMin + normalized * (baseSpan - 4);
     }
@@ -455,7 +457,9 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
               const r = getBubbleRadius(agg) / Math.sqrt(zoom);
               const isSelected = selectedClusterId === agg.cluster.id;
               const isHovered = hoveredClusterId === agg.cluster.id;
-              const isEmpty = metricMode === 'vacancies' && agg.vacancyCount === 0;
+              const isEmpty =
+                (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
+                (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
               const isInsetCluster = INSET_IDS.has(agg.cluster.id);
 
               const fillColor = isEmpty
@@ -647,7 +651,9 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                 const [ix, iy] = coords;
                 const r = getBubbleRadius(agg, 5.5, 11);
                 const isSelected = selectedClusterId === agg.cluster.id;
-                const isEmpty = metricMode === 'vacancies' && agg.vacancyCount === 0;
+                const isEmpty =
+                  (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
+                  (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
                 const labelOffset =
                   agg.cluster.id === 'stevenage'
                     ? { dx: r + 5, dy: -2, anchor: 'start' as const }
@@ -754,10 +760,14 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                 <div className="font-mono font-medium tabular-nums">{hoveredAgg.vacancyCount}</div>
               </div>
               <div>
-                <div className="text-[11px] text-[#B8B4AB]">Median Salary</div>
+                <div className="text-[11px] text-[#B8B4AB]">
+                  Median Pay (n={hoveredAgg.disclosedPayCount})
+                </div>
                 <div className="font-mono font-medium tabular-nums">
-                  {hoveredAgg.medianSalaryGbp > 0
+                  {hoveredAgg.disclosedPayCount >= 5 && hoveredAgg.medianSalaryGbp > 0
                     ? `£${Math.round(hoveredAgg.medianSalaryGbp).toLocaleString('en-GB')}`
+                    : hoveredAgg.disclosedPayCount > 0
+                    ? `Low sample (<5)`
                     : '—'}
                 </div>
               </div>

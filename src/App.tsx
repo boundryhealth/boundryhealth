@@ -210,7 +210,7 @@ function getRouteDocumentMeta(route: ParsedRoute): { title: string; description:
     const label = bracket?.label ?? 'UK Life Science Jobs by Salary';
     return {
       title: `${label} | Boundry UK`,
-      description: `Verified ${label.toLowerCase()} across UK biotech, pharma, and research hubs from Boundry UK.`,
+      description: `Live ${label.toLowerCase()} across UK biotech, pharma, and research hubs from Boundry UK.`,
     };
   }
   switch (route.module) {
@@ -763,7 +763,7 @@ export default function App() {
               }}
               className="hover:text-[#1C1B18]"
             >
-              Scope &amp; Licensing
+              Scope &amp; Method
             </a>
             <a
               href="/privacy"

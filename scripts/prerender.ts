@@ -289,7 +289,7 @@ function renderSiteShell(
       <div class="flex flex-wrap gap-4">
         <a href="/cluster-map">Cluster Map</a>
         <a href="/market-forecast">Market Forecast</a>
-        <a href="/methodology">Scope &amp; Licensing</a>
+        <a href="/methodology">Scope &amp; Method</a>
         <a href="/privacy">Privacy &amp; UK GDPR</a>
       </div>
     </div>
@@ -382,6 +382,12 @@ function renderClusterTableRows(
         .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
         .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
       const median = computeMedian(salaries);
+      const medianCell =
+        salaries.length >= 5 && median !== null
+          ? `${escapeHtml(formatGbp(median))} (n=${salaries.length})`
+          : salaries.length > 0
+          ? `Low sample (n=${salaries.length} &lt; 5)`
+          : 'Undisclosed (n=0)';
       const label = eligibleClusterIds.has(cluster.id)
         ? `<a href="/clusters/${escapeHtml(cluster.id)}" class="text-[#1E40AF] underline">${escapeHtml(cluster.name)}</a>`
         : escapeHtml(cluster.name);
@@ -389,7 +395,7 @@ function renderClusterTableRows(
         <td class="px-3 py-2">${label}</td>
         <td class="px-3 py-2">${escapeHtml(cluster.region)}</td>
         <td class="px-3 py-2 text-right font-mono">${jobs.length}</td>
-        <td class="px-3 py-2 text-right font-mono">${escapeHtml(formatGbp(median))}</td>
+        <td class="px-3 py-2 text-right font-mono">${medianCell}</td>
         <td class="px-3 py-2">${escapeHtml(cluster.anchorEmployers.slice(0, 3).join(', '))}</td>
       </tr>`;
     })
@@ -399,13 +405,20 @@ function renderClusterTableRows(
   const unspecSalaries = unspecJobs
     .filter((j) => isAnnualSalaryGbp(j.salaryMinGbp, j.salaryMaxGbp))
     .map((j) => ((j.salaryMinGbp as number) + (j.salaryMaxGbp as number)) / 2);
+  const unspecMedian = computeMedian(unspecSalaries);
+  const unspecCell =
+    unspecSalaries.length >= 5 && unspecMedian !== null
+      ? `${escapeHtml(formatGbp(unspecMedian))} (n=${unspecSalaries.length})`
+      : unspecSalaries.length > 0
+      ? `Low sample (n=${unspecSalaries.length} &lt; 5)`
+      : 'Undisclosed (n=0)';
 
   return `${rows}
   <tr>
     <td class="px-3 py-2">Unspecified UK / Remote</td>
     <td class="px-3 py-2">UK-wide / Remote</td>
     <td class="px-3 py-2 text-right font-mono">${unspecJobs.length}</td>
-    <td class="px-3 py-2 text-right font-mono">${escapeHtml(formatGbp(computeMedian(unspecSalaries)))}</td>
+    <td class="px-3 py-2 text-right font-mono">${unspecCell}</td>
     <td class="px-3 py-2">National / remote or unspecified town</td>
   </tr>`;
 }
@@ -595,7 +608,7 @@ function main(): void {
     },
     {
       q: 'How are Cluster Map median salaries calculated?',
-      a: 'Cluster Map medians are calculated solely from live postings that disclose a GBP salary range (excluding undisclosed salaries) and are labelled with the exact disclosed sample count (n).',
+      a: 'Cluster Map medians are calculated solely from live postings that disclose a GBP salary range, labelled with the disclosed sample count (n), and withheld when n is below 5.',
     },
   ];
 
@@ -618,7 +631,7 @@ function main(): void {
   ];
 
   const clusterMainBody = `<p class="text-sm text-[#57544D] max-w-3xl">
-      According to Boundry UK (updated ${escapeHtml(longDate)}), ${vacancies.length} verified UK life science vacancies are active across 16 biotech hubs and UK-wide roles, with a live median disclosed salary of ${escapeHtml(formatGbp(overallMedian))} (n=${disclosedAll.length}).
+      According to Boundry UK (updated ${escapeHtml(longDate)}), ${vacancies.length} live UK life science vacancies are active in our daily sample of tracked employers and authorised feeds across 16 biotech hubs and UK-wide roles, with a live median disclosed salary of ${escapeHtml(formatGbp(overallMedian))} (n=${disclosedAll.length}).
     </p>
     ${clusterTableHtml}
     <section class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
@@ -689,7 +702,7 @@ function main(): void {
         ...buildBaseSchemas(`${SITE_ORIGIN}/cluster-map`),
         buildDatasetSchema(
           'Boundry UK Life Science Cluster Map Dataset',
-          `Verified UK life science openings grouped across 16 UK clusters within a 75km radius, updated ${longDate}.`,
+          `Live UK life science openings grouped across 16 UK clusters within a 75km radius, updated ${longDate}.`,
           `${SITE_ORIGIN}/cluster-map`,
           lastSyncAt,
           distributionList
@@ -795,14 +808,15 @@ function main(): void {
       bodyHtml: renderSiteShell(
         'Boundry UK Scope, Methodology & Data Sources',
         `<p class="text-sm text-[#57544D] max-w-3xl">
-          Boundry automated syncs run daily at 06:05 GMT, with timestamps (latest: ${escapeHtml(formatGmtDateTime(lastSyncAt))}) reflecting exact sync or manual deploy completion. Vacancies are fetched from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, Adzuna UK, Jooble UK, and Google Jobs (LinkedIn aggregation), strictly filtered to UK life science roles including graduate and placement openings.
+          Boundry automated syncs run daily at 06:05 GMT, with timestamps (latest: ${escapeHtml(formatGmtDateTime(lastSyncAt))}) reflecting exact sync or manual deploy completion. Vacancies represent a daily sample from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, LinkedIn UK (Apify), Adzuna UK, Jooble UK, and Google Jobs — covering wet-lab, computational, clinical, regulatory, graduate, placement, internship, and science-matched academic R&amp;D roles.
         </p>
         <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
           <h2 class="text-sm font-semibold text-[#1C1B18]">Core classification &amp; third-party data licensing</h2>
           <ul class="list-disc pl-5 space-y-1">
             <li>Locations outside the UK (such as Cambridge, MA) are rejected during ingestion.</li>
             <li>UK towns are matched to the nearest cluster only within a 75 km radius; national, remote, or unrecognised roles go to Unspecified UK / Remote.</li>
-            <li>Job metadata is retrieved via Adzuna Publisher API, Reed Jobseeker API, Jooble Partner API, NHS Jobs XML, SerpAPI Google Jobs, and public ATS boards; full descriptions and marks belong to originating employers/boards and every role links directly to source.</li>
+            <li>Cluster disclosed salary medians display sample counts (n) and are withheld where n &lt; 5.</li>
+            <li>Job metadata is retrieved via Adzuna Publisher API, Reed Jobseeker API, Jooble Partner API, NHS Jobs XML, public LinkedIn UK listings (Apify, zero recruiter PII), SerpAPI Google Jobs, and public ATS boards; full descriptions and marks belong to originating employers/boards and every role links directly to source.</li>
             <li>Removal requests or attribution questions: <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>.</li>
           </ul>
         </section>
@@ -869,16 +883,23 @@ function main(): void {
       )
       .join('\n');
 
+    const clusterPayLabel =
+      cStat.disclosedCount >= 5 && cStat.medianGbp !== null
+        ? `${formatGbp(cStat.medianGbp)} (n=${cStat.disclosedCount})`
+        : cStat.disclosedCount > 0
+        ? `low sample (n=${cStat.disclosedCount} < 5)`
+        : 'undisclosed (n=0)';
+
     pages.push({
       routePath: `/clusters/${c.id}`,
       canonicalPath: `/clusters/${c.id}`,
       title: `${c.name} Life Science Jobs | Boundry UK`,
-      description: `${cJobs.length} live UK life science vacancies in ${c.name} (${c.region}). Median disclosed pay: ${formatGbp(cStat.medianGbp)} (n=${cStat.disclosedCount}).`,
+      description: `${cJobs.length} live UK life science vacancies in ${c.name} (${c.region}). Disclosed pay: ${clusterPayLabel}.`,
       h1: `${c.name} Life Science Jobs & Salary Data`,
       bodyHtml: renderSiteShell(
         `${c.name} Life Science Jobs & Salary Data`,
         `<p class="text-sm text-[#57544D] max-w-3xl">
-          According to Boundry UK (updated ${escapeHtml(longDate)}), ${c.name} (${escapeHtml(c.region)}) has ${cJobs.length} open life science roles, with a median disclosed salary of ${escapeHtml(formatGbp(cStat.medianGbp))} (n=${cStat.disclosedCount}). Anchor employers: ${escapeHtml(c.anchorEmployers.join(', '))}.
+          According to Boundry UK (updated ${escapeHtml(longDate)}), ${c.name} (${escapeHtml(c.region)}) has ${cJobs.length} open life science roles in our tracked-employer sample, with disclosed pay of ${escapeHtml(clusterPayLabel)}. Anchor employers: ${escapeHtml(c.anchorEmployers.join(', '))}.
         </p>
         <section class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-[#E5E3DC]">
@@ -991,7 +1012,7 @@ function main(): void {
       routePath: `/salaries/${sStat.bracket.slug}`,
       canonicalPath: `/salaries/${sStat.bracket.slug}`,
       title: `${sStat.bracket.label} | Boundry UK`,
-      description: `${sJobs.length} verified ${sStat.bracket.label.toLowerCase()} across UK biotech, pharma, and research hubs.`,
+      description: `${sJobs.length} live ${sStat.bracket.label.toLowerCase()} across UK biotech, pharma, and research hubs.`,
       h1: sStat.bracket.label,
       bodyHtml: renderSiteShell(
         sStat.bracket.label,

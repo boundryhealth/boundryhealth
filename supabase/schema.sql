@@ -18,7 +18,9 @@ create table if not exists public.analytics_events (
       'filter_change',
       'csv_export',
       'cluster_select',
-      'ai_referral'
+      'ai_referral',
+      'job_view',
+      'job_apply'
     )
   ),
   target text not null check (char_length(target) between 1 and 160),
@@ -49,7 +51,9 @@ create policy "Allow anon insert-only analytics events"
       'filter_change',
       'csv_export',
       'cluster_select',
-      'ai_referral'
+      'ai_referral',
+      'job_view',
+      'job_apply'
     )
     and char_length(target) between 1 and 160
     and char_length(session_id) between 3 and 64
@@ -250,10 +254,36 @@ where event_type in ('page_view', 'ai_referral')
 group by 1
 order by visits desc;
 
+create or replace view public.v_job_ctr_30d as
+select
+  coalesce(nullif(meta->>'jobId', ''), target) as job_id,
+  max(nullif(meta->>'title', '')) as title,
+  max(nullif(meta->>'employer', '')) as employer,
+  max(nullif(meta->>'clusterName', '')) as cluster_name,
+  max(nullif(meta->>'roleFamily', '')) as role_family,
+  count(*) filter (where event_type = 'job_view') as job_views,
+  count(*) filter (where event_type = 'job_apply') as apply_clicks,
+  case
+    when count(*) filter (where event_type = 'job_view') > 0
+      then round(
+        (count(*) filter (where event_type = 'job_apply')::numeric /
+          count(*) filter (where event_type = 'job_view')) * 100,
+        1
+      )
+    else 0
+  end as ctr_pct
+from public.analytics_events
+where event_type in ('job_view', 'job_apply')
+  and created_at >= now() - interval '30 days'
+group by 1
+order by apply_clicks desc, job_views desc
+limit 50;
+
 revoke all on public.v_weekly_visitors_and_signups from anon, authenticated;
 revoke all on public.v_top_searches_30d from anon, authenticated;
 revoke all on public.v_top_clusters_clicked_30d from anon, authenticated;
 revoke all on public.v_ai_tool_referrals_30d from anon, authenticated;
+revoke all on public.v_job_ctr_30d from anon, authenticated;
 
 -- 5. Historical UK Market Rollups & Individual Job Lifecycle History (Owner / Edge Function only)
 create table if not exists public.market_daily_rollups (

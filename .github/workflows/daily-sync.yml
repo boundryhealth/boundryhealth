@@ -26,13 +26,14 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
 
-      - name: Fetch Direct Biotech ATS, NHS Jobs, Reed UK & Google Jobs Feeds
+      - name: Fetch Direct Biotech ATS, NHS Jobs, Reed UK, Google Jobs & LinkedIn (Apify) Feeds
         env:
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           JOOBLE_PROXY_URL: ${{ secrets.JOOBLE_PROXY_URL }}
           JOOBLE_PROXY_SECRET: ${{ secrets.JOOBLE_PROXY_SECRET }}
           REED_API_KEY: ${{ secrets.REED_API_KEY }}
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           ENABLE_ADZUNA_IN_CI: ${{ secrets.ENABLE_ADZUNA_IN_CI }}
