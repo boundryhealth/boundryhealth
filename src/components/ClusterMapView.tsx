@@ -529,7 +529,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
 
             <div className="space-y-2 pt-1">
               <label className="flex items-center justify-between text-xs font-medium text-[#1E40AF] cursor-pointer">
-                <span>Entry-Level & Graduate Roles Only</span>
+                <span>Entry-Level, Graduate &amp; Placement Roles Only</span>
                 <input
                   type="checkbox"
                   checked={selectedSeniority === 'Junior'}

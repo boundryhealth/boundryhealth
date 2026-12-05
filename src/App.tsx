@@ -284,7 +284,7 @@ export default function App() {
           res.ok
             ? {
                 type: 'success',
-                text: `Subscription confirmed for ${res.listPreference ?? 'Both'} updates.`,
+                text: 'Subscription confirmed for the Boundry Weekly Brief.',
               }
             : { type: 'error', text: res.error || 'Could not confirm subscription token.' }
         );
@@ -295,7 +295,7 @@ export default function App() {
           res.ok
             ? {
                 type: 'success',
-                text: 'You have been unsubscribed from Boundry UK emails.',
+                text: 'You have been unsubscribed from Boundry emails.',
               }
             : { type: 'error', text: res.error || 'Invalid unsubscribe link.' }
         );

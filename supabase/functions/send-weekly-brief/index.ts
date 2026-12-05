@@ -191,8 +191,9 @@ function buildNaiveNewsletterHtml(params: {
     headlines,
   } = params;
 
-  const showJobs = listPreference === 'Jobs' || listPreference === 'Both';
-  const showForecast = listPreference === 'Forecast' || listPreference === 'Both';
+  // Unified single Weekly Brief: always include both UK roles and Market Forecast
+  const showJobs = true;
+  const showForecast = true;
 
   const rolesRows = top10
     .map((job, idx) => {
@@ -324,9 +325,7 @@ function buildNaiveNewsletterHtml(params: {
       <td style="padding:16px 24px;font-size:11px;color:#78756E;line-height:1.6;">
         <div>Boundry (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring forecast &middot; Contact: <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;text-decoration:underline;">boundryhealth@gmail.com</a></div>
         <div style="margin-top:4px;">
-          Preference: <strong>${escapeHtml(
-            listPreference
-          )}</strong> &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy &amp; UK GDPR</a>
+          Boundry Weekly Brief (Jobs + Market Forecast) &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy &amp; UK GDPR</a>
         </div>
       </td>
     </tr>
@@ -335,14 +334,33 @@ function buildNaiveNewsletterHtml(params: {
 </html>`;
 }
 
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i += 1) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const cronSecret = Deno.env.get('CRON_SECRET');
+  const cronSecret = (Deno.env.get('CRON_SECRET') || '').trim();
+  if (!cronSecret) {
+    return new Response(JSON.stringify({ ok: false, error: 'Missing CRON_SECRET' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   const authHeader = req.headers.get('authorization') || '';
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token || !timingSafeEqual(token, cronSecret)) {
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -371,10 +389,17 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // 1. Fetch latest snapshot + monthly forecast model from boundry.space
+  // 1. Fetch latest snapshot + monthly forecast model from boundry.space (bypass CDN cache)
+  const cacheBust = Date.now();
   const [snapRes, forecastRes] = await Promise.all([
-    fetch('https://boundry.space/data/live-snapshot.json'),
-    fetch('https://boundry.space/data/live-forecast.json').catch(() => null),
+    fetch(`https://boundry.space/data/live-snapshot.json?t=${cacheBust}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    }),
+    fetch(`https://boundry.space/data/live-forecast.json?t=${cacheBust}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    }).catch(() => null),
   ]);
   if (!snapRes.ok) {
     return new Response(JSON.stringify({ ok: false, error: 'Could not fetch live-snapshot.json' }), {
@@ -422,7 +447,12 @@ Deno.serve(async (req: Request) => {
       entryCount += 1;
     }
   }
-  const topCluster = [...clusterCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const namedClusters = [...clusterCounts.entries()].filter(
+    ([name]) => !/unspecified|remote\s*\/\s*national/i.test(name)
+  );
+  const topCluster = (namedClusters.length > 0 ? namedClusters : [...clusterCounts.entries()]).sort(
+    (a, b) => b[1] - a[1]
+  )[0];
   const topFamily = [...familyCounts.entries()].sort((a, b) => b[1] - a[1])[0];
   const entryPct = vacancies.length > 0 ? Math.round((entryCount / vacancies.length) * 100) : 0;
   const transparencyPct =

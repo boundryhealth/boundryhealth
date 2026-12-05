@@ -463,7 +463,7 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
   }
 
   // Require positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
-  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|ml research|research scientist|research engineer|research fellow|phd)/i.test(
+  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research engineer|research fellow|phd|(?:industrial placement|year in industry|graduate|trainee|\bstp\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech))/i.test(
     full
   );
 }
@@ -515,11 +515,22 @@ export function classifyRoleFamily(title: string, desc: string): RoleFamily {
   return 'Med Chem & DMPK';
 }
 
-function classifySeniority(title: string): SeniorityLevel {
+function classifySeniority(title: string, desc = ''): SeniorityLevel {
   const t = decodeHtmlEntities(title).toLowerCase();
+  const d = decodeHtmlEntities(desc).toLowerCase();
   if (/(director|principal|head of|\bvp\b|chief)/i.test(t)) return 'Principal / Director';
+  if (
+    /(graduate|grad scheme|\bgrad\b|industrial placement|year in industry|placement student|\bplacement\b|sandwich|intern|internship|trainee|apprentice|early career|entry[- ]level|\bjunior\b)/i.test(
+      t
+    ) ||
+    /(12[- ]month industrial placement|year in industry|graduate scheme|graduate programme|summer internship|scientist training programme)/i.test(
+      d
+    )
+  ) {
+    return 'Junior';
+  }
   if (/(senior|lead|staff|manager)/i.test(t)) return 'Senior';
-  if (/(junior|graduate|associate|trainee|entry|intern|placement)/i.test(t)) return 'Junior';
+  if (/\bassociate\b/i.test(t)) return 'Junior';
   return 'Mid';
 }
 
@@ -648,7 +659,7 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, loc),
           subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, loc),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
@@ -703,7 +714,7 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, team),
           subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, team),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
@@ -759,7 +770,7 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, dept),
           subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, dept),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen,
@@ -801,12 +812,15 @@ function loadPreviousFeedJobs(sourceLabel: string, maxAgeHours = 48): {
   jobs: JobVacancy[];
 } {
   const candidates = [CACHE_FILE, path.resolve(process.cwd(), 'public', 'data', 'live-snapshot.json')];
+  const feedNeedle = sourceLabel.toLowerCase().includes('google')
+    ? 'serpapi'
+    : sourceLabel.toLowerCase().split(' ')[0];
   for (const filePath of candidates) {
     try {
       if (!fs.existsSync(filePath)) continue;
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Partial<SyncedMarketSnapshot>;
       const feed = Array.isArray(parsed.feeds)
-        ? parsed.feeds.find((f) => f.source.toLowerCase().includes('jooble'))
+        ? parsed.feeds.find((f) => f.source.toLowerCase().includes(feedNeedle))
         : undefined;
       const syncIso = feed?.lastSyncedAt || parsed.lastSyncAt || null;
       const ageMs = syncIso ? Date.now() - Date.parse(syncIso) : Infinity;
@@ -871,6 +885,8 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
     'clinical trial',
     'biomedical scientist',
     'pharmaceutical',
+    'graduate scientist',
+    'life science placement',
   ];
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
@@ -964,7 +980,7 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, snippet),
           subSector: classifySubSector(employer, snippet),
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, snippet),
           salaryMinGbp: salary.min,
           salaryMaxGbp: salary.max,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
@@ -1041,6 +1057,8 @@ async function fetchNhsJobsUk(): Promise<{ feed: LiveFeedStatus; callsMade: numb
     'genomics',
     'clinical scientist',
     'research nurse',
+    'trainee biomedical scientist',
+    'trainee clinical scientist',
   ];
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
@@ -1088,7 +1106,7 @@ async function fetchNhsJobsUk(): Promise<{ feed: LiveFeedStatus; callsMade: numb
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(title, desc),
           subSector: 'Research Inst.',
-          seniority: classifySeniority(title),
+          seniority: classifySeniority(title, desc),
           salaryMinGbp: salary.min,
           salaryMaxGbp: salary.max,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
@@ -1146,6 +1164,9 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
     'regulatory affairs pharma',
     'clinical trials',
     'graduate scientist',
+    'science placement',
+    'year in industry',
+    'trainee scientist',
     'biomedical scientist',
     'pharmacology',
     'molecular biology',
@@ -1198,7 +1219,7 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, desc),
           salaryMinGbp: salary.min,
           salaryMaxGbp: salary.max,
           daysOpen: parseReedDaysOpen(item.date),
@@ -1272,6 +1293,7 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
 
   const queries = [
     'biotech scientist graduate uk',
+    'life science industrial placement intern uk',
     'bioinformatics data scientist uk',
     'clinical trial associate research uk',
     'regulatory affairs quality assurance pharma uk',
@@ -1324,7 +1346,7 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, desc),
           salaryMinGbp: null,
           salaryMaxGbp: null,
           daysOpen: 5,
@@ -1338,6 +1360,23 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
       }
     } catch {
       // Continue across queries
+    }
+  }
+
+  if (jobs.length === 0) {
+    const fallback = loadPreviousFeedJobs('Google Jobs (LinkedIn)', 168);
+    if (fallback.jobs.length > 0) {
+      return {
+        feed: {
+          source: 'Google Jobs UK / LinkedIn Index (SerpAPI)',
+          status: 'cached',
+          lastSyncedAt: fallback.lastSyncedAt || nowIso,
+          recordsFetched: fallback.jobs.length,
+          note: `SerpAPI temporarily unavailable or quota-limited; reusing ${fallback.jobs.length} cached UK roles (< 7d old).`,
+        },
+        callsMade,
+        jobs: fallback.jobs,
+      };
     }
   }
 
@@ -1463,7 +1502,7 @@ async function fetchAdzunaUkJobs(force = false): Promise<{ feed: LiveFeedStatus;
           clusterName: cluster.name,
           roleFamily: classifyRoleFamily(cleanTitle, desc),
           subSector: classifySubSector(employer, desc),
-          seniority: classifySeniority(cleanTitle),
+          seniority: classifySeniority(cleanTitle, desc),
           salaryMinGbp: salary.min,
           salaryMaxGbp: salary.max,
           daysOpen: Number.isFinite(daysOpen) ? Math.min(daysOpen, 90) : 7,
@@ -1653,7 +1692,7 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
     const now = new Date();
     let next: Date;
     if (process.env.GITHUB_ACTIONS === 'true') {
-      next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 6, 13, 0, 0));
+      next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 6, 5, 0, 0));
       if (next.getTime() <= now.getTime()) {
         next = new Date(next.getTime() + 24 * 60 * 60 * 1000);
       }

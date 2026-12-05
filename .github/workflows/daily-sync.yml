@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - main
-  schedule:
-    - cron: '13 6 * * *' # Runs automatically every day at 06:13 GMT (off-peak minute to avoid :00 UTC queue drops)
+  # Daily 06:05 GMT runs are triggered deterministically via Supabase pg_cron -> trigger-daily-sync -> workflow_dispatch
+  # (GitHub's native on: schedule: was running 13–20h late or skipped on free public repos).
   workflow_dispatch:
 
 permissions:

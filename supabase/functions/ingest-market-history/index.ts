@@ -181,7 +181,10 @@ Deno.serve(async (req: Request) => {
   let jobs = Array.isArray(body.jobs) ? body.jobs : [];
 
   if (body.syncFromSite || (rollups.length === 0 && jobs.length === 0)) {
-    const snapRes = await fetch('https://boundry.space/data/live-snapshot.json');
+    const snapRes = await fetch(`https://boundry.space/data/live-snapshot.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     if (!snapRes.ok) {
       return new Response(JSON.stringify({ ok: false, error: 'Failed to fetch live-snapshot.json' }), {
         status: 502,

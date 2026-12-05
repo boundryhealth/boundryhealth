@@ -196,7 +196,10 @@ async function loadPriorMonthlyHistory(): Promise<MonthlyHistoryPoint[]> {
     if (pt?.month) byMonth.set(pt.month, pt);
   }
   if (process.env.GITHUB_ACTIONS === 'true') {
-    const remote = await fetchJsonWithTimeout<Partial<SyncedForecastModel>>(REMOTE_FORECAST_URL, 5000);
+    const remote = await fetchJsonWithTimeout<Partial<SyncedForecastModel>>(
+      `${REMOTE_FORECAST_URL}?t=${Date.now()}`,
+      5000
+    );
     if (remote && Array.isArray(remote.monthlyHistory)) {
       for (const pt of remote.monthlyHistory) {
         if (pt?.month) byMonth.set(pt.month, pt);
@@ -359,7 +362,10 @@ export async function runMonthlyForecastSync(
       return cached;
     }
     if (process.env.GITHUB_ACTIONS === 'true') {
-      const remote = await fetchJsonWithTimeout<SyncedForecastModel>(REMOTE_FORECAST_URL, 5000);
+      const remote = await fetchJsonWithTimeout<SyncedForecastModel>(
+        `${REMOTE_FORECAST_URL}?t=${Date.now()}`,
+        5000
+      );
       if (
         remote &&
         remote.generatedMonth === thisMonth &&

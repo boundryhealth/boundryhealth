@@ -73,17 +73,18 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           2. Email subscriptions &amp; lawful basis
         </h2>
         <p>
-          When you subscribe to the Weekly Brief, we store your email address, chosen list
-          preference (Jobs, Market Forecast, or Both), explicit consent timestamp, signup page path,
-          double opt-in confirmation token, and one-click unsubscribe token in Supabase (hosted in
-          London, <span className="font-mono text-xs text-[#1C1B18]">eu-west-2</span>).
+          When you subscribe to the Weekly Brief, we store your email address, explicit consent
+          timestamp, signup page path, and one-click unsubscribe token in Supabase (hosted in
+          London, <span className="font-mono text-xs text-[#1C1B18]">eu-west-2</span>). Every
+          Monday brief combines UK life science roles, salary medians, and the market forecast in a
+          single digest.
         </p>
         <p>
-          Our lawful basis under UK GDPR Article 6(1)(a) is your explicit double opt-in consent. We
-          use this data solely to deliver the Monday digest via Resend (EU Ireland region) and never
-          sell, rent, or share subscriber emails with recruiters or third parties. Unconfirmed signup
-          tokens expire if not confirmed, and active subscriber records are erased upon request or
-          one-click unsubscribe.
+          Our lawful basis under UK GDPR Article 6(1)(a) is your explicit opt-in consent when
+          submitting the subscription form. We use this data solely to deliver the Monday digest via
+          Resend (EU Ireland region) and never sell, rent, or share subscriber emails with
+          recruiters or third parties. Subscriber records are erased upon request or one-click
+          unsubscribe.
         </p>
       </section>
 
@@ -149,9 +150,9 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
         <p>
           Infrastructure processors are GitHub Pages (static site delivery), Supabase EU-West-2
           London (subscriber and aggregate event tables with strict insert-only browser rules), and
-          Resend EU-West-1 (transactional double opt-in and Monday digest email delivery). Under UK
-          GDPR you have the right to access, rectify, or erase your email record, withdraw consent
-          at any time via any unsubscribe link or{' '}
+          Resend EU-West-1 (Monday digest email delivery). Under UK GDPR you have the right to
+          access, rectify, or erase your email record, withdraw consent at any time via any
+          unsubscribe link or{' '}
           <a href="mailto:boundryhealth@gmail.com" className="text-[#1E40AF] underline">
             boundryhealth@gmail.com
           </a>

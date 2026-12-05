@@ -134,7 +134,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             <p>
               <strong className="font-medium text-[#1C1B18]">See the shape of the market:</strong>{' '}
               track vacancy volumes across 16 UK biotech, pharma, and medtech hubs, how long listings
-              stay open, graduate vs senior mix, UK Skilled Worker visa sponsorship rates, and GBP
+              stay open, graduate, industrial placement &amp; senior mix, UK Skilled Worker visa sponsorship rates, and GBP
               base salary benchmarks.
             </p>
             <p>
@@ -179,7 +179,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[#78756E]">Entry / Grad</div>
+              <div className="text-[#78756E]">Grad / Placement</div>
               <div className="mt-0.5 font-mono font-semibold tabular-nums text-[#1E40AF]">
                 {insights.juniorCount} ({insights.juniorPct}%)
               </div>
@@ -281,7 +281,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
                 </span>{' '}
                 roles) lead hiring volume, with{' '}
                 <span className="font-mono tabular-nums text-[#1C1B18]">{insights.juniorPct}%</span>{' '}
-                tagged entry-level/graduate and{' '}
+                tagged graduate, placement, or entry-level and{' '}
                 <span className="font-mono tabular-nums text-[#1C1B18]">{insights.visaPct}%</span>{' '}
                 mentioning UK Skilled Worker visa sponsorship.
               </>

@@ -71,8 +71,10 @@ interface AnalyticsAndPipelineViewProps {
 
 const GITHUB_WORKFLOW_SNIPPET = `name: Daily UK Life Science Data Sync
 on:
-  schedule:
-    - cron: '0 6 * * *'
+  push:
+    branches:
+      - main
+  # Daily 06:05 GMT syncs triggered by Supabase pg_cron -> trigger-daily-sync -> workflow_dispatch
   workflow_dispatch:
 
 permissions:
@@ -1602,8 +1604,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               )
             </span>
             <span className="font-mono text-[11px] text-[#78756E]">
-              Jobs: {newsletter?.byTrack.jobs ?? 0} · Forecast: {newsletter?.byTrack.forecast ?? 0} · Both:{' '}
-              {newsletter?.byTrack.both ?? 0}
+              Unified Weekly Brief (Jobs + Forecast)
             </span>
           </summary>
           <div className="px-4 py-3 border-t border-[#E5E3DC] space-y-2 text-xs">
@@ -1614,10 +1615,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                   onClick={() =>
                     downloadCsv(
                       'boundry-newsletter-subscribers.csv',
-                      ['Email', 'Track', 'Status', 'Subscribed At'],
+                      ['Email', 'Brief', 'Status', 'Subscribed At'],
                       newsletter.subscribers.map((s) => [
                         s.email,
-                        s.track,
+                        'Weekly Brief (Jobs + Forecast)',
                         s.confirmed === false ? 'Pending' : 'Confirmed',
                         s.subscribedAt,
                       ])
@@ -1630,18 +1631,18 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 </button>
                 <div className="divide-y divide-[#E5E3DC]">
                   {newsletter.subscribers.map((sub) => (
-                    <div key={sub.email} className="py-1.5 flex justify-between gap-3">
-                      <span className="font-medium text-[#1C1B18]">{sub.email}</span>
-                      <span className="font-mono text-[#78756E]">
+                    <div key={sub.email} className="py-1.5 flex items-center justify-between gap-3">
+                      <span className="font-medium text-[#1C1B18] truncate">{sub.email}</span>
+                      <span className="font-mono text-[#78756E] shrink-0">
                         {sub.confirmed === false ? 'pending · ' : 'confirmed · '}
-                        {sub.track} · {sub.subscribedAt.slice(0, 10)}
+                        {sub.subscribedAt.slice(0, 10)}
                       </span>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <p className="text-[#78756E]">No newsletter subscribers yet.</p>
+              <p className="text-[#78756E]">No active newsletter subscribers yet.</p>
             )}
           </div>
         </details>

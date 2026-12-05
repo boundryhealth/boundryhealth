@@ -55,7 +55,7 @@ create policy "Allow anon insert-only analytics events"
     and char_length(session_id) between 3 and 64
   );
 
--- 2. Email subscribers (double opt-in + one-click unsubscribe)
+-- 2. Email subscribers (one-click unified brief subscribe + one-click unsubscribe)
 create table if not exists public.newsletter_subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null unique check (
@@ -79,24 +79,12 @@ create index if not exists idx_subscribers_active on public.newsletter_subscribe
 alter table public.newsletter_subscribers enable row level security;
 
 revoke all on table public.newsletter_subscribers from anon, authenticated;
-grant insert on table public.newsletter_subscribers to anon, authenticated;
-
 drop policy if exists "Allow anon insert unconfirmed subscriber" on public.newsletter_subscribers;
-create policy "Allow anon insert unconfirmed subscriber"
-  on public.newsletter_subscribers
-  for insert
-  to anon, authenticated
-  with check (
-    confirmed = false
-    and confirmed_at is null
-    and unsubscribed_at is null
-    and list_preference in ('Jobs', 'Forecast', 'Both')
-  );
 
--- 3. Secure RPCs for double opt-in, preference update & one-click unsubscribe (without exposing emails)
+-- 3. Secure RPCs for one-click subscribe, legacy token confirm & one-click unsubscribe (without exposing emails)
 create or replace function public.subscribe_newsletter(
   p_email text,
-  p_list_preference text,
+  p_list_preference text default 'Both',
   p_source_page text default '/'
 )
 returns jsonb
@@ -106,10 +94,7 @@ set search_path = public
 as $$
 declare
   v_email text := lower(trim(coalesce(p_email, '')));
-  v_pref text := case
-    when p_list_preference in ('Jobs', 'Forecast', 'Both') then p_list_preference
-    else 'Both'
-  end;
+  v_pref text := 'Both';
   v_source text := left(coalesce(nullif(trim(p_source_page), ''), '/'), 160);
   v_existing public.newsletter_subscribers%rowtype;
 begin
@@ -120,9 +105,9 @@ begin
   select * into v_existing from public.newsletter_subscribers where email = v_email;
 
   if not found then
-    insert into public.newsletter_subscribers (email, list_preference, source_page, confirmed)
-    values (v_email, v_pref, v_source, false);
-    return jsonb_build_object('ok', true, 'status', 'pending_confirmation');
+    insert into public.newsletter_subscribers (email, list_preference, source_page, confirmed, confirmed_at)
+    values (v_email, v_pref, v_source, true, now());
+    return jsonb_build_object('ok', true, 'status', 'subscribed');
   end if;
 
   update public.newsletter_subscribers
@@ -130,15 +115,16 @@ begin
     list_preference = v_pref,
     consent_timestamp = now(),
     source_page = v_source,
-    unsubscribed_at = null,
-    confirmation_token = case when confirmed then confirmation_token else gen_random_uuid() end
+    confirmed = true,
+    confirmed_at = coalesce(confirmed_at, now()),
+    unsubscribed_at = null
   where id = v_existing.id;
 
   if v_existing.confirmed and v_existing.unsubscribed_at is null then
-    return jsonb_build_object('ok', true, 'status', 'already_confirmed_updated');
+    return jsonb_build_object('ok', true, 'status', 'already_subscribed');
   end if;
 
-  return jsonb_build_object('ok', true, 'status', 'pending_confirmation');
+  return jsonb_build_object('ok', true, 'status', 'subscribed');
 end;
 $$;
 

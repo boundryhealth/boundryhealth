@@ -26,13 +26,26 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i += 1) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const expectedSecret = Deno.env.get('WEBHOOK_SECRET');
-  if (expectedSecret && req.headers.get('x-webhook-secret') !== expectedSecret) {
+  const expectedSecret = (Deno.env.get('WEBHOOK_SECRET') || '').trim();
+  const providedSecret = (req.headers.get('x-webhook-secret') || '').trim();
+  if (expectedSecret && (!providedSecret || !timingSafeEqual(providedSecret, expectedSecret))) {
     return new Response('Unauthorized', { status: 401 });
   }
 

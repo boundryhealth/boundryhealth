@@ -251,9 +251,9 @@ async function loadExistingRollup(): Promise<MarketHistoryRollupPayload | null> 
     try {
       const controller = new AbortController();
       const t = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(REMOTE_HISTORY_URL, {
+      const res = await fetch(`${REMOTE_HISTORY_URL}?t=${Date.now()}`, {
         cache: 'no-store',
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
         signal: controller.signal,
       }).finally(() => clearTimeout(t));
       if (res.ok) {

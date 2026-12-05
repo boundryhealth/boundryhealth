@@ -263,11 +263,11 @@ function renderSiteShell(
       <div class="max-w-xl">
         <div class="text-xs font-mono text-[#1E40AF]">Weekly Brief · Every Monday 07:00 GMT · Free</div>
         <h2 class="mt-0.5 text-base font-semibold text-[#1C1B18]">Get the top 10 UK life science roles, salary medians, and monthly forecast</h2>
-        <p class="mt-1 text-xs text-[#57544D]">Double opt-in, one-click unsubscribe · <a href="${forwardHref}" class="text-[#1E40AF] underline">Forward to a colleague</a> · <a href="/privacy" class="underline">Privacy &amp; UK GDPR</a></p>
+        <p class="mt-1 text-xs text-[#57544D]">One-click subscribe, top roles + market forecast, one-click unsubscribe · <a href="${forwardHref}" class="text-[#1E40AF] underline">Forward to a colleague</a> · <a href="/privacy" class="underline">Privacy &amp; UK GDPR</a></p>
       </div>
       <form action="#weekly-brief" class="flex flex-col sm:flex-row gap-2">
         <input type="email" required placeholder="you@university.ac.uk or work email" class="px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md sm:w-64" />
-        <button type="submit" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</button>
+        <button type="submit" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Subscribe Free</button>
       </form>
     </section>
     <div class="border-b border-[#E5E3DC] pb-4">
@@ -795,7 +795,7 @@ function main(): void {
       bodyHtml: renderSiteShell(
         'Boundry UK Scope, Methodology & Data Sources',
         `<p class="text-sm text-[#57544D] max-w-3xl">
-          Boundry UK automated syncs are scheduled daily at 06:00 GMT, with timestamps (latest: ${escapeHtml(formatGmtDateTime(lastSyncAt))}) reflecting exact GitHub Actions queue or manual deploy completion. Vacancies are fetched from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, Adzuna UK, Jooble UK, and Google Jobs (LinkedIn aggregation), strictly filtered to UK life science roles.
+          Boundry automated syncs run daily at 06:05 GMT, with timestamps (latest: ${escapeHtml(formatGmtDateTime(lastSyncAt))}) reflecting exact sync or manual deploy completion. Vacancies are fetched from Direct UK Biotech ATS boards, NHS Jobs, Reed Science, Adzuna UK, Jooble UK, and Google Jobs (LinkedIn aggregation), strictly filtered to UK life science roles including graduate and placement openings.
         </p>
         <section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-xs text-[#57544D]">
           <h2 class="text-sm font-semibold text-[#1C1B18]">Core classification &amp; third-party data licensing</h2>
@@ -837,7 +837,7 @@ function main(): void {
         `<section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-3 text-sm text-[#57544D]">
           <h2 class="text-base font-semibold text-[#1C1B18]">1. Data Controller &amp; Operator Contact</h2>
           <p>Boundry (operated in the United Kingdom) acts as Data Controller under UK GDPR for personal data collected on boundry.space. Contact for access, erasure, or takedown requests: <a href="mailto:boundryhealth@gmail.com" class="text-[#1E40AF] underline">boundryhealth@gmail.com</a>. UK postal correspondence details are supplied on request via email under UK GDPR Art. 13.</p>
-          <p>Newsletter email addresses, preferences, consent timestamps, and opt-in/unsubscribe tokens are stored solely in Supabase (London eu-west-2) under explicit Article 6(1)(a) consent to send the Monday brief via Resend (eu-west-1). Anonymous browser sessionStorage analytics run only after consent with zero IP addresses or ad cookies.</p>
+          <p>Newsletter email addresses, explicit opt-in consent timestamps, and one-click unsubscribe tokens are stored solely in Supabase (London eu-west-2) under Article 6(1)(a) consent to send the unified Monday brief via Resend (eu-west-1). Anonymous browser sessionStorage analytics run only after consent with zero IP addresses or ad cookies.</p>
         </section>`,
         eligibleClusterLinks,
         eligibleRoleLinks,
@@ -1083,7 +1083,7 @@ Disclosed salary median (live sample n=${disclosedAll.length}): ${formatGbp(over
 - [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
 - [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and cited primary UK sources.
 - [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
-- [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, double opt-in rules, and takedowns.
+- [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
 
 ## Programmatic Cluster, Role & Salary Pages (>= ${MIN_PROGRAMMATIC_COUNT} postings)
 ${eligibleClusters.map((c) => `- [${c.cluster.name} (${c.jobs.length} roles)](${SITE_ORIGIN}/clusters/${c.cluster.id})`).join('\n')}

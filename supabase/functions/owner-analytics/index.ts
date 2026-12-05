@@ -226,7 +226,10 @@ Deno.serve(async (req: Request) => {
 
     // Fallback to static live-history.json published on boundry.space until Supabase history tables are seeded
     try {
-      const histRes = await fetch('https://boundry.space/data/live-history.json');
+      const histRes = await fetch(`https://boundry.space/data/live-history.json?t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       if (histRes.ok) {
         const histJson = (await histRes.json()) as {
           days?: Array<{
@@ -510,12 +513,7 @@ Deno.serve(async (req: Request) => {
 
   const subs = subsRes.data ?? [];
   const activeSubs = subs.filter((s) => !s.unsubscribed_at);
-  const byTrack = { jobs: 0, forecast: 0, both: 0 };
-  for (const s of activeSubs) {
-    if (s.list_preference === 'Jobs') byTrack.jobs += 1;
-    else if (s.list_preference === 'Forecast') byTrack.forecast += 1;
-    else byTrack.both += 1;
-  }
+  const byTrack = { jobs: 0, forecast: 0, both: activeSubs.length };
 
   return new Response(
     JSON.stringify({

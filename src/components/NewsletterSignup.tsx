@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
-import { subscribeNewsletter, type SubscriberListPreference } from '../utils/newsletterClient';
+import { subscribeNewsletter } from '../utils/newsletterClient';
 
 interface NewsletterSignupProps {
   onOpenPrivacy: () => void;
@@ -12,7 +12,6 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
   totalVacancies,
 }) => {
   const [email, setEmail] = useState('');
-  const [listPreference, setListPreference] = useState<SubscriberListPreference>('Both');
   const [submitting, setSubmitting] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -26,7 +25,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
     setSubmitting(true);
     try {
       const sourcePage = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
-      const res = await subscribeNewsletter(email, listPreference, sourcePage);
+      const res = await subscribeNewsletter(email, 'Both', sourcePage);
       if (!res.ok) {
         setStatusMessage({ type: 'error', text: res.error || 'Could not subscribe right now.' });
         return;
@@ -35,9 +34,9 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
       setStatusMessage({
         type: 'success',
         text:
-          res.status === 'already_confirmed_updated'
-            ? 'Preferences updated for your Boundry brief.'
-            : 'Saved. Please click the confirmation link in your inbox (check spam if unseen) before Monday sends start.',
+          res.status === 'already_subscribed' || res.status === 'already_confirmed_updated'
+            ? "You're already subscribed to the Monday Boundry brief."
+            : "Subscribed. You'll receive the Monday Boundry brief at 07:00 GMT.",
       });
     } finally {
       setSubmitting(false);
@@ -99,17 +98,6 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
             onSubmit={handleSubmit}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
           >
-            <select
-              aria-label="Newsletter list preference"
-              value={listPreference}
-              onChange={(e) => setListPreference(e.target.value as SubscriberListPreference)}
-              className="px-3 py-2 text-xs font-medium bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#1E40AF] cursor-pointer"
-            >
-              <option value="Both">Both (Jobs + Forecast)</option>
-              <option value="Jobs">Jobs only</option>
-              <option value="Forecast">Market Forecast only</option>
-            </select>
-
             <input
               id="weekly-brief-email"
               type="email"
@@ -118,7 +106,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@university.ac.uk or work email"
               aria-label="Email address for Monday brief"
-              className="sm:w-64 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+              className="sm:w-72 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] placeholder:text-[#78756E] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
             />
 
             <button
@@ -126,12 +114,12 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
               disabled={submitting}
               className="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {submitting ? 'Saving...' : 'Get Weekly Brief'}
+              {submitting ? 'Subscribing...' : 'Subscribe Free'}
             </button>
           </form>
 
           <p className="text-[11px] text-[#78756E]">
-            Double opt-in · Stored solely by Boundry (Data Controller) · One-click unsubscribe ·{' '}
+            One-click subscribe · Top roles + market forecast · One-click unsubscribe ·{' '}
             <a
               href="/privacy"
               onClick={(e) => {

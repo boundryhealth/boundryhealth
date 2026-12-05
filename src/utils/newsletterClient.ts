@@ -4,14 +4,19 @@ export type SubscriberListPreference = 'Jobs' | 'Forecast' | 'Both';
 
 export interface SubscribeResult {
   ok: boolean;
-  status?: 'pending_confirmation' | 'already_confirmed_updated' | 'saved_local';
+  status?:
+    | 'subscribed'
+    | 'already_subscribed'
+    | 'pending_confirmation'
+    | 'already_confirmed_updated'
+    | 'saved_local';
   error?: string;
 }
 
 export async function subscribeNewsletter(
   email: string,
-  listPreference: SubscriberListPreference,
-  sourcePage: string
+  listPreference: SubscriberListPreference = 'Both',
+  sourcePage = '/'
 ): Promise<SubscribeResult> {
   const cleanEmail = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
@@ -33,7 +38,7 @@ export async function subscribeNewsletter(
       if (!parsed?.ok) {
         return { ok: false, error: parsed?.error || 'Could not save subscription right now.' };
       }
-      return { ok: true, status: parsed.status ?? 'pending_confirmation' };
+      return { ok: true, status: parsed.status ?? 'subscribed' };
     } catch {
       return { ok: false, error: 'Network error while saving subscription.' };
     }
