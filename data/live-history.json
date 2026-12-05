@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T20:00:57.551Z",
+  "generatedAt": "2026-12-05T20:11:05.962Z",
   "retentionDays": 365,
   "days": [
     {
@@ -1957,16 +1957,6 @@
           "meanDaysOpen": 11
         },
         {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "manchester",
-          "clusterName": "Manchester",
-          "openRoles": 7,
-          "entryRoles": 2,
-          "disclosedPayCount": 3,
-          "medianSalaryGbp": 52951,
-          "meanDaysOpen": 22.9
-        },
-        {
           "roleFamily": "Regulatory & QA",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
@@ -1985,6 +1975,16 @@
           "disclosedPayCount": 1,
           "medianSalaryGbp": 69130,
           "meanDaysOpen": 35.6
+        },
+        {
+          "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "manchester",
+          "clusterName": "Manchester",
+          "openRoles": 6,
+          "entryRoles": 1,
+          "disclosedPayCount": 3,
+          "medianSalaryGbp": 52951,
+          "meanDaysOpen": 22.2
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -2365,6 +2365,16 @@
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
           "meanDaysOpen": 3
+        },
+        {
+          "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "edinburgh",
+          "clusterName": "Edinburgh",
+          "openRoles": 1,
+          "entryRoles": 1,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 27
         },
         {
           "roleFamily": "Clinical Trials & Ops",
