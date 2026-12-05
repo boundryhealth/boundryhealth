@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T20:23:21.978Z",
+  "generatedAt": "2026-12-05T20:58:11.205Z",
   "retentionDays": 365,
   "days": [
     {
@@ -1894,7 +1894,7 @@
           "entryRoles": 3,
           "disclosedPayCount": 4,
           "medianSalaryGbp": 42000,
-          "meanDaysOpen": 28.4
+          "meanDaysOpen": 28.5
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -1934,7 +1934,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 7,
           "medianSalaryGbp": 40922,
-          "meanDaysOpen": 17.1
+          "meanDaysOpen": 17.2
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -1957,6 +1957,16 @@
           "meanDaysOpen": 11
         },
         {
+          "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "manchester",
+          "clusterName": "Manchester",
+          "openRoles": 7,
+          "entryRoles": 2,
+          "disclosedPayCount": 3,
+          "medianSalaryGbp": 52951,
+          "meanDaysOpen": 22.9
+        },
+        {
           "roleFamily": "Regulatory & QA",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
@@ -1975,16 +1985,6 @@
           "disclosedPayCount": 1,
           "medianSalaryGbp": 69130,
           "meanDaysOpen": 35.6
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "manchester",
-          "clusterName": "Manchester",
-          "openRoles": 6,
-          "entryRoles": 1,
-          "disclosedPayCount": 3,
-          "medianSalaryGbp": 52951,
-          "meanDaysOpen": 22.2
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -2365,16 +2365,6 @@
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
           "meanDaysOpen": 3
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "edinburgh",
-          "clusterName": "Edinburgh",
-          "openRoles": 1,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 27
         },
         {
           "roleFamily": "Clinical Trials & Ops",

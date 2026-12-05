@@ -2,7 +2,7 @@
 
 > Boundry UK: UK life science jobs, cluster salaries and hiring forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 05/12/2026, 20:23 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Last synced: 05/12/2026, 20:58 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: 292
 Disclosed salary median (live sample n=87): £44,700
 
@@ -18,7 +18,7 @@ Disclosed salary median (live sample n=87): £44,700
 - [Oxford (14 roles)](https://boundry.space/clusters/oxford)
 - [Stevenage (5 roles)](https://boundry.space/clusters/stevenage)
 - [Alderley Park & Cheshire (6 roles)](https://boundry.space/clusters/alderley)
-- [Manchester (16 roles)](https://boundry.space/clusters/manchester)
+- [Manchester (17 roles)](https://boundry.space/clusters/manchester)
 - [Reading & Thames Valley (16 roles)](https://boundry.space/clusters/reading)
 - [Nottingham (8 roles)](https://boundry.space/clusters/nottingham)
 - [Birmingham (7 roles)](https://boundry.space/clusters/birmingham)
