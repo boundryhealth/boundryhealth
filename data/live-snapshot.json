@@ -1,18 +1,18 @@
 {
-  "lastSyncAt": "2026-12-05T20:58:11.062Z",
+  "lastSyncAt": "2026-12-05T22:24:08.621Z",
   "nextScheduledSyncAt": "2026-12-06T06:05:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-05T20:58:06.628Z",
+      "lastSyncedAt": "2026-12-05T22:24:05.163Z",
       "recordsFetched": 26,
       "note": "Synced 26 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-05T20:58:06.631Z",
+      "lastSyncedAt": "2026-12-05T22:24:05.165Z",
       "recordsFetched": 35,
       "note": "Merged 35 live UK NHS biomedical, clinical trial & genomics roles."
     },
@@ -26,16 +26,23 @@
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-12-05T20:58:06.633Z",
-      "recordsFetched": 212,
-      "note": "Merged 212 live UK science roles from Reed.co.uk."
+      "lastSyncedAt": "2026-12-05T22:24:05.170Z",
+      "recordsFetched": 211,
+      "note": "Merged 211 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-12-05T20:58:06.635Z",
+      "lastSyncedAt": "2026-12-05T22:24:05.172Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
+    },
+    {
+      "source": "LinkedIn Jobs UK (Apify)",
+      "status": "needs_key",
+      "lastSyncedAt": "2026-12-05T22:24:05.172Z",
+      "recordsFetched": 0,
+      "note": "Set APIFY_API_TOKEN in Secrets (runs bebity/linkedin-jobs-scraper every 72h, max 60 items / $0.12)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
@@ -87,6 +94,14 @@
       "riskLevel": "watch"
     },
     {
+      "provider": "LinkedIn Jobs UK (Apify)",
+      "callsThisMonth": 0,
+      "callsTotal": 0,
+      "quotaLimit": "$5/mo free credit ($0.0015/job)",
+      "guardNote": "6 UK queries (max 60 items / $0.12 hard cap, CI-only) every 72h (~$0.90/mo)",
+      "riskLevel": "watch"
+    },
+    {
       "provider": "NHS Jobs Official UK XML API",
       "callsThisMonth": 8,
       "callsTotal": 8,
@@ -128,7 +143,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 29,
+      "daysOpen": 30,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -170,7 +185,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 88,
+      "daysOpen": 89,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -275,7 +290,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 19,
+      "daysOpen": 20,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -359,7 +374,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 141,
+      "daysOpen": 142,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -569,7 +584,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 60,
+      "daysOpen": 61,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -926,7 +941,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 47951,
       "salaryMaxGbp": 56863,
-      "daysOpen": 10,
+      "daysOpen": 11,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -3982,6 +3997,27 @@
       "summary": "IPS Group are supporting a leading insurer in the search for an experienced Underwriter to join its established Life Science team. This is a great opportunity for an experienced P&C Underwriter to transition in to Life S"
     },
     {
+      "id": "REED-57540434",
+      "title": "Associate Principal Scientist - Molecular Biology",
+      "employer": "Hyper Recruitment Solutions Ltd",
+      "clusterId": "edinburgh",
+      "clusterName": "Edinburgh",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Principal / Director",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 30,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biotechnology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/associate-principal-scientist-molecular-biology/57540434",
+      "summary": "ROLE OVERVIEW We are currently looking for an Associate Principal Scientist to join our client, a growing scientific organisation based in the Edinburgh area. As the Associate Principal Scientist you will be responsible "
+    },
+    {
       "id": "REED-57589241",
       "title": "Senior Computational Biologist - Developing novel models",
       "employer": "Newton Colmore Consulting Ltd",
@@ -4043,27 +4079,6 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/internal-recruiter-technology-life-sciences-remote/57617568",
       "summary": "Are you a recruiter with experience in the technology, life sciences or similar sectors ? This could be an excellent remote working opportunity for you! An opportunity has arisen for a Internal Recruiter to join a biotec"
-    },
-    {
-      "id": "REED-57540434",
-      "title": "Associate Principal Scientist - Molecular Biology",
-      "employer": "Hyper Recruitment Solutions Ltd",
-      "clusterId": "edinburgh",
-      "clusterName": "Edinburgh",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Biotech",
-      "seniority": "Principal / Director",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 30,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biotechnology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/associate-principal-scientist-molecular-biology/57540434",
-      "summary": "ROLE OVERVIEW We are currently looking for an Associate Principal Scientist to join our client, a growing scientific organisation based in the Edinburgh area. As the Associate Principal Scientist you will be responsible "
     },
     {
       "id": "REED-57646418",
@@ -4696,7 +4711,7 @@
       "summary": "Senior Antibody Engineer (Team Lead) Permanent, full-time, onsite. Location: Macclesfield Up to c 50,000 depending on experience. c 38,000 for recent PhD holders Our client are a multi-national drug discovery organisatio"
     },
     {
-      "id": "REED-57639115",
+      "id": "REED-57629098",
       "title": "Data Science Trainee",
       "employer": "ITOL Recruit",
       "clusterId": "unspecified",
@@ -4706,14 +4721,14 @@
       "seniority": "Junior",
       "salaryMinGbp": 30000,
       "salaryMaxGbp": 50000,
-      "daysOpen": 4,
+      "daysOpen": 5,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "graduate scientist"
       ],
       "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/data-science-trainee/57639115",
+      "applyUrl": "https://www.reed.co.uk/jobs/data-science-trainee/57629098",
       "summary": "Build a future-proof career in Data & AI – starting today. Artificial Intelligence runs on data — and businesses are crying out for professionals who can collect, analyse, and interpret it. Looking for a career change? W"
     },
     {

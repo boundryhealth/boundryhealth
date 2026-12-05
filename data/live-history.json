@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T20:58:11.205Z",
+  "generatedAt": "2026-12-05T22:24:08.678Z",
   "retentionDays": 365,
   "days": [
     {
@@ -1884,7 +1884,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 5,
           "medianSalaryGbp": 69885,
-          "meanDaysOpen": 35.5
+          "meanDaysOpen": 35.6
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -1934,7 +1934,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 7,
           "medianSalaryGbp": 40922,
-          "meanDaysOpen": 17.2
+          "meanDaysOpen": 17.3
         },
         {
           "roleFamily": "MedTech & Diagnostics",
