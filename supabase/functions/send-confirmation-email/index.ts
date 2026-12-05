@@ -5,7 +5,7 @@
 // Required Edge Function Secrets:
 //   RESEND_API_KEY
 //   NEWSLETTER_FROM_EMAIL (e.g. "Boundry <brief@boundry.space>")
-//   WEBHOOK_SECRET (optional shared secret header x-webhook-secret)
+//   CRON_SECRET or WEBHOOK_SECRET (verified via Bearer token or x-webhook-secret)
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 
@@ -40,23 +40,38 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+function cleanSecret(val: string | undefined): string {
+  return (val || '').trim().replace(/^["']|["']$/g, '');
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const expectedSecret = (Deno.env.get('WEBHOOK_SECRET') || '').trim();
-  const providedSecret = (req.headers.get('x-webhook-secret') || '').trim();
-  if (expectedSecret && (!providedSecret || !timingSafeEqual(providedSecret, expectedSecret))) {
+  const cronSecret = cleanSecret(Deno.env.get('CRON_SECRET'));
+  const webhookSecret = cleanSecret(Deno.env.get('WEBHOOK_SECRET'));
+  if (!cronSecret && !webhookSecret) {
+    return new Response(JSON.stringify({ ok: false, error: 'Missing server secret configuration' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const authHeader = req.headers.get('authorization') || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const providedWebhookSecret = (req.headers.get('x-webhook-secret') || '').trim();
+
+  const validCron = Boolean(cronSecret && bearerToken && timingSafeEqual(bearerToken, cronSecret));
+  const validWebhook = Boolean(
+    webhookSecret && providedWebhookSecret && timingSafeEqual(providedWebhookSecret, webhookSecret)
+  );
+  if (!validCron && !validWebhook) {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const resendKey = (Deno.env.get('RESEND_API_KEY') || '').trim().replace(/^["']|["']$/g, '');
-  const fromEmail = (
-    Deno.env.get('NEWSLETTER_FROM_EMAIL') || 'Boundry <brief@boundry.space>'
-  )
-    .trim()
-    .replace(/^["']|["']$/g, '');
+  const resendKey = cleanSecret(Deno.env.get('RESEND_API_KEY'));
+  const fromEmail = cleanSecret(Deno.env.get('NEWSLETTER_FROM_EMAIL')) || 'Boundry <brief@boundry.space>';
   if (!resendKey) {
     return new Response(JSON.stringify({ ok: false, error: 'Missing RESEND_API_KEY' }), {
       status: 500,
