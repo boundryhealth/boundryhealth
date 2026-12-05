@@ -416,7 +416,7 @@ export function isUkLocation(locationText: string): boolean {
     return false;
   }
 
-  return /(united kingdom|\buk\b|great britain|england|scotland|wales|northern ireland|london|cambridge|oxford|stevenage|manchester|alderley|macclesfield|chester|edinburgh|dundee|glasgow|birmingham|nottingham|bristol|bath|leeds|bradford|sheffield|cardiff|belfast|craigavon|reading|slough|abingdon|harwell|liverpool|southampton|cornwall|truro|plymouth|exeter|norwich|newcastle|durham|hartlepool|wolverhampton|flintshire)/i.test(
+  return /(united kingdom|\buk\b|great britain|england|scotland|wales|northern ireland|london|cambridge|cambridgeshire|babraham|granta park|chesterford|royston|oxford|oxfordshire|milton park|didcot|abingdon|harwell|stevenage|hertfordshire|welwyn|hatfield|manchester|alderley|macclesfield|cheshire|chester|edinburgh|roslin|midlothian|dundee|glasgow|aberdeen|birmingham|nottingham|bristol|bath|leeds|bradford|sheffield|york|cardiff|belfast|craigavon|reading|slough|bracknell|maidenhead|guildford|liverpool|southampton|cornwall|truro|plymouth|exeter|norwich|newcastle|durham|hartlepool|wolverhampton|flintshire)/i.test(
     l
   );
 }
@@ -463,7 +463,7 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
   }
 
   // Require positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
-  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research engineer|research fellow|phd|(?:industrial placement|year in industry|graduate|trainee|\bstp\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech))/i.test(
+  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research engineer|research fellow|phd|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
     full
   );
 }
@@ -515,12 +515,12 @@ export function classifyRoleFamily(title: string, desc: string): RoleFamily {
   return 'Med Chem & DMPK';
 }
 
-function classifySeniority(title: string, desc = ''): SeniorityLevel {
+export function classifySeniority(title: string, desc = ''): SeniorityLevel {
   const t = decodeHtmlEntities(title).toLowerCase();
   const d = decodeHtmlEntities(desc).toLowerCase();
   if (/(director|principal|head of|\bvp\b|chief)/i.test(t)) return 'Principal / Director';
   if (
-    /(graduate|grad scheme|\bgrad\b|industrial placement|year in industry|placement student|\bplacement\b|sandwich|intern|internship|trainee|apprentice|early career|entry[- ]level|\bjunior\b)/i.test(
+    /(\bgraduate\b|grad scheme|\bgrad\b|undergraduate|industrial placement|year in industry|placement student|\bplacement\b|\bsandwich\b|\bintern\b|\binterns\b|\binternship\b|\btrainee\b|\bapprentice\b|\bapprenticeship\b|early career|entry[- ]level|\bjunior\b)/i.test(
       t
     ) ||
     /(12[- ]month industrial placement|year in industry|graduate scheme|graduate programme|summer internship|scientist training programme)/i.test(
