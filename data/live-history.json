@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T20:11:05.962Z",
+  "generatedAt": "2026-12-05T20:23:21.978Z",
   "retentionDays": 365,
   "days": [
     {
@@ -1862,7 +1862,7 @@
     {
       "date": "2026-12-05",
       "totalRoles": 292,
-      "entryRoles": 28,
+      "entryRoles": 27,
       "disclosedPayCount": 87,
       "medianSalaryGbp": 44700,
       "cells": [
@@ -1904,7 +1904,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 80000,
-          "meanDaysOpen": 23.9
+          "meanDaysOpen": 23.4
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -1914,14 +1914,14 @@
           "entryRoles": 2,
           "disclosedPayCount": 5,
           "medianSalaryGbp": 43192,
-          "meanDaysOpen": 17.9
+          "meanDaysOpen": 18
         },
         {
           "roleFamily": "Med Chem & DMPK",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
           "openRoles": 16,
-          "entryRoles": 5,
+          "entryRoles": 4,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 36094,
           "meanDaysOpen": 15.6
