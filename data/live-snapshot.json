@@ -1,39 +1,39 @@
 {
-  "lastSyncAt": "2026-12-06T13:55:03.229Z",
+  "lastSyncAt": "2026-12-06T14:05:17.583Z",
   "nextScheduledSyncAt": "2026-12-07T06:05:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-06T13:54:58.597Z",
+      "lastSyncedAt": "2026-12-06T14:05:10.104Z",
       "recordsFetched": 26,
       "note": "Synced 26 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-06T13:54:58.598Z",
+      "lastSyncedAt": "2026-12-06T14:05:10.106Z",
       "recordsFetched": 35,
       "note": "Merged 35 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
-      "status": "live",
+      "status": "cached",
       "lastSyncedAt": "2026-12-06T13:54:58.600Z",
-      "recordsFetched": 118,
-      "note": "Merged 118 live UK openings from Jooble UK."
+      "recordsFetched": 106,
+      "note": "Reusing 106 Jooble UK roles synced within 18h to protect daily API quota."
     },
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-12-06T13:54:58.602Z",
+      "lastSyncedAt": "2026-12-06T14:05:10.108Z",
       "recordsFetched": 211,
       "note": "Merged 211 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-12-06T13:54:58.603Z",
+      "lastSyncedAt": "2026-12-06T14:05:10.109Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
@@ -41,8 +41,8 @@
       "source": "LinkedIn Jobs UK (Apify)",
       "status": "cached",
       "lastSyncedAt": "2026-12-05T22:34:02.461Z",
-      "recordsFetched": 30,
-      "note": "Reusing 30 LinkedIn UK jobs (72h cooldown to stay inside Apify $5/mo credit)."
+      "recordsFetched": 28,
+      "note": "Reusing 28 LinkedIn UK jobs (72h cooldown to stay inside Apify $5/mo credit)."
     },
     {
       "source": "Google Jobs UK / LinkedIn Index (SerpAPI)",
@@ -63,8 +63,8 @@
     },
     {
       "provider": "Jooble UK Life Science API",
-      "callsThisMonth": 8,
-      "callsTotal": 8,
+      "callsThisMonth": 0,
+      "callsTotal": 0,
       "quotaLimit": "Free tier (~100–500 calls/day)",
       "guardNote": "6 queries × 1 page daily via Supabase jooble-proxy (18h cooldown + 429 guard)",
       "riskLevel": "watch"
@@ -889,6 +889,27 @@
       "summary": "We are looking for an enthusiastic, self-motivated Clinical Trials Administrator to join Research and Innovation (R&I) at Manchester University NHS Fo..."
     },
     {
+      "id": "NHS-5756268",
+      "title": "Lead Clinical Trials Technician",
+      "employer": "Great Ormond Street Hospital for Children NHS Foundation Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Senior",
+      "salaryMinGbp": 58133,
+      "salaryMaxGbp": 65261,
+      "daysOpen": 9,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9271-26-00013",
+      "summary": "Exciting Leadership Opportunity in the Pharmacy Clinical Trial ServiceWe are pleased to offer an exceptional opportunity for an experienced and motiva..."
+    },
+    {
       "id": "NHS-5747421",
       "title": "Clinical Trial Research Nurse",
       "employer": "Barts Health NHS Trust",
@@ -910,25 +931,25 @@
       "summary": "An exciting opportunity has arisen for a Clinical Trial Research Nurse in the Urology team as part of the Cancer Research Delivery Group (CRDG) at St...."
     },
     {
-      "id": "NHS-5756268",
-      "title": "Lead Clinical Trials Technician",
-      "employer": "Great Ormond Street Hospital for Children NHS Foundation Trust",
+      "id": "NHS-5760551",
+      "title": "Clinical Trial Research Practitioner",
+      "employer": "Imperial College London",
       "clusterId": "london",
       "clusterName": "London",
       "roleFamily": "Clinical Trials & Ops",
       "subSector": "Research Inst.",
-      "seniority": "Senior",
-      "salaryMinGbp": 58133,
-      "salaryMaxGbp": 65261,
-      "daysOpen": 9,
+      "seniority": "Mid",
+      "salaryMinGbp": 39959,
+      "salaryMaxGbp": 39959,
+      "daysOpen": 6,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "clinical trial"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9271-26-00013",
-      "summary": "Exciting Leadership Opportunity in the Pharmacy Clinical Trial ServiceWe are pleased to offer an exceptional opportunity for an experienced and motiva..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/N0047-26-00002",
+      "summary": "Support the delivery of an important critical care clinical trial by following up patients and families after an ICU stay. You will play a key role in..."
     },
     {
       "id": "NHS-5735698",
@@ -971,27 +992,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9180-26-00039",
       "summary": "We are seeking a Clinical Trials Monitor to join the Cambridge Clinical Trials Unit (CCTU) Regulatory Team. The Clinical Trials Monitor will have resp..."
-    },
-    {
-      "id": "NHS-5760551",
-      "title": "Clinical Trial Research Practitioner",
-      "employer": "Imperial College London",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 39959,
-      "salaryMaxGbp": 39959,
-      "daysOpen": 6,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "clinical trial"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/N0047-26-00002",
-      "summary": "Support the delivery of an important critical care clinical trial by following up patients and families after an ICU stay. You will play a key role in..."
     },
     {
       "id": "NHS-5768215",
@@ -1288,25 +1288,25 @@
       "summary": "The post holder will lead on the development of initiatives and co-ordinate a team of research nurses and clinical trials assistants to provide a comp..."
     },
     {
-      "id": "NHS-5744491",
-      "title": "Clinical Research Nurse",
-      "employer": "Oxford Health NHS Trust",
-      "clusterId": "oxford",
-      "clusterName": "Oxford",
+      "id": "NHS-5768622",
+      "title": "Research Nurse",
+      "employer": "South Tyneside and Sunderland NHS Foundation Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
       "roleFamily": "Clinical Trials & Ops",
       "subSector": "Research Inst.",
       "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 13,
+      "salaryMinGbp": 39959,
+      "salaryMaxGbp": 48117,
+      "daysOpen": 3,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "research nurse"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9267-26-00043",
-      "summary": "Would you like to help and contribute to the treatments of the future at theNIHR Clinical Research Facility: Oxford Health ? As a Band 5 Research Nurs..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9155-CRNM-1226-14",
+      "summary": "We are looking for Research Nurse to support and deliver clinical research mainly within stroke. The individual should be highly motivated, enthusiast..."
     },
     {
       "id": "NHS-5755558",
@@ -4438,27 +4438,6 @@
       "summary": "Build a future-proof career in Data & AI – starting today. Artificial Intelligence runs on data — and businesses are crying out for professionals who can collect, analyse, and interpret it. Looking for a career change? W"
     },
     {
-      "id": "REED-57641306",
-      "title": "Commercial Graduate Scheme",
-      "employer": "Pareto",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "CRO / CDMO",
-      "seniority": "Junior",
-      "salaryMinGbp": 42000,
-      "salaryMaxGbp": 42000,
-      "daysOpen": 5,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "graduate scientist"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/commercial-graduate-scheme/57641306",
-      "summary": "Job Title: Commercial Associate Graduate Scheme - Dutch Speaker Sector: Tech Today, our client partners with thousands of companies across the UK and Europe. With yearly growth of 40%, they're a thoroughly exciting propo"
-    },
-    {
       "id": "REED-57630136",
       "title": "Graduate Commercial Programme",
       "employer": "Pareto",
@@ -4478,6 +4457,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/graduate-commercial-programme/57630136",
       "summary": "Graduate Commercial Careers Programme Tired of generic graduate schemes? We believe in facts that truly matter for your career. Many students graduate without a clear career path , but the market is brimming with fantast"
+    },
+    {
+      "id": "REED-57641306",
+      "title": "Commercial Graduate Scheme",
+      "employer": "Pareto",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "CRO / CDMO",
+      "seniority": "Junior",
+      "salaryMinGbp": 42000,
+      "salaryMaxGbp": 42000,
+      "daysOpen": 5,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "graduate scientist"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/commercial-graduate-scheme/57641306",
+      "summary": "Job Title: Commercial Associate Graduate Scheme - Dutch Speaker Sector: Tech Today, our client partners with thousands of companies across the UK and Europe. With yearly growth of 40%, they're a thoroughly exciting propo"
     },
     {
       "id": "REED-57545140",
@@ -5467,27 +5467,6 @@
       "summary": "Production Technician Salary 35,000 per year Thorpe Arch, Wetherby Full Time Do you have a degree in Biology, Microbiology or Molecular Biology, or experience in a similar Production Technician role? Do you have at least"
     },
     {
-      "id": "REED-57650874",
-      "title": "Senior Scientist",
-      "employer": "Science & Technology Recruitment",
-      "clusterId": "alderley",
-      "clusterName": "Alderley Park & Cheshire",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Biotech",
-      "seniority": "Senior",
-      "salaryMinGbp": 33000,
-      "salaryMaxGbp": 40000,
-      "daysOpen": 3,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "molecular biology"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/senior-scientist/57650874",
-      "summary": "An opportunity has arisen for an experienced Senior Scientist to join a multidisciplinary team. The successful applicant will have strong laboratory research experience, along with proven team leadership skills. Qualific"
-    },
-    {
       "id": "REED-57606530",
       "title": "Senior Scientist",
       "employer": "Hyper Recruitment Solutions Ltd",
@@ -5507,6 +5486,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/senior-scientist/57606530",
       "summary": "ROLE OVERVIEW We are currently looking for a Scientist to join a leading Contract Research Organisation specializing in drug discovery support within their Protein Science, Biophysics, and Structural Biology department. "
+    },
+    {
+      "id": "REED-57650874",
+      "title": "Senior Scientist",
+      "employer": "Science & Technology Recruitment",
+      "clusterId": "alderley",
+      "clusterName": "Alderley Park & Cheshire",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": 33000,
+      "salaryMaxGbp": 40000,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "molecular biology"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/senior-scientist/57650874",
+      "summary": "An opportunity has arisen for an experienced Senior Scientist to join a multidisciplinary team. The successful applicant will have strong laboratory research experience, along with proven team leadership skills. Qualific"
     },
     {
       "id": "REED-57544598",

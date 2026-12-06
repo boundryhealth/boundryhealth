@@ -1,7 +1,7 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
 cambridge,Cambridge,East of England,16,10,144500,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
 london,London,Greater London,94,17,59088,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
-oxford,Oxford,South East,11,5,47500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
+oxford,Oxford,South East,10,4,52920,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
 stevenage,Stevenage,East of England,12,2,73279,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
 alderley,Alderley Park & Cheshire,North West,3,2,40250,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
 edinburgh,Edinburgh,Scotland,6,1,45000,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
@@ -15,4 +15,4 @@ glasgow,Glasgow,Scotland,5,0,,Thermo Fisher Inchinnan; BioClavis; Precision Medi
 leeds,Leeds & Bradford,Yorkshire,6,0,,DePuy Synthes (J&J); Tissue Regenix; LabCorp Leeds
 belfast,Belfast & Craigavon,Northern Ireland,2,0,,Almac Group; Randox Laboratories; Fusion Antibodies
 cardiff,Cardiff,Wales,6,4,36094,CatSci; Simbec-Orion; PCI Pharma Services
-unspecified,Unspecified UK / Remote,UK-wide,92,19,39000,National / Remote
+unspecified,Unspecified UK / Remote,UK-wide,93,20,39500,National / Remote
