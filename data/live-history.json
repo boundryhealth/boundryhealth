@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T14:05:17.687Z",
+  "generatedAt": "2026-12-06T14:06:27.610Z",
   "retentionDays": 365,
   "days": [
     {
@@ -2649,11 +2649,11 @@
           "roleFamily": "Clinical Trials & Ops",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
-          "openRoles": 13,
+          "openRoles": 12,
           "entryRoles": 0,
-          "disclosedPayCount": 4,
-          "medianSalaryGbp": 43192,
-          "meanDaysOpen": 9.1
+          "disclosedPayCount": 3,
+          "medianSalaryGbp": 34500,
+          "meanDaysOpen": 9.6
         },
         {
           "roleFamily": "Regulatory & QA",
@@ -3104,6 +3104,16 @@
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
           "meanDaysOpen": 44
+        },
+        {
+          "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "oxford",
+          "clusterName": "Oxford",
+          "openRoles": 1,
+          "entryRoles": 0,
+          "disclosedPayCount": 1,
+          "medianSalaryGbp": 35558,
+          "meanDaysOpen": 13
         },
         {
           "roleFamily": "Clinical Trials & Ops",
