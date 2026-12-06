@@ -91,7 +91,7 @@ const PROVIDER_META: {
     key: 'apify',
     provider: 'LinkedIn Jobs UK (Apify)',
     quotaLimit: '$5/mo free credit ($0.0015/job)',
-    guardNote: '6 UK queries (max 60 items / $0.12 hard cap, CI-only) every 72h (~$0.90/mo)',
+    guardNote: '6 UK queries × 5 bio/pharma industries (max 75 items / $0.12 cap, CI-only) every 72h',
     riskLevel: 'watch',
   },
   {
@@ -478,7 +478,7 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
     return false;
   }
   if (
-    /(clinical negligence|solicitor|paralegal|legal counsel|corporate transactions|finance graduate|finance business partner|finance service centre|accountant|van driver|delivery driver|hgv|pipe fitter|welder|servicenow|media strategy|job evaluation|reward specialist|expert witness|talent attraction|recruitment consultant|business manager - life sciences recruitment|construction)/i.test(
+    /(clinical negligence|solicitor|paralegal|legal counsel|corporate transactions|finance graduate|finance business partner|finance service centre|accountant|van driver|delivery driver|hgv|pipe fitter|welder|servicenow|media strategy|job evaluation|reward specialist|expert witness|talent attraction|recruitment consultant|business manager - life sciences recruitment|construction|geophysic|seismic|cryosphere|glaciolog|oceanograph|climate model|water quality|civil engineer|structural engineer|embodied ai|large geometry|semiconductor|autonomous driving|autonomous vehicle|quantum computing|robotics hardware|aerospace|telecommunications|oil and gas|petroleum|mining|environmental scientist|ecologist)/i.test(
       full
     )
   ) {
@@ -493,10 +493,23 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
     return false;
   }
 
-  // Require positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
-  return /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|ml research|research scientist|research assistant|research engineer|research fellow|phd|studentship|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
-    full
-  );
+  // Strong positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
+  const hasExplicitLifeScienceSignal =
+    /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|autoimmune|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|neuroscien|proteomic|metabolomic|crispr|single[- ]cell|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
+      full
+    );
+  if (hasExplicitLifeScienceSignal) return true;
+
+  // Generic academic/research roles require a supporting bio/pharma/clinical/chemistry context
+  const hasGenericResearchRole =
+    /(ml research|research scientist|research assistant|research engineer|research fellow|phd|studentship|postdoc)/i.test(
+      full
+    );
+  const hasLifeScienceContext =
+    /(biolog|bio|pharma|chem|genom|clinic|medtech|diagnost|therapeut|drug|disease|cancer|immun|cell|gene|assay|nhs|health|hospital|lab|life|wet[- ]lab|bioprocess|regulatory|toxicolog|microbiolog|pathology|neuroscien|isomorphic|owkin|latent|basecamp|healx)/i.test(
+      full
+    );
+  return hasGenericResearchRole && hasLifeScienceContext;
 }
 
 export function classifyRoleFamily(title: string, desc: string): RoleFamily {
@@ -1610,13 +1623,15 @@ async function fetchApifyLinkedInJobs(
   // Record attempt timestamp immediately before invoking Apify so retries/restarts never double-bill
   recordProviderAttempt('apify');
 
+  // Lock LinkedIn search to UK life-science/biotech/pharma/CRO/diagnostic industries so every paid item counts
+  const lifeScienceIndustryIds = ['12', '15', '2069', '17', '70'];
   const queries = [
-    'research scientist',
-    'bioinformatics scientist',
-    'regulatory affairs',
+    'scientist',
+    'clinical',
+    'regulatory',
     'medical affairs',
-    'graduate scientist',
-    'industrial placement',
+    'graduate',
+    'placement',
   ];
 
   const jobs: JobVacancy[] = [];
@@ -1628,7 +1643,7 @@ async function fetchApifyLinkedInJobs(
   try {
     // Use /runs?waitForFinish=160 so even a partial run returns defaultDatasetId instead of discarding scraped jobs
     const runUrl =
-      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=60&maxTotalChargeUsd=0.12';
+      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=75&maxTotalChargeUsd=0.12';
     callsMade += 1;
     const runRes = await fetchWithTimeout(
       runUrl,
@@ -1642,8 +1657,9 @@ async function fetchApifyLinkedInJobs(
         body: JSON.stringify({
           titles: queries,
           locations: ['United Kingdom'],
+          industry: lifeScienceIndustryIds,
           publishedAt: 'r2592000',
-          rows: 10,
+          rows: 12,
           companyProfile: false,
           enrichCompany: false,
         }),
@@ -1660,7 +1676,7 @@ async function fetchApifyLinkedInJobs(
 
       if (datasetId) {
         const itemsRes = await fetchWithTimeout(
-          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=60`,
+          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=75`,
           {
             headers: {
               Authorization: `Bearer ${apifyToken}`,
@@ -2015,16 +2031,48 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       ...googleJobsResult.jobs,
     ];
 
-    // Deduplicate cross-board overlaps while preserving source priority (Direct ATS > NHS Jobs > Jooble > Reed > Adzuna > LinkedIn Apify > Google)
+    // Deduplicate cross-board & same-board overlaps while preserving source priority:
+    // Direct ATS > NHS Jobs > Jooble > Reed > Adzuna > LinkedIn Apify > Google Jobs
+    const normalizeTitleKey = (title: string) =>
+      decodeHtmlEntities(title)
+        .toLowerCase()
+        .replace(/[–—]/g, '-')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+    const normalizeEmployerKey = (employer: string) => {
+      const clean = decodeHtmlEntities(employer)
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(
+          /\b(plc|ltd|limited|llc|inc|incorporated|corp|corporation|gmbh|ag|sa|bv|co|group|holdings|uk|europe|international|pharmaceuticals|pharmaceutical|pharma|therapeutics|biosciences|sciences|nhs foundation trust|nhs trust|foundation trust|trust)\b/g,
+          ' '
+        )
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      return clean || employer.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    };
+
+    const canonicalApplyUrl = (raw?: string) => {
+      if (!raw) return '';
+      try {
+        const u = new URL(raw);
+        if (u.pathname.length <= 8) return '';
+        return `${u.hostname.replace(/^www\./, '').toLowerCase()}${u.pathname.replace(/\/+$/, '')}`;
+      } catch {
+        return '';
+      }
+    };
+
     const seenRoleKeys = new Set<string>();
+    const seenUrls = new Set<string>();
     const dedupedLiveJobs: JobVacancy[] = [];
     for (const job of rawLiveJobs) {
-      const key = `${job.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}::${job.employer
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, ' ')
-        .trim()}`;
-      if (seenRoleKeys.has(key)) continue;
-      seenRoleKeys.add(key);
+      const roleKey = `${normalizeTitleKey(job.title)}::${normalizeEmployerKey(job.employer)}`;
+      const urlKey = canonicalApplyUrl(job.applyUrl);
+      if (seenRoleKeys.has(roleKey) || (urlKey && seenUrls.has(urlKey))) continue;
+      seenRoleKeys.add(roleKey);
+      if (urlKey) seenUrls.add(urlKey);
       dedupedLiveJobs.push(job);
     }
 

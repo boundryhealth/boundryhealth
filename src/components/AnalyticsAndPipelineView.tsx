@@ -116,7 +116,9 @@ on:
   push:
     branches:
       - main
-  # Daily 06:05 GMT syncs triggered by Supabase pg_cron -> trigger-daily-sync -> workflow_dispatch
+  # Primary 06:05 GMT trigger via Supabase pg_cron -> trigger-daily-sync; GitHub schedule acts as backup
+  schedule:
+    - cron: '15 6 * * *'
   workflow_dispatch:
 
 permissions:
