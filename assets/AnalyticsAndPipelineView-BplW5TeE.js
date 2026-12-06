@@ -1,9 +1,11 @@
-import{S as e,_ as t,b as n,c as r,h as i,l as a,m as o,p as s,s as c,t as l,v as u,x as d,y as f}from"./index-C6sgTeuZ.js";var p=n(`circle-x`,[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}],[`path`,{d:`m15 9-6 6`,key:`1uzhvr`}],[`path`,{d:`m9 9 6 6`,key:`z0biqf`}]]),m=n(`copy`,[[`rect`,{width:`14`,height:`14`,x:`8`,y:`8`,rx:`2`,ry:`2`,key:`17jyea`}],[`path`,{d:`M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2`,key:`zix9uf`}]]),h=n(`lock`,[[`rect`,{width:`18`,height:`11`,x:`3`,y:`11`,rx:`2`,ry:`2`,key:`1w4ew1`}],[`path`,{d:`M7 11V7a5 5 0 0 1 10 0v4`,key:`fwvmzm`}]]),g=n(`refresh-cw`,[[`path`,{d:`M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8`,key:`v9h5vc`}],[`path`,{d:`M21 3v5h-5`,key:`1q7to0`}],[`path`,{d:`M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16`,key:`3uifl3`}],[`path`,{d:`M8 16H3v5`,key:`1cv678`}]]),_=e(d(),1),v=c(),ee=[`Bioinformatics & AI`,`Bioprocess & CGT`,`Clinical Trials & Ops`,`Regulatory & QA`,`Med Chem & DMPK`,`Medical Affairs & HEOR`,`MedTech & Diagnostics`],y=o,b=`name: Daily UK Life Science Data Sync
+import{S as e,_ as t,b as n,c as r,h as i,l as a,m as o,p as s,s as c,t as l,v as u,x as d,y as f}from"./index-C2--6CAd.js";var p=n(`circle-x`,[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}],[`path`,{d:`m15 9-6 6`,key:`1uzhvr`}],[`path`,{d:`m9 9 6 6`,key:`z0biqf`}]]),m=n(`copy`,[[`rect`,{width:`14`,height:`14`,x:`8`,y:`8`,rx:`2`,ry:`2`,key:`17jyea`}],[`path`,{d:`M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2`,key:`zix9uf`}]]),h=n(`lock`,[[`rect`,{width:`18`,height:`11`,x:`3`,y:`11`,rx:`2`,ry:`2`,key:`1w4ew1`}],[`path`,{d:`M7 11V7a5 5 0 0 1 10 0v4`,key:`fwvmzm`}]]),g=n(`refresh-cw`,[[`path`,{d:`M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8`,key:`v9h5vc`}],[`path`,{d:`M21 3v5h-5`,key:`1q7to0`}],[`path`,{d:`M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16`,key:`3uifl3`}],[`path`,{d:`M8 16H3v5`,key:`1cv678`}]]),_=e(d(),1),v=c(),ee=[`Bioinformatics & AI`,`Bioprocess & CGT`,`Clinical Trials & Ops`,`Regulatory & QA`,`Med Chem & DMPK`,`Medical Affairs & HEOR`,`MedTech & Diagnostics`],y=o,b=`name: Daily UK Life Science Data Sync
 on:
   push:
     branches:
       - main
-  # Daily 06:05 GMT syncs triggered by Supabase pg_cron -> trigger-daily-sync -> workflow_dispatch
+  # Primary 06:05 GMT trigger via Supabase pg_cron -> trigger-daily-sync; GitHub schedule acts as backup
+  schedule:
+    - cron: '15 6 * * *'
   workflow_dispatch:
 
 permissions:
