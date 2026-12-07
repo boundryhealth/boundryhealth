@@ -1,12 +1,12 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
 cambridge,Cambridge,East of England,16,10,144500,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
 london,London,Greater London,98,17,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
-oxford,Oxford,South East,12,6,44000,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
+oxford,Oxford,South East,11,5,47500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
 stevenage,Stevenage,East of England,13,3,35558,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
 alderley,Alderley Park & Cheshire,North West,4,3,36500,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
 edinburgh,Edinburgh,Scotland,11,2,37400,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
 manchester,Manchester,North West,22,6,57045,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
-reading,Reading & Thames Valley,South East,23,1,35000,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
+reading,Reading & Thames Valley,South East,24,1,35000,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
 dundee,Dundee,Scotland,0,0,,Recursion / Exscientia UK; Ubiquigent; Concept Life Sciences; Cellexus
 nottingham,Nottingham,East Midlands,7,2,52791,Sygnature Discovery; Quotient Sciences; Source BioScience
 birmingham,Birmingham,West Midlands,6,2,40136,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
