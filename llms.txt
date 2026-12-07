@@ -1,41 +1,41 @@
 # Boundry (boundry.space)
 
-> Boundry UK: UK life science jobs, cluster salaries and hiring forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
+> Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 06/12/2026, 14:06 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
-Total active UK life science vacancies in snapshot: 306
-Disclosed salary median (live sample n=70): £49,250
+Last synced: 07/12/2026, 01:00 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Total active UK life science vacancies in snapshot: 338
+Disclosed salary median (live sample n=85): £44,038
 
 ## Core Pages
-- [Cluster Map](https://boundry.space/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
-- [Market Forecast](https://boundry.space/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and cited primary UK sources.
+- [Cluster Map](https://boundry.space/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
+- [Market Forecast](https://boundry.space/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and sub-sector growth forecast.
 - [Scope & Method](https://boundry.space/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
 - [Privacy & UK GDPR](https://boundry.space/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
 
 ## Programmatic Cluster, Role & Salary Pages (>= 5 postings)
 - [Cambridge (16 roles)](https://boundry.space/clusters/cambridge)
-- [London (94 roles)](https://boundry.space/clusters/london)
-- [Oxford (11 roles)](https://boundry.space/clusters/oxford)
-- [Stevenage (12 roles)](https://boundry.space/clusters/stevenage)
-- [Edinburgh (6 roles)](https://boundry.space/clusters/edinburgh)
-- [Manchester (15 roles)](https://boundry.space/clusters/manchester)
-- [Reading & Thames Valley (18 roles)](https://boundry.space/clusters/reading)
+- [London (98 roles)](https://boundry.space/clusters/london)
+- [Oxford (12 roles)](https://boundry.space/clusters/oxford)
+- [Stevenage (13 roles)](https://boundry.space/clusters/stevenage)
+- [Edinburgh (11 roles)](https://boundry.space/clusters/edinburgh)
+- [Manchester (22 roles)](https://boundry.space/clusters/manchester)
+- [Reading & Thames Valley (23 roles)](https://boundry.space/clusters/reading)
 - [Nottingham (7 roles)](https://boundry.space/clusters/nottingham)
 - [Birmingham (6 roles)](https://boundry.space/clusters/birmingham)
-- [Bristol & Bath (7 roles)](https://boundry.space/clusters/bristol)
-- [Glasgow (5 roles)](https://boundry.space/clusters/glasgow)
-- [Leeds & Bradford (6 roles)](https://boundry.space/clusters/leeds)
-- [Cardiff (6 roles)](https://boundry.space/clusters/cardiff)
-- [Bioinformatics & AI (61 roles)](https://boundry.space/roles/bioinformatics-ai)
+- [Bristol & Bath (10 roles)](https://boundry.space/clusters/bristol)
+- [Glasgow (6 roles)](https://boundry.space/clusters/glasgow)
+- [Leeds & Bradford (8 roles)](https://boundry.space/clusters/leeds)
+- [Cardiff (7 roles)](https://boundry.space/clusters/cardiff)
+- [Bioinformatics & AI (60 roles)](https://boundry.space/roles/bioinformatics-ai)
 - [Bioprocess & CGT (8 roles)](https://boundry.space/roles/bioprocess-cgt)
-- [Clinical Trials & Ops (43 roles)](https://boundry.space/roles/clinical-trials-ops)
+- [Clinical Trials & Ops (52 roles)](https://boundry.space/roles/clinical-trials-ops)
 - [Regulatory & QA (28 roles)](https://boundry.space/roles/regulatory-qa)
-- [Med Chem & DMPK (88 roles)](https://boundry.space/roles/med-chem-dmpk)
+- [Med Chem & DMPK (112 roles)](https://boundry.space/roles/med-chem-dmpk)
 - [Medical Affairs & HEOR (9 roles)](https://boundry.space/roles/medical-affairs-heor)
 - [MedTech & Diagnostics (69 roles)](https://boundry.space/roles/medtech-diagnostics)
-- [Under £35,000 (6 roles)](https://boundry.space/salaries/entry-level-under-35k)
-- [£35,000 – £55,000 (36 roles)](https://boundry.space/salaries/mid-35k-to-55k)
-- [£55,000+ (28 roles)](https://boundry.space/salaries/senior-55k-plus)
+- [Under £35,000 (16 roles)](https://boundry.space/salaries/entry-level-under-35k)
+- [£35,000 – £55,000 (40 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [£55,000+ (29 roles)](https://boundry.space/salaries/senior-55k-plus)
 
 ## Public Open Data Downloads
 - [UK Clusters Summary CSV](https://boundry.space/data/uk-life-science-clusters.csv)
