@@ -411,7 +411,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               : 'UK Life Science Job Cluster Map'}
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Live sample of UK lab, clinical, computational, regulatory, graduate &amp; placement openings from tracked employers and authorised feeds across 16 hubs — not the entire UK market.
+            Live sample of UK lab, clinical, computational, regulatory, graduate &amp; placement openings from tracked employers and authorised feeds across 16 hubs — not the entire UK market
           </p>
           <p
             className="mt-1 text-xs font-mono text-[#78756E]"
@@ -707,7 +707,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               <button
                 type="button"
                 onClick={toggleStarterGraduate}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedSeniority === 'Junior'
                     ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
                     : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
@@ -718,7 +718,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               <button
                 type="button"
                 onClick={toggleStarterVisa}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   visaOnly
                     ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
                     : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
@@ -729,7 +729,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               <button
                 type="button"
                 onClick={toggleStarterHighPay}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   minSalaryGbp === 45000
                     ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
                     : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
@@ -740,7 +740,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               <button
                 type="button"
                 onClick={toggleStarterBioinformatics}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedRoleFamily === 'Bioinformatics & AI'
                     ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
                     : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
@@ -906,11 +906,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                   </div>
                 ) : (
                   <div className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-xs text-[#57544D] flex items-center justify-between gap-3">
-                    <span>No roles match the active filters in this hub.</span>
+                    <span>No roles match the active filters in this hub</span>
                     <button
                       type="button"
                       onClick={resetAllFilters}
-                      className="text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer shrink-0"
+                      className="text-xs font-medium text-[#1E40AF] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] rounded cursor-pointer shrink-0"
                     >
                       Reset filters
                     </button>
@@ -1235,7 +1235,6 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               .filter((a) => a.vacancyCount === 0)
               .map((a) => a.cluster.name)
               .join(', ')}
-            .
           </p>
         )}
 

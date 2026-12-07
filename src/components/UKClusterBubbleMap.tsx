@@ -508,7 +508,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <button
             type="button"
             onClick={() => onMetricModeChange('vacancies')}
-            className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               metricMode === 'vacancies'
                 ? 'bg-white text-[#1C1B18]'
                 : 'text-[#57544D] hover:text-[#1C1B18]'
@@ -519,7 +519,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <button
             type="button"
             onClick={() => onMetricModeChange('labSpace')}
-            className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               metricMode === 'labSpace'
                 ? 'bg-white text-[#1C1B18]'
                 : 'text-[#57544D] hover:text-[#1C1B18]'
@@ -530,7 +530,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <button
             type="button"
             onClick={() => onMetricModeChange('medianSalary')}
-            className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               metricMode === 'medianSalary'
                 ? 'bg-white text-[#1C1B18]'
                 : 'text-[#57544D] hover:text-[#1C1B18]'
@@ -544,7 +544,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <button
             type="button"
             onClick={onToggleGoldenTriangleRing}
-            className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showGoldenTriangleRing
                 ? 'bg-[#EFF4FF] border-[#BFDBFE] text-[#1E40AF]'
                 : 'bg-white border-[#D6D3CB] text-[#57544D] hover:text-[#1C1B18]'
@@ -556,7 +556,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <button
             type="button"
             onClick={() => setShowSouthEastInset((v) => !v)}
-            className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showSouthEastInset
                 ? 'bg-white border-[#1C1B18] text-[#1C1B18]'
                 : 'bg-white border-[#D6D3CB] text-[#57544D] hover:text-[#1C1B18]'
@@ -571,7 +571,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
               onClick={handleZoomOut}
               disabled={zoom <= 1}
               aria-label="Zoom out map"
-              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-40 transition-colors cursor-pointer"
+              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1E40AF] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -583,7 +583,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
               onClick={handleZoomIn}
               disabled={zoom >= MAX_ZOOM}
               aria-label="Zoom in map"
-              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-40 transition-colors cursor-pointer"
+              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1E40AF] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -591,7 +591,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
               type="button"
               onClick={handleResetView}
               aria-label="Reset map view"
-              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] border-l border-[#E5E3DC] transition-colors cursor-pointer"
+              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] border-l border-[#E5E3DC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1E40AF] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -659,14 +659,23 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                 <g
                   key={agg.cluster.id}
                   transform={`translate(${cx}, ${cy})`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${agg.cluster.name}: ${agg.vacancyCount} roles`}
                   onClick={() => handleBubbleClick(agg.cluster.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleBubbleClick(agg.cluster.id);
+                    }
+                  }}
                   onMouseEnter={() => {
                     if (!isDraggingRef.current) setHoveredClusterId(agg.cluster.id);
                   }}
                   onMouseLeave={() => {
                     if (!isDraggingRef.current) setHoveredClusterId(null);
                   }}
-                  className="cursor-pointer"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1E40AF]"
                 >
                   {isSelected && (
                     <circle
@@ -769,7 +778,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                   type="button"
                   onClick={handleZoomToSouthEast}
                   title="Zoom main map into South East"
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium text-[#1E40AF] hover:bg-[#EFF4FF] rounded cursor-pointer"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium text-[#1E40AF] hover:bg-[#EFF4FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] rounded cursor-pointer"
                 >
                   <Maximize2 className="w-3 h-3" />
                   Zoom
@@ -778,7 +787,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                   type="button"
                   onClick={() => setShowSouthEastInset(false)}
                   aria-label="Close South East inset"
-                  className="p-0.5 text-[#57544D] hover:text-[#1C1B18] rounded cursor-pointer"
+                  className="p-0.5 text-[#57544D] hover:text-[#1C1B18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] rounded cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

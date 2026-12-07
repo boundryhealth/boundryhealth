@@ -103,7 +103,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             Scope, Methodology &amp; Live Takeaways
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            How Boundry UK collects, classifies, and updates UK life science jobs, cluster salaries, and market forecast data.
+            How Boundry UK collects, classifies, and updates UK life science jobs, cluster salaries, and market forecast data
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
       <div className="bg-white border border-[#E5E3DC] rounded-lg p-6 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#E5E3DC]">
           <h2 className="text-base font-semibold text-[#1C1B18]">
-            Main take-aways of the data
+            Main takeaways of the data
           </h2>
           <span className="text-xs font-mono tabular-nums text-[#78756E]">
             Live snapshot · {insights.total.toLocaleString('en-GB')} UK postings ({formattedSyncDateTime})
@@ -340,7 +340,7 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             Architecture of the pipeline
           </h2>
           <pre className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-[11px] sm:text-xs font-mono text-[#1C1B18] overflow-x-auto leading-relaxed">
-{`Direct UK Biotech ATS      15 public Greenhouse, Lever & Ashby boards (no key)
+{`Direct UK Biotech ATS      9 public Greenhouse, Lever & Ashby boards (no key)
 NHS Jobs UK · Reed UK      Official NHS Jobs XML API + Reed Science UK API
 LinkedIn (Apify) · Jooble  LinkedIn UK public listings (72h cap) + Jooble Partner API
 Google Jobs · Adzuna UK    SerpAPI Google Jobs (48h) + Adzuna UK (7-day test guard)

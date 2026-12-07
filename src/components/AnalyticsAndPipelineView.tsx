@@ -985,7 +985,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                             </span>
                             <div
                               style={{ height: `${heightPct}%` }}
-                              className={`w-full max-w-[52px] rounded-t transition-all ${
+                              className={`w-full max-w-[52px] rounded-t transition-colors ${
                                 isCurrentMonth
                                   ? 'bg-[#1E40AF]'
                                   : m.views > 0
@@ -1013,7 +1013,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                               {m.label.split(' ')[0]}
                               {isCurrentMonth ? ' · Now' : ''}
                             </div>
-                            <div className="font-mono text-[10px] text-[#78756E] tabular-nums">
+                            <div className="font-mono text-[11px] text-[#78756E] tabular-nums">
                               {m.uniqueVisitors > 0 ? `${m.uniqueVisitors} sess` : m.label.split(' ')[1]}
                             </div>
                           </div>
@@ -1057,7 +1057,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                             className="flex flex-col items-center justify-end h-full"
                           >
                             <span
-                              className={`mb-1 font-mono text-[10px] tabular-nums ${
+                              className={`mb-1 font-mono text-[11px] tabular-nums ${
                                 isToday ? 'font-semibold text-[#1E40AF]' : 'text-[#57544D]'
                               }`}
                             >
@@ -1065,7 +1065,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                             </span>
                             <div
                               style={{ height: `${heightPct}%` }}
-                              className={`w-full max-w-[32px] rounded-t transition-all ${
+                              className={`w-full max-w-[32px] rounded-t transition-colors ${
                                 isToday
                                   ? 'bg-[#1E40AF]'
                                   : d.views > 0
@@ -1085,7 +1085,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                       }}
                     >
                       {dailyBars.map((d) => (
-                        <div key={d.date} className="font-mono text-[10px] text-[#78756E] truncate">
+                        <div key={d.date} className="font-mono text-[11px] text-[#78756E] truncate">
                           {d.date.slice(5)}
                         </div>
                       ))}
@@ -1510,7 +1510,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                               >
                                 {histSeries.length <= 24 && (
                                   <span
-                                    className={`mb-1 font-mono text-[10px] tabular-nums ${
+                                    className={`mb-1 font-mono text-[11px] tabular-nums ${
                                       isLatest || isHovered
                                         ? 'font-semibold text-[#1E40AF]'
                                         : 'text-[#57544D]'

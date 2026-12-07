@@ -52,20 +52,19 @@ export const ConsentBanner: React.FC<ConsentBannerProps> = ({
           >
             Privacy &amp; Data Controller
           </a>
-          .
         </p>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleDecline}
-            className="px-3.5 py-2 text-xs font-medium border border-[#D6D3CB] rounded-md text-[#1C1B18] bg-white hover:bg-[#FAF9F6] whitespace-nowrap cursor-pointer"
+            className="px-3.5 py-2 text-xs font-medium border border-[#D6D3CB] rounded-md text-[#1C1B18] bg-white hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] whitespace-nowrap cursor-pointer"
           >
             Essential only
           </button>
           <button
             type="button"
             onClick={handleAccept}
-            className="px-3.5 py-2 text-xs font-medium rounded-md bg-[#1C1B18] text-white hover:bg-[#3E3C37] whitespace-nowrap cursor-pointer"
+            className="px-3.5 py-2 text-xs font-medium rounded-md bg-[#1C1B18] text-white hover:bg-[#3E3C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] whitespace-nowrap cursor-pointer"
           >
             Accept analytics
           </button>

@@ -24,7 +24,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           Privacy Policy &amp; UK GDPR Notice
         </h1>
         <p className="mt-1 text-sm text-[#57544D]">
-          Boundry UK (boundry.space) — UK life science jobs, cluster salaries and market forecast.
+          Boundry UK (boundry.space) — UK life science jobs, cluster salaries and market forecast
         </p>
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Info } from 'lucide-react';
 import {
   HIRING_TREND_SERIES,
@@ -13,20 +13,44 @@ import { formatLongGmtDate, formatGmtDateTime, isAnnualSalaryGbp } from '../util
 
 const InfoTip: React.FC<{ text: string; label: string }> = ({ text, label }) => {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
   return (
-    <span className="relative inline-flex items-center">
+    <span ref={rootRef} className="relative inline-flex items-center">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
+        aria-expanded={open}
         aria-label={label}
-        className="p-0.5 text-[#78756E] hover:text-[#1E40AF] transition-colors cursor-pointer"
+        className="p-0.5 rounded text-[#78756E] hover:text-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors cursor-pointer"
       >
         <Info className="w-3.5 h-3.5" />
       </button>
       {open && (
-        <span className="absolute left-0 top-6 z-30 w-64 p-2.5 bg-[#1C1B18] text-[#FAF9F6] text-[11px] font-normal leading-relaxed rounded-md border border-[#3E3C37]">
+        <span
+          role="tooltip"
+          className="absolute left-0 top-6 z-30 w-64 max-w-[calc(100vw-2rem)] p-2.5 bg-[#1C1B18] text-[#FAF9F6] text-[11px] font-normal leading-relaxed rounded-md border border-[#3E3C37]"
+        >
           {text}
         </span>
       )}
@@ -160,7 +184,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
             UK Life Science Market Forecast (2026–2035)
           </h1>
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Monthly-calibrated UK hiring index (2022–2026 baseline to 2035), Golden Triangle vs regional GBP salary bands (supporting n = {liveSalarySample.totalDisclosed} live disclosed postings), and skill shifts.
+            Monthly-calibrated UK hiring index (2022–2026 baseline to 2035), Golden Triangle vs regional GBP salary bands (supporting n = {liveSalarySample.totalDisclosed} live disclosed postings), and skill shifts
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <span className="text-xs font-mono text-[#78756E]">
@@ -258,7 +282,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                 />
               </h2>
               <p className="text-xs text-[#78756E]">
-                Click a discipline to highlight it; solid lines cover 2022–2026, dashed lines show 2027–2035 estimates.
+                Click a discipline to highlight it; solid lines cover 2022–2026, dashed lines show 2027–2035 estimates
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -269,7 +293,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                     key={s.key}
                     type="button"
                     onClick={() => setFocusedSeries(s.key)}
-                    className={`inline-flex items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] transition-colors cursor-pointer ${
                       isFocus
                         ? 'bg-[#EFF4FF] border-[#BFDBFE] text-[#1E3A8A]'
                         : 'bg-white border-[#D6D3CB] text-[#57544D] hover:text-[#1C1B18]'
@@ -441,7 +465,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
               </>
             ) : (
               <span className="text-[#78756E]">
-                Hover across the chart to inspect annual index values.
+                Hover across the chart to inspect annual index values
               </span>
             )}
           </div>
@@ -458,7 +482,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
               />
             </h2>
             <p className="text-xs text-[#78756E] mt-0.5">
-              Boundry estimate (2025–2026 seasonal model; select a quarter).
+              Boundry estimate (2025–2026 seasonal model; select a quarter)
             </p>
 
             <div className="mt-5 grid grid-cols-8 gap-2 items-end h-36 pt-4 border-b border-[#E5E3DC] pb-2">
@@ -471,10 +495,10 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                     key={q.quarter}
                     type="button"
                     onClick={() => setSelectedQuarterIdx(idx)}
-                    className="flex flex-col items-center justify-end h-full gap-1.5 group cursor-pointer"
+                    className="flex flex-col items-center justify-end h-full gap-1.5 group rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] cursor-pointer"
                     title={`${q.quarter}: Index ${q.totalIndex}`}
                   >
-                    <span className="text-[10px] font-mono tabular-nums text-[#78756E]">
+                    <span className="text-[11px] font-mono tabular-nums text-[#78756E]">
                       {q.totalIndex}
                     </span>
                     <div className="w-full flex-1 flex items-end">
@@ -488,7 +512,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
                       />
                     </div>
                     <span
-                      className={`text-[10px] font-mono leading-tight ${
+                      className={`text-[11px] font-mono leading-tight ${
                         isSelected ? 'text-[#1C1B18] font-semibold' : 'text-[#78756E]'
                       }`}
                     >
@@ -635,7 +659,7 @@ export const MarketForecastView: React.FC<MarketForecastViewProps> = ({
               />
             </h2>
             <p className="text-xs text-[#78756E]">
-              Boundry estimate: share of UK postings, modelled 10-year CAGR, and junior hiring share.
+              Boundry estimate: share of UK postings, modelled 10-year CAGR, and junior hiring share
             </p>
           </div>
           <div className="overflow-x-auto">
