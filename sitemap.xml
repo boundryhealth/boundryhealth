@@ -55,6 +55,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://boundry.space/clusters/alderley</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://boundry.space/clusters/edinburgh</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>daily</changefreq>
