@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { geoAlbers, geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -30,25 +30,39 @@ interface UKClusterBubbleMapProps {
 
 const MAP_WIDTH = 720;
 const MAP_HEIGHT = 760;
+const MAX_ZOOM = 3.2;
 
 const INSET_IDS = new Set(['cambridge', 'oxford', 'london', 'stevenage', 'reading']);
+
+function clampPan(x: number, y: number, zoom: number): { x: number; y: number } {
+  if (zoom <= 1) return { x: 0, y: 0 };
+  const pad = 56;
+  const minX = MAP_WIDTH * (1 - zoom) - pad;
+  const maxX = pad;
+  const minY = MAP_HEIGHT * (1 - zoom) - pad;
+  const maxY = pad;
+  return {
+    x: Math.max(minX, Math.min(maxX, x)),
+    y: Math.max(minY, Math.min(maxY, y)),
+  };
+}
 
 interface StaticMapBaseProps {
   graticulePath: string;
   neighbourPaths: { id: string; d: string }[];
   ukPath: string;
-  zoom: number;
 }
 
-// Memoized heavy GeoJSON geography layer so hovering bubbles never re-renders country polygons
-const StaticMapBase = memo<StaticMapBaseProps>(({ graticulePath, neighbourPaths, ukPath, zoom }) => (
+// Completely static GeoJSON layer using non-scaling-stroke so pan, zoom, and hover never re-render base geography
+const StaticMapBase = memo<StaticMapBaseProps>(({ graticulePath, neighbourPaths, ukPath }) => (
   <>
     <path
       d={graticulePath}
       fill="none"
       stroke="#DFDDD5"
-      strokeWidth={0.75 / zoom}
+      strokeWidth={0.75}
       strokeDasharray="2 3"
+      vectorEffect="non-scaling-stroke"
     />
     {neighbourPaths.map((np) => (
       <path
@@ -56,14 +70,16 @@ const StaticMapBase = memo<StaticMapBaseProps>(({ graticulePath, neighbourPaths,
         d={np.d}
         fill="#E6E4DD"
         stroke="#CFCBC0"
-        strokeWidth={0.75 / zoom}
+        strokeWidth={0.75}
+        vectorEffect="non-scaling-stroke"
       />
     ))}
     <path
       d={ukPath}
       fill="#FFFFFF"
       stroke="#9C988E"
-      strokeWidth={1.1 / zoom}
+      strokeWidth={1.1}
+      vectorEffect="non-scaling-stroke"
     />
   </>
 ));
@@ -102,6 +118,14 @@ const SE_COUNTY_LABELS: { name: string; lon: number; lat: number }[] = [
   { name: 'Surrey', lon: -0.42, lat: 51.24 },
 ];
 
+const formatShortName = (name: string) =>
+  name
+    .replace(' & Cheshire', '')
+    .replace(' & Thames Valley', '')
+    .replace(' & Bath', '')
+    .replace(' & Bradford', '')
+    .replace(' & Craigavon', '');
+
 export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
   aggregates,
   selectedClusterId,
@@ -116,8 +140,38 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
   const [hoveredClusterId, setHoveredClusterId] = useState<string | null>(null);
   const [showSouthEastInset, setShowSouthEastInset] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const dragStartRef = useRef<{ clientX: number; clientY: number; panX: number; panY: number } | null>(null);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const panGroupRef = useRef<SVGGElement | null>(null);
+  const panRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const zoomRef = useRef<number>(1);
+  const isDraggingRef = useRef<boolean>(false);
+  const rafIdRef = useRef<number | null>(null);
+  const dragStartRef = useRef<{
+    clientX: number;
+    clientY: number;
+    panX: number;
+    panY: number;
+    scaleX: number;
+    scaleY: number;
+  } | null>(null);
   const draggedDistanceRef = useRef<number>(0);
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
+    panRef.current = pan;
+  }, [pan]);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, []);
 
   const {
     ukPath,
@@ -149,7 +203,6 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
       .scale(3550)
       .translate([MAP_WIDTH / 2 - 12, MAP_HEIGHT / 2 - 10]);
 
-    // South East Corridor zoom framing (Oxfordshire -> Cambridgeshire -> Berkshire -> London)
     const insetProj = geoAlbers()
       .center([0, 51.55])
       .rotate([0.35, 0])
@@ -198,28 +251,92 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
     };
   }, []);
 
-  const getMetricValue = (agg: ClusterAggregate): number => {
-    if (metricMode === 'vacancies') return agg.vacancyCount;
-    if (metricMode === 'labSpace') return agg.cluster.labSpaceSqFtK;
-    return agg.disclosedPayCount >= 5 ? agg.medianSalaryGbp : 0;
-  };
+  const getMetricValue = useCallback(
+    (agg: ClusterAggregate): number => {
+      if (metricMode === 'vacancies') return agg.vacancyCount;
+      if (metricMode === 'labSpace') return agg.cluster.labSpaceSqFtK;
+      return agg.disclosedPayCount >= 5 ? agg.medianSalaryGbp : 0;
+    },
+    [metricMode]
+  );
 
   const maxVal = useMemo(() => {
     const vals = aggregates.map(getMetricValue);
     return Math.max(1, ...vals);
-  }, [aggregates, metricMode]);
+  }, [aggregates, getMetricValue]);
 
-  const getBubbleRadius = (agg: ClusterAggregate, baseMin = 7, baseSpan = 22): number => {
-    const val = getMetricValue(agg);
-    if (metricMode === 'vacancies' && val === 0) return 5;
-    if (metricMode === 'medianSalary') {
-      if (agg.disclosedPayCount < 5 || val <= 0) return 6;
-      const normalized = Math.max(0.2, (val - 30000) / Math.max(1, maxVal - 30000));
-      return baseMin + normalized * (baseSpan - 4);
-    }
-    const ratio = val / maxVal;
-    return baseMin + Math.sqrt(ratio) * baseSpan;
-  };
+  const getBubbleRadius = useCallback(
+    (agg: ClusterAggregate, baseMin = 7, baseSpan = 22): number => {
+      const val = getMetricValue(agg);
+      if (metricMode === 'vacancies' && val === 0) return 5;
+      if (metricMode === 'medianSalary') {
+        if (agg.disclosedPayCount < 5 || val <= 0) return 6;
+        const normalized = Math.max(0.2, (val - 30000) / Math.max(1, maxVal - 30000));
+        return baseMin + normalized * (baseSpan - 4);
+      }
+      const ratio = val / maxVal;
+      return baseMin + Math.sqrt(ratio) * baseSpan;
+    },
+    [getMetricValue, metricMode, maxVal]
+  );
+
+  // Pre-compute projected coordinates & radii so hover/drag never re-runs geoAlbers projections
+  const mainBubbles = useMemo(() => {
+    return aggregates
+      .map((agg) => {
+        const projected = projection([agg.cluster.lon, agg.cluster.lat]);
+        if (!projected) return null;
+        const [cx, cy] = projected;
+        const baseR = getBubbleRadius(agg);
+        const isEmpty =
+          (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
+          (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
+        return {
+          agg,
+          cx,
+          cy,
+          baseR,
+          isEmpty,
+          isInsetCluster: INSET_IDS.has(agg.cluster.id),
+          shortName: formatShortName(agg.cluster.name),
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [aggregates, projection, getBubbleRadius, metricMode]);
+
+  const insetBubbles = useMemo(() => {
+    return aggregates
+      .filter((a) => INSET_IDS.has(a.cluster.id))
+      .map((agg) => {
+        const coords = insetProjection([agg.cluster.lon, agg.cluster.lat]);
+        if (!coords) return null;
+        const [ix, iy] = coords;
+        const r = getBubbleRadius(agg, 5.5, 11);
+        const isEmpty =
+          (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
+          (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
+        const labelOffset =
+          agg.cluster.id === 'stevenage'
+            ? { dx: r + 5, dy: -2, anchor: 'start' as const }
+            : agg.cluster.id === 'reading'
+            ? { dx: -(r + 5), dy: 4, anchor: 'end' as const }
+            : agg.cluster.id === 'oxford'
+            ? { dx: -(r + 5), dy: 2, anchor: 'end' as const }
+            : agg.cluster.id === 'london'
+            ? { dx: r + 5, dy: 6, anchor: 'start' as const }
+            : { dx: 0, dy: -(r + 5), anchor: 'middle' as const };
+        return {
+          agg,
+          ix,
+          iy,
+          r,
+          isEmpty,
+          labelOffset,
+          shortName: formatShortName(agg.cluster.name),
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [aggregates, insetProjection, getBubbleRadius, metricMode]);
 
   const goldenTrianglePoints = useMemo(() => {
     const ids = ['cambridge', 'oxford', 'london'];
@@ -250,71 +367,138 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
     [aggregates, hoveredClusterId]
   );
 
-  const handleZoomIn = () => setZoom((z) => Math.min(3.2, Number((z + 0.5).toFixed(2))));
-  const handleZoomOut = () => {
-    setZoom((z) => {
-      const next = Math.max(1, Number((z - 0.5).toFixed(2)));
-      if (next === 1) setPan({ x: 0, y: 0 });
-      return next;
-    });
-  };
+  // Center-anchored zoom so zooming in/out up to 3.2x never shoots off-map or clips bottom hubs
+  const applyZoom = useCallback(
+    (nextZoomRaw: number, anchorX = MAP_WIDTH / 2, anchorY = MAP_HEIGHT / 2) => {
+      const nextZoom = Math.max(1, Math.min(MAX_ZOOM, Number(nextZoomRaw.toFixed(2))));
+      if (nextZoom <= 1) {
+        const reset = { x: 0, y: 0 };
+        zoomRef.current = 1;
+        panRef.current = reset;
+        setZoom(1);
+        setPan(reset);
+        return;
+      }
+      const curZoom = zoomRef.current;
+      const curPan = panRef.current;
+      const worldX = (anchorX - curPan.x) / curZoom;
+      const worldY = (anchorY - curPan.y) / curZoom;
+      const nextPan = clampPan(
+        anchorX - worldX * nextZoom,
+        anchorY - worldY * nextZoom,
+        nextZoom
+      );
+      zoomRef.current = nextZoom;
+      panRef.current = nextPan;
+      setZoom(nextZoom);
+      setPan(nextPan);
+    },
+    []
+  );
+
+  const handleZoomIn = () => applyZoom(zoomRef.current + 0.5);
+  const handleZoomOut = () => applyZoom(zoomRef.current - 0.5);
+
   const handleResetView = () => {
+    const reset = { x: 0, y: 0 };
+    zoomRef.current = 1;
+    panRef.current = reset;
     setZoom(1);
-    setPan({ x: 0, y: 0 });
+    setPan(reset);
     onSelectCluster(null);
   };
 
   const handleZoomToSouthEast = () => {
-    setZoom(2.1);
-    setPan({ x: -530, y: -640 });
+    const seTarget = projection([-0.45, 51.72]);
+    const targetZoom = 2.2;
+    const nextPan = seTarget
+      ? clampPan(
+          MAP_WIDTH / 2 - seTarget[0] * targetZoom,
+          MAP_HEIGHT / 2 - seTarget[1] * targetZoom,
+          targetZoom
+        )
+      : clampPan(-540, -760, targetZoom);
+    zoomRef.current = targetZoom;
+    panRef.current = nextPan;
+    setZoom(targetZoom);
+    setPan(nextPan);
     setShowSouthEastInset(false);
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if ((e.target as HTMLElement).closest('[data-inset-control="true"]')) return;
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      applyZoom(zoomRef.current + 0.6);
+      return;
+    }
+    const anchorX = ((e.clientX - rect.left) / rect.width) * MAP_WIDTH;
+    const anchorY = ((e.clientY - rect.top) / rect.height) * MAP_HEIGHT;
+    applyZoom(zoomRef.current + 0.6, anchorX, anchorY);
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if ((e.target as HTMLElement).closest('[data-inset-control="true"]')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const rect = svgRef.current?.getBoundingClientRect();
+    const scaleX = rect && rect.width > 0 ? MAP_WIDTH / rect.width : 1;
+    const scaleY = rect && rect.height > 0 ? MAP_HEIGHT / rect.height : 1;
+    isDraggingRef.current = true;
     setIsDragging(true);
     draggedDistanceRef.current = 0;
     dragStartRef.current = {
       clientX: e.clientX,
       clientY: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
+      panX: panRef.current.x,
+      panY: panRef.current.y,
+      scaleX,
+      scaleY,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.clientX;
-    const dy = e.clientY - dragStartRef.current.clientY;
-    draggedDistanceRef.current = Math.hypot(dx, dy);
-    setPan({
-      x: Math.max(-950, Math.min(280, dragStartRef.current.panX + dx)),
-      y: Math.max(-950, Math.min(280, dragStartRef.current.panY + dy)),
-    });
+    if (!isDraggingRef.current || !dragStartRef.current) return;
+    const start = dragStartRef.current;
+    const dxScreen = e.clientX - start.clientX;
+    const dyScreen = e.clientY - start.clientY;
+    draggedDistanceRef.current = Math.hypot(dxScreen, dyScreen);
+
+    const nextPan = clampPan(
+      start.panX + dxScreen * start.scaleX,
+      start.panY + dyScreen * start.scaleY,
+      zoomRef.current
+    );
+    panRef.current = nextPan;
+
+    if (rafIdRef.current === null) {
+      rafIdRef.current = requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        if (panGroupRef.current) {
+          panGroupRef.current.setAttribute(
+            'transform',
+            `translate(${panRef.current.x.toFixed(2)}, ${panRef.current.y.toFixed(2)}) scale(${zoomRef.current})`
+          );
+        }
+      });
+    }
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
+  const finishDrag = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
     dragStartRef.current = null;
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    setIsDragging(false);
+    setPan({ ...panRef.current });
   };
 
   const handleBubbleClick = (clusterId: string) => {
     if (draggedDistanceRef.current > 5) return;
     onSelectCluster(selectedClusterId === clusterId ? null : clusterId);
   };
-
-  const formatShortName = (name: string) =>
-    name
-      .replace(' & Cheshire', '')
-      .replace(' & Thames Valley', '')
-      .replace(' & Bath', '')
-      .replace(' & Bradford', '')
-      .replace(' & Craigavon', '');
-
-  const insetAggregates = useMemo(
-    () => aggregates.filter((a) => INSET_IDS.has(a.cluster.id)),
-    [aggregates]
-  );
 
   return (
     <div className="flex flex-col bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
@@ -385,8 +569,9 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
             <button
               type="button"
               onClick={handleZoomOut}
+              disabled={zoom <= 1}
               aria-label="Zoom out map"
-              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -396,8 +581,9 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
             <button
               type="button"
               onClick={handleZoomIn}
+              disabled={zoom >= MAX_ZOOM}
               aria-label="Zoom in map"
-              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+              className="p-2 text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -413,14 +599,18 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
         </div>
       </div>
 
-      {/* SVG Map Stage — Tightly Fitted with Zero Dead Band */}
+      {/* SVG Map Stage — Smooth rAF DOM Panning & Full-Bounds Zoom up to 3.2x */}
       <div className="relative bg-[#F2F1EC] overflow-hidden select-none">
         <svg
+          ref={svgRef}
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onPointerLeave={finishDrag}
+          onDoubleClick={handleDoubleClick}
+          style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
           className={`w-full h-auto block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           role="img"
           aria-label="Interactive UK Life Science Job Cluster Map"
@@ -428,14 +618,17 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
           <rect x={0} y={0} width={MAP_WIDTH} height={MAP_HEIGHT} fill="#F2F1EC" />
 
           <g
+            ref={panGroupRef}
             transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}
-            style={{ transition: isDragging ? 'none' : 'transform 140ms ease-out' }}
+            style={{
+              willChange: 'transform',
+              transition: isDragging ? 'none' : 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
           >
             <StaticMapBase
               graticulePath={graticulePath}
               neighbourPaths={neighbourPaths}
               ukPath={ukPath}
-              zoom={zoom}
             />
 
             {showGoldenTriangleRing && goldenTrianglePoints && (
@@ -444,23 +637,17 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                 fill="#1E40AF"
                 fillOpacity={0.06}
                 stroke="#1E40AF"
-                strokeWidth={1.2 / zoom}
-                strokeDasharray={`${4 / zoom} ${3 / zoom}`}
+                strokeWidth={1.2}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
               />
             )}
 
             {/* Main UK Map Bubbles */}
-            {aggregates.map((agg) => {
-              const projected = projection([agg.cluster.lon, agg.cluster.lat]);
-              if (!projected) return null;
-              const [cx, cy] = projected;
-              const r = getBubbleRadius(agg) / Math.sqrt(zoom);
+            {mainBubbles.map(({ agg, cx, cy, baseR, isEmpty, isInsetCluster, shortName }) => {
+              const r = baseR / Math.sqrt(zoom);
               const isSelected = selectedClusterId === agg.cluster.id;
               const isHovered = hoveredClusterId === agg.cluster.id;
-              const isEmpty =
-                (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
-                (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
-              const isInsetCluster = INSET_IDS.has(agg.cluster.id);
 
               const fillColor = isEmpty
                 ? '#C7C3B8'
@@ -473,8 +660,12 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                   key={agg.cluster.id}
                   transform={`translate(${cx}, ${cy})`}
                   onClick={() => handleBubbleClick(agg.cluster.id)}
-                  onMouseEnter={() => setHoveredClusterId(agg.cluster.id)}
-                  onMouseLeave={() => setHoveredClusterId(null)}
+                  onMouseEnter={() => {
+                    if (!isDraggingRef.current) setHoveredClusterId(agg.cluster.id);
+                  }}
+                  onMouseLeave={() => {
+                    if (!isDraggingRef.current) setHoveredClusterId(null);
+                  }}
                   className="cursor-pointer"
                 >
                   {isSelected && (
@@ -482,7 +673,8 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                       r={r + 5 / zoom}
                       fill="none"
                       stroke="#1C1B18"
-                      strokeWidth={1.75 / zoom}
+                      strokeWidth={1.75}
+                      vectorEffect="non-scaling-stroke"
                     />
                   )}
 
@@ -491,7 +683,8 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                     fill={fillColor}
                     fillOpacity={isEmpty ? 0.45 : isHovered || isSelected ? 0.92 : 0.78}
                     stroke="#FFFFFF"
-                    strokeWidth={1.5 / zoom}
+                    strokeWidth={1.5}
+                    vectorEffect="non-scaling-stroke"
                   />
 
                   {r * zoom >= 12 && !isEmpty && (
@@ -512,7 +705,11 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                     </text>
                   )}
 
-                  {(!isInsetCluster || zoom > 1.35 || !showSouthEastInset || agg.cluster.id === 'cambridge' || agg.cluster.id === 'oxford') && (
+                  {(!isInsetCluster ||
+                    zoom > 1.35 ||
+                    !showSouthEastInset ||
+                    agg.cluster.id === 'cambridge' ||
+                    agg.cluster.id === 'oxford') && (
                     <text
                       x={
                         agg.cluster.id === 'oxford' || agg.cluster.id === 'reading'
@@ -522,7 +719,10 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                           : 0
                       }
                       y={
-                        agg.cluster.id === 'oxford' || agg.cluster.id === 'cambridge' || agg.cluster.id === 'reading' || agg.cluster.id === 'stevenage'
+                        agg.cluster.id === 'oxford' ||
+                        agg.cluster.id === 'cambridge' ||
+                        agg.cluster.id === 'reading' ||
+                        agg.cluster.id === 'stevenage'
                           ? 3 / zoom
                           : -(r + 5 / zoom)
                       }
@@ -545,7 +745,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                         strokeLinejoin: 'round',
                       }}
                     >
-                      {formatShortName(agg.cluster.name)}
+                      {shortName}
                     </text>
                   )}
                 </g>
@@ -558,7 +758,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
         {showSouthEastInset && (
           <div
             data-inset-control="true"
-            className="absolute bottom-4 right-4 w-[256px] bg-[#FAF9F6] border border-[#C7C3B8] rounded-md overflow-hidden shadow-xs"
+            className="absolute bottom-4 right-4 w-[240px] sm:w-[256px] bg-[#FAF9F6] border border-[#C7C3B8] rounded-md overflow-hidden shadow-xs"
           >
             <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F3F2EE] border-b border-[#D6D3CB]">
               <span className="text-[11px] font-semibold text-[#1C1B18]">
@@ -645,26 +845,8 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                   strokeDasharray="3 2"
                 />
               )}
-              {insetAggregates.map((agg) => {
-                const coords = insetProjection([agg.cluster.lon, agg.cluster.lat]);
-                if (!coords) return null;
-                const [ix, iy] = coords;
-                const r = getBubbleRadius(agg, 5.5, 11);
+              {insetBubbles.map(({ agg, ix, iy, r, isEmpty, labelOffset, shortName }) => {
                 const isSelected = selectedClusterId === agg.cluster.id;
-                const isEmpty =
-                  (metricMode === 'vacancies' && agg.vacancyCount === 0) ||
-                  (metricMode === 'medianSalary' && agg.disclosedPayCount < 5);
-                const labelOffset =
-                  agg.cluster.id === 'stevenage'
-                    ? { dx: r + 5, dy: -2, anchor: 'start' as const }
-                    : agg.cluster.id === 'reading'
-                    ? { dx: -(r + 5), dy: 4, anchor: 'end' as const }
-                    : agg.cluster.id === 'oxford'
-                    ? { dx: -(r + 5), dy: 2, anchor: 'end' as const }
-                    : agg.cluster.id === 'london'
-                    ? { dx: r + 5, dy: 6, anchor: 'start' as const }
-                    : { dx: 0, dy: -(r + 5), anchor: 'middle' as const };
-
                 return (
                   <g
                     key={`inset-${agg.cluster.id}`}
@@ -717,7 +899,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                         strokeLinejoin: 'round',
                       }}
                     >
-                      {formatShortName(agg.cluster.name)}
+                      {shortName}
                     </text>
                   </g>
                 );
@@ -727,7 +909,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
         )}
 
         {/* Quiet Map Legend (Bottom Left) */}
-        <div className="absolute bottom-4 left-4 bg-white border border-[#D6D3CB] rounded-md px-3 py-2 text-xs text-[#57544D] space-y-1">
+        <div className="hidden sm:block absolute bottom-4 left-4 bg-white border border-[#D6D3CB] rounded-md px-3 py-2 text-xs text-[#57544D] space-y-1">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-2">
               <svg width="10" height="10" aria-hidden="true">
@@ -743,12 +925,12 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
             </span>
           </div>
           <div className="text-[11px] text-[#78756E] font-mono">
-            Drag map to pan · Click cluster to filter
+            Drag to pan · Double-click or +/− to zoom · Click cluster
           </div>
         </div>
 
         {/* Hover Readout Box (Top Right) */}
-        {hoveredAgg && (
+        {hoveredAgg && !isDragging && (
           <div className="pointer-events-none absolute top-4 right-4 w-64 bg-[#1C1B18] text-[#FAF9F6] rounded-md p-3 border border-[#3E3C37]">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-sm font-medium">{hoveredAgg.cluster.name}</span>
@@ -767,7 +949,7 @@ export const UKClusterBubbleMap: React.FC<UKClusterBubbleMapProps> = ({
                   {hoveredAgg.disclosedPayCount >= 5 && hoveredAgg.medianSalaryGbp > 0
                     ? `£${Math.round(hoveredAgg.medianSalaryGbp).toLocaleString('en-GB')}`
                     : hoveredAgg.disclosedPayCount > 0
-                    ? `Low sample (<5)`
+                    ? 'Low sample (<5)'
                     : '—'}
                 </div>
               </div>

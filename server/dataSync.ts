@@ -11,12 +11,6 @@ export interface LiveFeedStatus {
   note: string;
 }
 
-export interface LiveNiceGuidanceItem {
-  title: string;
-  link: string;
-  pubDate: string;
-}
-
 export interface ApiUsageItem {
   provider: string;
   callsThisMonth: number;
@@ -56,42 +50,42 @@ const PROVIDER_META: {
     key: 'ats',
     provider: 'Direct UK Biotech ATS (Greenhouse / Lever / Ashby)',
     quotaLimit: 'Unlimited · No Key',
-    guardNote: '15 public biotech boards polled every 24h',
+    guardNote: 'Public UK biotech boards polled concurrently every 24h',
     riskLevel: 'safe',
   },
   {
     key: 'jooble',
     provider: 'Jooble UK Life Science API',
     quotaLimit: 'Free tier (~100–500 calls/day)',
-    guardNote: '6 queries × 1 page daily via Supabase jooble-proxy (18h cooldown + 429 guard)',
+    guardNote: '8 queries × 30 roles/call daily via Supabase jooble-proxy (18h cooldown + 429 guard)',
     riskLevel: 'watch',
   },
   {
     key: 'reed',
     provider: 'Reed.co.uk UK API',
     quotaLimit: 'Free · No Card (~1,000/day)',
-    guardNote: '10 queries × 100 results (10 calls per 24h sync)',
+    guardNote: '13 queries × 100 results/call every 24h',
     riskLevel: 'safe',
   },
   {
     key: 'adzuna',
     provider: 'Adzuna UK API',
     quotaLimit: '25 test calls total',
-    guardNote: '1 call every 7 days; skipped in GitHub Actions CI',
+    guardNote: '1 call every 7 days (50 results/call); skipped in GitHub Actions CI',
     riskLevel: 'strict',
   },
   {
     key: 'serpapi',
     provider: 'SerpAPI (Google Jobs / LinkedIn Index)',
     quotaLimit: '250 searches / month',
-    guardNote: '5 UK queries every 48h (~75/mo, well under 250/mo cap)',
+    guardNote: '6 UK queries every 48h (~90/mo, well under 250/mo cap)',
     riskLevel: 'watch',
   },
   {
     key: 'apify',
     provider: 'LinkedIn Jobs UK (Apify)',
     quotaLimit: '$5/mo free credit ($0.0015/job)',
-    guardNote: '6 UK queries × 5 bio/pharma industries (max 75 items / $0.12 cap, CI-only) every 72h',
+    guardNote: '6 UK queries × 5 bio/pharma industries (max 80 items / $0.12 cap, CI-only) every 72h',
     riskLevel: 'watch',
   },
   {
@@ -666,170 +660,170 @@ async function fetchDirectAtsFeeds(): Promise<{ feed: LiveFeedStatus; callsMade:
   const seen = new Set<string>();
   let callsMade = 0;
 
-  for (const board of UK_GREENHOUSE_BOARDS) {
-    try {
-      const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board.token)}/jobs`;
-      callsMade += 1;
-      const res = await fetchWithTimeout(url);
-      if (!res.ok) continue;
-      const json = (await res.json()) as {
-        jobs?: Array<{
-          id: number;
-          title: string;
-          absolute_url?: string;
-          updated_at?: string;
-          location?: { name?: string };
-        }>;
-      };
+  await Promise.all([
+    ...UK_GREENHOUSE_BOARDS.map(async (board) => {
+      try {
+        const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board.token)}/jobs`;
+        callsMade += 1;
+        const res = await fetchWithTimeout(url);
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          jobs?: Array<{
+            id: number;
+            title: string;
+            absolute_url?: string;
+            updated_at?: string;
+            location?: { name?: string };
+          }>;
+        };
 
-      for (const item of json.jobs ?? []) {
-        const loc = decodeHtmlEntities(item.location?.name ?? '');
-        const cleanTitle = decodeHtmlEntities(item.title);
-        if (!isUkLocation(loc)) continue;
-        if (!isLifeScienceInScope(cleanTitle, board.employer, loc)) continue;
-        const id = `GH-${board.token}-${item.id}`;
-        if (seen.has(id)) continue;
-        seen.add(id);
+        for (const item of json.jobs ?? []) {
+          const loc = decodeHtmlEntities(item.location?.name ?? '');
+          const cleanTitle = decodeHtmlEntities(item.title);
+          if (!isUkLocation(loc)) continue;
+          if (!isLifeScienceInScope(cleanTitle, board.employer, loc)) continue;
+          const id = `GH-${board.token}-${item.id}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
 
-        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
-        const updatedMs = Date.parse(item.updated_at || nowIso);
-        const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
+          const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
+          const updatedMs = Date.parse(item.updated_at || nowIso);
+          const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
 
-        jobs.push({
-          id,
-          title: cleanTitle,
-          employer: board.employer,
-          clusterId: cluster.id,
-          clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(cleanTitle, loc),
-          subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle, loc),
-          salaryMinGbp: null,
-          salaryMaxGbp: null,
-          daysOpen,
-          visaSponsorship: true,
-          hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [classifyRoleFamily(cleanTitle, loc)],
-          postedSource: 'Direct Career Page',
-          applyUrl: sanitizeHttpUrl(item.absolute_url),
-          summary: `Direct UK opening indexed from ${board.employer}'s public Greenhouse ATS feed (${loc}).`,
-        });
+          jobs.push({
+            id,
+            title: cleanTitle,
+            employer: board.employer,
+            clusterId: cluster.id,
+            clusterName: cluster.name,
+            roleFamily: classifyRoleFamily(cleanTitle, loc),
+            subSector: board.subSector,
+            seniority: classifySeniority(cleanTitle, loc),
+            salaryMinGbp: null,
+            salaryMaxGbp: null,
+            daysOpen,
+            visaSponsorship: true,
+            hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
+            skills: [classifyRoleFamily(cleanTitle, loc)],
+            postedSource: 'Direct Career Page',
+            applyUrl: sanitizeHttpUrl(item.absolute_url),
+            summary: `Direct UK opening indexed from ${board.employer}'s public Greenhouse ATS feed (${loc}).`,
+          });
+        }
+      } catch {
+        // Skip unreachable board
       }
-    } catch {
-      // Skip unreachable board
-    }
-  }
-
-  for (const board of UK_LEVER_BOARDS) {
-    try {
-      const url = `https://api.lever.co/v0/postings/${encodeURIComponent(board.token)}?mode=json`;
-      callsMade += 1;
-      const res = await fetchWithTimeout(url);
-      if (!res.ok) continue;
-      const items = (await res.json()) as Array<{
-        id: string;
-        text: string;
-        hostedUrl?: string;
-        createdAt?: number;
-        categories?: { location?: string; team?: string };
-      }>;
-      if (!Array.isArray(items)) continue;
-
-      for (const item of items) {
-        const loc = decodeHtmlEntities(item.categories?.location ?? '');
-        const cleanTitle = decodeHtmlEntities(item.text);
-        const team = decodeHtmlEntities(item.categories?.team ?? '');
-        if (!isUkLocation(loc)) continue;
-        if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${team}`)) continue;
-        const id = `LV-${board.token}-${item.id}`;
-        if (seen.has(id)) continue;
-        seen.add(id);
-
-        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
-        const daysOpen = item.createdAt
-          ? Math.max(1, Math.round((Date.now() - item.createdAt) / (1000 * 60 * 60 * 24)))
-          : 10;
-
-        jobs.push({
-          id,
-          title: cleanTitle,
-          employer: board.employer,
-          clusterId: cluster.id,
-          clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(cleanTitle, team),
-          subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle, team),
-          salaryMinGbp: null,
-          salaryMaxGbp: null,
-          daysOpen,
-          visaSponsorship: true,
-          hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [team || classifyRoleFamily(cleanTitle, loc)],
-          postedSource: 'Direct Career Page',
-          applyUrl: sanitizeHttpUrl(item.hostedUrl),
-          summary: `Direct UK opening indexed from ${board.employer}'s public Lever career board (${loc}).`,
-        });
-      }
-    } catch {
-      // Skip unreachable board
-    }
-  }
-
-  for (const board of UK_ASHBY_BOARDS) {
-    try {
-      const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.token)}`;
-      callsMade += 1;
-      const res = await fetchWithTimeout(url);
-      if (!res.ok) continue;
-      const json = (await res.json()) as {
-        jobs?: Array<{
+    }),
+    ...UK_LEVER_BOARDS.map(async (board) => {
+      try {
+        const url = `https://api.lever.co/v0/postings/${encodeURIComponent(board.token)}?mode=json`;
+        callsMade += 1;
+        const res = await fetchWithTimeout(url);
+        if (!res.ok) return;
+        const items = (await res.json()) as Array<{
           id: string;
-          title: string;
-          location?: string;
-          department?: string;
-          jobUrl?: string;
-          publishedAt?: string;
+          text: string;
+          hostedUrl?: string;
+          createdAt?: number;
+          categories?: { location?: string; team?: string };
         }>;
-      };
+        if (!Array.isArray(items)) return;
 
-      for (const item of json.jobs ?? []) {
-        const loc = decodeHtmlEntities(item.location ?? '');
-        const cleanTitle = decodeHtmlEntities(item.title);
-        const dept = decodeHtmlEntities(item.department ?? '');
-        if (!isUkLocation(loc)) continue;
-        if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${dept}`)) continue;
-        const id = `ASH-${board.token}-${item.id}`;
-        if (seen.has(id)) continue;
-        seen.add(id);
+        for (const item of items) {
+          const loc = decodeHtmlEntities(item.categories?.location ?? '');
+          const cleanTitle = decodeHtmlEntities(item.text);
+          const team = decodeHtmlEntities(item.categories?.team ?? '');
+          if (!isUkLocation(loc)) continue;
+          if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${team}`)) continue;
+          const id = `LV-${board.token}-${item.id}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
 
-        const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
-        const updatedMs = Date.parse(item.publishedAt || nowIso);
-        const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
+          const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
+          const daysOpen = item.createdAt
+            ? Math.max(1, Math.round((Date.now() - item.createdAt) / (1000 * 60 * 60 * 24)))
+            : 10;
 
-        jobs.push({
-          id,
-          title: cleanTitle,
-          employer: board.employer,
-          clusterId: cluster.id,
-          clusterName: cluster.name,
-          roleFamily: classifyRoleFamily(cleanTitle, dept),
-          subSector: board.subSector,
-          seniority: classifySeniority(cleanTitle, dept),
-          salaryMinGbp: null,
-          salaryMaxGbp: null,
-          daysOpen,
-          visaSponsorship: true,
-          hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
-          skills: [dept || classifyRoleFamily(cleanTitle, loc)],
-          postedSource: 'Direct Career Page',
-          applyUrl: sanitizeHttpUrl(item.jobUrl),
-          summary: `Direct UK opening indexed from ${board.employer}'s public Ashby ATS board (${loc}).`,
-        });
+          jobs.push({
+            id,
+            title: cleanTitle,
+            employer: board.employer,
+            clusterId: cluster.id,
+            clusterName: cluster.name,
+            roleFamily: classifyRoleFamily(cleanTitle, team),
+            subSector: board.subSector,
+            seniority: classifySeniority(cleanTitle, team),
+            salaryMinGbp: null,
+            salaryMaxGbp: null,
+            daysOpen,
+            visaSponsorship: true,
+            hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
+            skills: [team || classifyRoleFamily(cleanTitle, loc)],
+            postedSource: 'Direct Career Page',
+            applyUrl: sanitizeHttpUrl(item.hostedUrl),
+            summary: `Direct UK opening indexed from ${board.employer}'s public Lever career board (${loc}).`,
+          });
+        }
+      } catch {
+        // Skip unreachable board
       }
-    } catch {
-      // Skip unreachable board
-    }
-  }
+    }),
+    ...UK_ASHBY_BOARDS.map(async (board) => {
+      try {
+        const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.token)}`;
+        callsMade += 1;
+        const res = await fetchWithTimeout(url);
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          jobs?: Array<{
+            id: string;
+            title: string;
+            location?: string;
+            department?: string;
+            jobUrl?: string;
+            publishedAt?: string;
+          }>;
+        };
+
+        for (const item of json.jobs ?? []) {
+          const loc = decodeHtmlEntities(item.location ?? '');
+          const cleanTitle = decodeHtmlEntities(item.title);
+          const dept = decodeHtmlEntities(item.department ?? '');
+          if (!isUkLocation(loc)) continue;
+          if (!isLifeScienceInScope(cleanTitle, board.employer, `${loc} ${dept}`)) continue;
+          const id = `ASH-${board.token}-${item.id}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
+
+          const cluster = mapLocationToCluster(loc, undefined, undefined, cleanTitle);
+          const updatedMs = Date.parse(item.publishedAt || nowIso);
+          const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
+
+          jobs.push({
+            id,
+            title: cleanTitle,
+            employer: board.employer,
+            clusterId: cluster.id,
+            clusterName: cluster.name,
+            roleFamily: classifyRoleFamily(cleanTitle, dept),
+            subSector: board.subSector,
+            seniority: classifySeniority(cleanTitle, dept),
+            salaryMinGbp: null,
+            salaryMaxGbp: null,
+            daysOpen,
+            visaSponsorship: true,
+            hybridPolicy: /remote/i.test(loc) ? 'Remote UK' : 'Hybrid 3d',
+            skills: [dept || classifyRoleFamily(cleanTitle, loc)],
+            postedSource: 'Direct Career Page',
+            applyUrl: sanitizeHttpUrl(item.jobUrl),
+            summary: `Direct UK opening indexed from ${board.employer}'s public Ashby ATS board (${loc}).`,
+          });
+        }
+      } catch {
+        // Skip unreachable board
+      }
+    }),
+  ]);
 
   return {
     feed: {
@@ -964,7 +958,7 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
         const attempt = await fetchWithTimeout(url, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page: '1' }),
+          body: JSON.stringify({ keywords: kw, location: 'United Kingdom', page: '1', ResultOnPage: '30' }),
         });
         if (attempt.ok) {
           res = attempt;
@@ -1121,7 +1115,7 @@ async function fetchNhsJobsUk(): Promise<{ feed: LiveFeedStatus; callsMade: numb
       const res = await fetchWithTimeout(url);
       if (!res.ok) continue;
       const xml = await res.text();
-      const blocks = [...xml.matchAll(/<vacancyDetails>([\s\S]*?)<\/vacancyDetails>/g)].slice(0, 25);
+      const blocks = [...xml.matchAll(/<vacancyDetails>([\s\S]*?)<\/vacancyDetails>/g)].slice(0, 50);
 
       for (const m of blocks) {
         const block = m[1];
@@ -1643,7 +1637,7 @@ async function fetchApifyLinkedInJobs(
   try {
     // Use /runs?waitForFinish=160 so even a partial run returns defaultDatasetId instead of discarding scraped jobs
     const runUrl =
-      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=75&maxTotalChargeUsd=0.12';
+      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=80&maxTotalChargeUsd=0.12';
     callsMade += 1;
     const runRes = await fetchWithTimeout(
       runUrl,
@@ -1659,7 +1653,7 @@ async function fetchApifyLinkedInJobs(
           locations: ['United Kingdom'],
           industry: lifeScienceIndustryIds,
           publishedAt: 'r2592000',
-          rows: 12,
+          rows: 15,
           companyProfile: false,
           enrichCompany: false,
         }),
@@ -1676,7 +1670,7 @@ async function fetchApifyLinkedInJobs(
 
       if (datasetId) {
         const itemsRes = await fetchWithTimeout(
-          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=75`,
+          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=80`,
           {
             headers: {
               Authorization: `Bearer ${apifyToken}`,
@@ -2031,50 +2025,7 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       ...googleJobsResult.jobs,
     ];
 
-    // Deduplicate cross-board & same-board overlaps while preserving source priority:
-    // Direct ATS > NHS Jobs > Jooble > Reed > Adzuna > LinkedIn Apify > Google Jobs
-    const normalizeTitleKey = (title: string) =>
-      decodeHtmlEntities(title)
-        .toLowerCase()
-        .replace(/[–—]/g, '-')
-        .replace(/[^a-z0-9]+/g, ' ')
-        .trim();
-
-    const normalizeEmployerKey = (employer: string) => {
-      const clean = decodeHtmlEntities(employer)
-        .toLowerCase()
-        .replace(/&/g, ' and ')
-        .replace(
-          /\b(plc|ltd|limited|llc|inc|incorporated|corp|corporation|gmbh|ag|sa|bv|co|group|holdings|uk|europe|international|pharmaceuticals|pharmaceutical|pharma|therapeutics|biosciences|sciences|nhs foundation trust|nhs trust|foundation trust|trust)\b/g,
-          ' '
-        )
-        .replace(/[^a-z0-9]+/g, ' ')
-        .trim();
-      return clean || employer.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    };
-
-    const canonicalApplyUrl = (raw?: string) => {
-      if (!raw) return '';
-      try {
-        const u = new URL(raw);
-        if (u.pathname.length <= 8) return '';
-        return `${u.hostname.replace(/^www\./, '').toLowerCase()}${u.pathname.replace(/\/+$/, '')}`;
-      } catch {
-        return '';
-      }
-    };
-
-    const seenRoleKeys = new Set<string>();
-    const seenUrls = new Set<string>();
-    const dedupedLiveJobs: JobVacancy[] = [];
-    for (const job of rawLiveJobs) {
-      const roleKey = `${normalizeTitleKey(job.title)}::${normalizeEmployerKey(job.employer)}`;
-      const urlKey = canonicalApplyUrl(job.applyUrl);
-      if (seenRoleKeys.has(roleKey) || (urlKey && seenUrls.has(urlKey))) continue;
-      seenRoleKeys.add(roleKey);
-      if (urlKey) seenUrls.add(urlKey);
-      dedupedLiveJobs.push(job);
-    }
+    const dedupedLiveJobs = deduplicateVacancies(rawLiveJobs);
 
     // Preserve previous valid cached snapshot if live feeds fail (< 25 live jobs) so the real date stays intact
     if (dedupedLiveJobs.length < 25) {
@@ -2128,4 +2079,137 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
   } finally {
     syncInProgress = false;
   }
+}
+
+const URL_ID_PARAMS = new Set([
+  'id',
+  'jobid',
+  'job_id',
+  'gh_jid',
+  'ashby_jid',
+  'vacancyid',
+  'postingid',
+  'token',
+  'jk',
+  'reqid',
+  'rid',
+]);
+
+export function canonicalApplyUrl(raw?: string): string {
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    const idEntries: string[] = [];
+    for (const [k, v] of u.searchParams.entries()) {
+      const kl = k.toLowerCase();
+      if (URL_ID_PARAMS.has(kl) && v.trim()) {
+        idEntries.push(`${kl}=${v.trim().toLowerCase()}`);
+      }
+    }
+    idEntries.sort();
+    const cleanPath = u.pathname.replace(/\/+$/, '');
+    if (cleanPath.length <= 2 && idEntries.length === 0) return '';
+    const qs = idEntries.length > 0 ? `?${idEntries.join('&')}` : '';
+    return `${u.hostname.replace(/^www\./, '').toLowerCase()}${cleanPath}${qs}`;
+  } catch {
+    return '';
+  }
+}
+
+function mergeDuplicateIntoPrimary(primary: JobVacancy, duplicate: JobVacancy): void {
+  if (
+    (primary.salaryMinGbp == null || primary.salaryMaxGbp == null) &&
+    duplicate.salaryMinGbp != null &&
+    duplicate.salaryMaxGbp != null
+  ) {
+    primary.salaryMinGbp = duplicate.salaryMinGbp;
+    primary.salaryMaxGbp = duplicate.salaryMaxGbp;
+  }
+  if (primary.clusterId === 'unspecified' && duplicate.clusterId !== 'unspecified') {
+    primary.clusterId = duplicate.clusterId;
+    primary.clusterName = duplicate.clusterName;
+  }
+  if (!primary.applyUrl && duplicate.applyUrl) {
+    primary.applyUrl = duplicate.applyUrl;
+  }
+  if (!primary.visaSponsorship && duplicate.visaSponsorship) {
+    primary.visaSponsorship = true;
+  }
+  if (duplicate.skills.length > 0) {
+    const mergedSkills = new Set(primary.skills);
+    for (const s of duplicate.skills) {
+      if (s && !mergedSkills.has(s) && mergedSkills.size < 4) {
+        mergedSkills.add(s);
+      }
+    }
+    primary.skills = [...mergedSkills];
+  }
+}
+
+// Deduplicate cross-board & same-board overlaps while preserving source priority:
+// Direct ATS > NHS Jobs > Jooble > Reed > Adzuna > LinkedIn Apify > Google Jobs
+export function deduplicateVacancies(rawLiveJobs: JobVacancy[]): JobVacancy[] {
+  const normalizeTitleKey = (title: string) =>
+    decodeHtmlEntities(title)
+      .toLowerCase()
+      .replace(/[–—]/g, '-')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+
+  const normalizeEmployerKey = (employer: string) => {
+    const clean = decodeHtmlEntities(employer)
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(
+        /\b(plc|ltd|limited|llc|inc|incorporated|corp|corporation|gmbh|ag|sa|bv|co|group|holdings|uk|europe|international|pharmaceuticals|pharmaceutical|pharma|therapeutics|biosciences|sciences|nhs foundation trust|nhs trust|foundation trust|trust)\b/g,
+        ' '
+      )
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    return clean || employer.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  };
+
+  const keptByRoleKey = new Map<string, JobVacancy[]>();
+  const keptByUrl = new Map<string, JobVacancy>();
+  const dedupedLiveJobs: JobVacancy[] = [];
+
+  for (const sourceJob of rawLiveJobs) {
+    const job: JobVacancy = { ...sourceJob, skills: [...sourceJob.skills] };
+    const roleKey = `${normalizeTitleKey(job.title)}::${normalizeEmployerKey(job.employer)}`;
+    const urlKey = canonicalApplyUrl(job.applyUrl);
+
+    if (urlKey && keptByUrl.has(urlKey)) {
+      mergeDuplicateIntoPrimary(keptByUrl.get(urlKey)!, job);
+      continue;
+    }
+
+    const existingList = keptByRoleKey.get(roleKey) ?? [];
+    const matchingExisting = existingList.find((existing) => {
+      // Keep separate openings when both specify DIFFERENT UK clusters with different URLs
+      const bothNamedDifferentClusters =
+        existing.clusterId !== 'unspecified' &&
+        job.clusterId !== 'unspecified' &&
+        existing.clusterId !== job.clusterId;
+      const existingUrl = canonicalApplyUrl(existing.applyUrl);
+      if (bothNamedDifferentClusters && urlKey && existingUrl && urlKey !== existingUrl) {
+        return false;
+      }
+      return true;
+    });
+
+    if (matchingExisting) {
+      mergeDuplicateIntoPrimary(matchingExisting, job);
+      if (urlKey && !keptByUrl.has(urlKey)) {
+        keptByUrl.set(urlKey, matchingExisting);
+      }
+      continue;
+    }
+
+    existingList.push(job);
+    keptByRoleKey.set(roleKey, existingList);
+    if (urlKey) keptByUrl.set(urlKey, job);
+    dedupedLiveJobs.push(job);
+  }
+
+  return dedupedLiveJobs;
 }

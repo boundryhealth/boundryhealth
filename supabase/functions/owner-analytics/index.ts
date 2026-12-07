@@ -357,18 +357,38 @@ Deno.serve(async (req: Request) => {
     monthKeys.push(d.toISOString().slice(0, 7));
   }
 
-  const [exactTotalRes, subsRes, marketHistory] = await Promise.all([
+  const [exactTotalRes, subsPrimaryRes, marketHistory] = await Promise.all([
     supabase
       .from('analytics_events')
       .select('id', { count: 'exact', head: true })
       .eq('event_type', 'page_view'),
     supabase
       .from('newsletter_subscribers')
-      .select('email, list_preference, confirmed, unsubscribed_at, created_at')
+      .select('email, list_preference, role_tag, confirmed, unsubscribed_at, created_at')
       .order('created_at', { ascending: false })
       .limit(1000),
     loadMarketHistory(),
   ]);
+
+  let subsRes: {
+    data: Array<{
+      email: string;
+      list_preference: string;
+      role_tag?: string | null;
+      confirmed: boolean;
+      unsubscribed_at: string | null;
+      created_at: string;
+    }> | null;
+    error: { message: string } | null;
+  } = subsPrimaryRes;
+
+  if (subsRes.error && subsRes.error.message.toLowerCase().includes('role_tag')) {
+    subsRes = await supabase
+      .from('newsletter_subscribers')
+      .select('email, list_preference, confirmed, unsubscribed_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+  }
 
   if (exactTotalRes.error) {
     return new Response(JSON.stringify({ ok: false, error: exactTotalRes.error.message }), {
@@ -621,6 +641,12 @@ Deno.serve(async (req: Request) => {
   const subs = subsRes.data ?? [];
   const activeSubs = subs.filter((s) => !s.unsubscribed_at);
   const byTrack = { jobs: 0, forecast: 0, both: activeSubs.length };
+  const byRoleTag: Record<string, number> = {};
+  for (const s of activeSubs) {
+    if (s.role_tag) {
+      byRoleTag[s.role_tag] = (byRoleTag[s.role_tag] || 0) + 1;
+    }
+  }
 
   return new Response(
     JSON.stringify({
@@ -661,6 +687,7 @@ Deno.serve(async (req: Request) => {
         totalSubscribers: activeSubs.length,
         confirmedCount: activeSubs.filter((s) => s.confirmed).length,
         byTrack,
+        byRoleTag,
         subscribers: activeSubs.map((s) => ({
           email: s.email,
           track:
@@ -669,6 +696,7 @@ Deno.serve(async (req: Request) => {
               : s.list_preference === 'Forecast'
               ? 'forecast'
               : 'both',
+          roleTag: s.role_tag ?? null,
           subscribedAt: s.created_at,
           confirmed: Boolean(s.confirmed),
         })),

@@ -3,9 +3,16 @@ import path from 'path';
 
 export type NewsletterTrack = 'jobs' | 'forecast' | 'both';
 
+export type SubscriberRoleTag =
+  | 'Student / Recent Grad'
+  | 'Industry / Lab / R&D'
+  | 'Hiring / Recruiter / HR'
+  | 'Investor / Market Observer';
+
 export interface NewsletterSubscriber {
   email: string;
   track: NewsletterTrack;
+  roleTag?: SubscriberRoleTag | null;
   subscribedAt: string;
 }
 
@@ -14,6 +21,12 @@ const SUBSCRIBERS_FILE = path.join(DATA_DIR, 'newsletter-subscribers.json');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const VALID_TRACKS = new Set<NewsletterTrack>(['jobs', 'forecast', 'both']);
+const VALID_ROLE_TAGS = new Set<SubscriberRoleTag>([
+  'Student / Recent Grad',
+  'Industry / Lab / R&D',
+  'Hiring / Recruiter / HR',
+  'Investor / Market Observer',
+]);
 
 function readSubscribers(): NewsletterSubscriber[] {
   try {
@@ -57,15 +70,39 @@ export function subscribeNewsletter(
   list.push({
     email,
     track,
+    roleTag: null,
     subscribedAt: new Date().toISOString(),
   });
   writeSubscribers(list);
   return { ok: true, alreadySubscribed: false };
 }
 
+export function setNewsletterRole(
+  rawEmail: unknown,
+  rawRoleTag: unknown
+): { ok: boolean; roleTag?: SubscriberRoleTag; error?: string } {
+  const email = String(rawEmail ?? '').trim().toLowerCase().slice(0, 160);
+  const roleTag = String(rawRoleTag ?? '').trim() as SubscriberRoleTag;
+  if (!EMAIL_RE.test(email)) {
+    return { ok: false, error: 'Invalid email address.' };
+  }
+  if (!VALID_ROLE_TAGS.has(roleTag)) {
+    return { ok: false, error: 'Invalid subscriber role tag.' };
+  }
+  const list = readSubscribers();
+  const existing = list.find((s) => s.email === email);
+  if (!existing) {
+    return { ok: false, error: 'Subscriber not found.' };
+  }
+  existing.roleTag = roleTag;
+  writeSubscribers(list);
+  return { ok: true, roleTag };
+}
+
 export function getNewsletterSummary(): {
   totalSubscribers: number;
   byTrack: Record<NewsletterTrack, number>;
+  byRoleTag: Record<string, number>;
   subscribers: NewsletterSubscriber[];
 } {
   const list = readSubscribers();
@@ -74,14 +111,19 @@ export function getNewsletterSummary(): {
     forecast: 0,
     both: 0,
   };
+  const byRoleTag: Record<string, number> = {};
   for (const sub of list) {
     if (byTrack[sub.track] !== undefined) {
       byTrack[sub.track] += 1;
+    }
+    if (sub.roleTag) {
+      byRoleTag[sub.roleTag] = (byRoleTag[sub.roleTag] || 0) + 1;
     }
   }
   return {
     totalSubscribers: list.length,
     byTrack,
+    byRoleTag,
     subscribers: [...list].reverse(),
   };
 }

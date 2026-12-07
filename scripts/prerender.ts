@@ -19,7 +19,8 @@ import {
 } from '../src/utils/formatSnapshot';
 
 const SITE_ORIGIN = 'https://boundry.space';
-const BRAND_DISAMBIGUATION = 'Boundry UK: UK life science jobs, cluster salaries and hiring forecast';
+const BRAND_DISAMBIGUATION =
+  'Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast';
 const MIN_PROGRAMMATIC_COUNT = 5;
 
 const ROOT_DIR = path.resolve(process.cwd());
@@ -600,7 +601,7 @@ function main(): void {
   const clusterFaqs = [
     {
       q: 'What is Boundry UK?',
-      a: 'Boundry UK (boundry.space) tracks live UK life science job vacancies across 16 regional biotech clusters alongside entry-to-senior salary benchmarks and a 2026-2035 hiring forecast.',
+      a: 'Boundry UK (boundry.space) maps the UK life sciences landscape, tracking where biotech, pharma, and medtech employers are hiring and growing across 16 regional clusters alongside salary benchmarks and a 2026-2035 market forecast.',
     },
     {
       q: 'How are UK life science clusters assigned?',
@@ -657,9 +658,9 @@ function main(): void {
     {
       routePath: '/',
       canonicalPath: '/',
-      title: 'Boundry UK: UK life science jobs & salary forecast',
+      title: 'Boundry UK: Life Science Job Cluster Map & Forecast',
       description:
-        'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
+        'Mapping the UK life sciences landscape: track where biotech, pharma, and medtech are hiring and growing across 16 UK clusters.',
       h1: 'UK Life Science Jobs & Cluster Map',
       bodyHtml: renderSiteShell(
         'UK Life Science Jobs & Cluster Map',
@@ -674,7 +675,7 @@ function main(): void {
         ...buildBaseSchemas(`${SITE_ORIGIN}/`),
         buildDatasetSchema(
           'Boundry UK Life Science Cluster & Vacancy Index',
-          `Daily snapshot of ${vacancies.length} UK life science job postings across 16 biotech clusters with disclosed salary medians.`,
+          `Mapping where UK life sciences are hiring and growing: ${vacancies.length} live postings across 16 biotech clusters with disclosed pay.`,
           `${SITE_ORIGIN}/`,
           lastSyncAt,
           distributionList
@@ -685,9 +686,9 @@ function main(): void {
     {
       routePath: '/cluster-map',
       canonicalPath: '/cluster-map',
-      title: 'UK Life Science Cluster Map & Jobs | Boundry UK',
+      title: 'UK Life Science Job Cluster Map | Boundry UK',
       description:
-        'Live map of UK biotech and pharma vacancies across Cambridge, London, Oxford, Manchester, Stevenage and Edinburgh with disclosed salaries.',
+        'Interactive UK life science job cluster map tracking hiring growth and live roles across Cambridge, London, Oxford, Manchester, and Edinburgh.',
       h1: 'UK Life Science Cluster Map',
       bodyHtml: renderSiteShell(
         'UK Life Science Cluster Map',
@@ -714,7 +715,7 @@ function main(): void {
       canonicalPath: '/market-forecast',
       title: 'UK Life Science Market Forecast 2026-2035 | Boundry UK',
       description:
-        'Modelled UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and live vacancy sample counts from Boundry UK.',
+        'UK life sciences market forecast: tracking hiring growth from 2026-2035, P25-P75 salary benchmarks, and sub-sector expansion.',
       h1: 'UK Life Science Hiring & Salary Forecast (2026–2035)',
       bodyHtml: renderSiteShell(
         'UK Life Science Hiring & Salary Forecast (2026–2035)',
@@ -1053,9 +1054,9 @@ function main(): void {
   const fallback404: PageSpec = {
     routePath: '/404.html',
     canonicalPath: '/',
-    title: 'Boundry UK: UK life science jobs & salary forecast',
+    title: 'Boundry UK: Life Science Job Cluster Map & Forecast',
     description:
-      'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
+      'Mapping the UK life sciences landscape: track where biotech, pharma, and medtech are hiring and growing across 16 UK clusters.',
     h1: 'Boundry UK',
     noindex: true,
     bodyHtml: renderSiteShell(
@@ -1101,8 +1102,8 @@ Total active UK life science vacancies in snapshot: ${vacancies.length}
 Disclosed salary median (live sample n=${disclosedAll.length}): ${formatGbp(overallMedian)}
 
 ## Core Pages
-- [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK biotech & pharma vacancy map across 16 regional hubs.
-- [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and cited primary UK sources.
+- [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
+- [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and sub-sector growth forecast.
 - [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
 - [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
 

@@ -215,8 +215,8 @@ export const TrackerGuideSection: React.FC<TrackerGuideSectionProps> = ({
             <span className="font-mono tabular-nums text-[#1C1B18]">{insights.gtPct}%</span>),
             compared with{' '}
             <span className="font-mono tabular-nums text-[#1C1B18]">{insights.regionalPct}%</span>{' '}
-            across Scotland, the North West, Midlands, Yorkshire, South West, Wales, and Northern
-            Ireland.
+            across Scotland, the North West, Midlands, Yorkshire, South West, Wales, Northern
+            Ireland, and national/remote postings.
           </p>
 
           <p>

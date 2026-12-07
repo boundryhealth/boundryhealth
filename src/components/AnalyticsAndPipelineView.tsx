@@ -89,14 +89,16 @@ interface AnalyticsSummary {
   lastUpdatedAt: string;
 }
 
-interface SubscriberRow extends NewsletterSubscriber {
+interface SubscriberRow extends Omit<NewsletterSubscriber, 'roleTag'> {
   confirmed?: boolean;
+  roleTag?: string | null;
 }
 
 interface NewsletterSummary {
   totalSubscribers: number;
   confirmedCount?: number;
   byTrack: Record<NewsletterTrack, number>;
+  byRoleTag?: Record<string, number>;
   subscribers: SubscriberRow[];
 }
 
@@ -1847,18 +1849,31 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               Unified Weekly Brief (Jobs + Forecast)
             </span>
           </summary>
-          <div className="px-4 py-3 border-t border-[#E5E3DC] space-y-2 text-xs">
+          <div className="px-4 py-3 border-t border-[#E5E3DC] space-y-2.5 text-xs">
             {newsletter && newsletter.subscribers.length > 0 ? (
               <>
+                {newsletter.byRoleTag && Object.keys(newsletter.byRoleTag).length > 0 && (
+                  <div className="flex flex-wrap items-center gap-3 pb-2 border-b border-[#EFECE5] text-[11px] text-[#57544D]">
+                    <span className="font-medium text-[#1C1B18]">Reader mix:</span>
+                    {Object.entries(newsletter.byRoleTag)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([role, count]) => (
+                        <span key={role} className="font-mono tabular-nums">
+                          {role}: <strong className="text-[#1C1B18]">{count}</strong>
+                        </span>
+                      ))}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() =>
                     downloadCsv(
                       'boundry-newsletter-subscribers.csv',
-                      ['Email', 'Brief', 'Status', 'Subscribed At'],
+                      ['Email', 'Brief', 'Role Tag', 'Status', 'Subscribed At'],
                       newsletter.subscribers.map((s) => [
                         s.email,
                         'Weekly Brief (Jobs + Forecast)',
+                        s.roleTag || 'Untagged',
                         s.confirmed === false ? 'Pending' : 'Confirmed',
                         s.subscribedAt,
                       ])
@@ -1872,7 +1887,14 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 <div className="divide-y divide-[#E5E3DC]">
                   {newsletter.subscribers.map((sub) => (
                     <div key={sub.email} className="py-1.5 flex items-center justify-between gap-3">
-                      <span className="font-medium text-[#1C1B18] truncate">{sub.email}</span>
+                      <div className="min-w-0">
+                        <span className="font-medium text-[#1C1B18] truncate">{sub.email}</span>
+                        {sub.roleTag && (
+                          <span className="ml-2 text-[11px] text-[#1E40AF] font-medium">
+                            · {sub.roleTag}
+                          </span>
+                        )}
+                      </div>
                       <span className="font-mono text-[#78756E] shrink-0">
                         {sub.confirmed === false ? 'pending · ' : 'confirmed · '}
                         {sub.subscribedAt.slice(0, 10)}

@@ -1,6 +1,6 @@
 {
-  "name": "Boundry UK — Life Science Cluster & NICE-to-NHS Intelligence",
-  "description": "Interactive UK life science job cluster bubble map, 2025-2035 meta market forecast hub, and NICE-to-NHS drug prescribing tracker.",
+  "name": "Boundry UK — Life Science Job Cluster Map & Forecast",
+  "description": "Mapping the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing across the country with live jobs and salary forecasts.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

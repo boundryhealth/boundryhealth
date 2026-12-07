@@ -2,6 +2,15 @@ import { getSupabaseClient } from '../lib/supabaseClient';
 
 export type SubscriberListPreference = 'Jobs' | 'Forecast' | 'Both';
 
+export const SUBSCRIBER_ROLE_TAGS = [
+  'Student / Recent Grad',
+  'Industry / Lab / R&D',
+  'Hiring / Recruiter / HR',
+  'Investor / Market Observer',
+] as const;
+
+export type SubscriberRoleTag = (typeof SUBSCRIBER_ROLE_TAGS)[number];
+
 export interface SubscribeResult {
   ok: boolean;
   status?:
@@ -71,6 +80,77 @@ export async function subscribeNewsletter(
   } catch {
     return { ok: false, error: 'Network error. Please try again.' };
   }
+}
+
+export async function setSubscriberRole(
+  email: string,
+  roleTag: SubscriberRoleTag
+): Promise<{ ok: boolean; error?: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+    return { ok: false, error: 'Invalid email address.' };
+  }
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.rpc('set_subscriber_role', {
+        p_email: cleanEmail,
+        p_role_tag: roleTag,
+      });
+      if (error) {
+        return { ok: false, error: error.message || 'Could not save role preference.' };
+      }
+      const parsed = data as { ok?: boolean; error?: string } | null;
+      if (!parsed?.ok) {
+        return { ok: false, error: parsed?.error || 'Could not save role preference.' };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while saving role preference.' };
+    }
+  }
+
+  try {
+    const res = await fetch('/api/newsletter/role', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, roleTag }),
+    });
+    const ct = res.headers.get('content-type') || '';
+    if (!res.ok || !ct.includes('application/json')) {
+      return { ok: false, error: 'Could not save role preference right now.' };
+    }
+    const json = (await res.json()) as { ok?: boolean; error?: string };
+    return json.ok ? { ok: true } : { ok: false, error: json.error || 'Could not save role preference.' };
+  } catch {
+    return { ok: false, error: 'Network error while saving role preference.' };
+  }
+}
+
+export async function setSubscriberRoleByToken(
+  token: string,
+  roleTag: string
+): Promise<{ ok: boolean; roleTag?: SubscriberRoleTag; error?: string }> {
+  if (!SUBSCRIBER_ROLE_TAGS.includes(roleTag as SubscriberRoleTag)) {
+    return { ok: false, error: 'Unrecognized subscriber role selection.' };
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: 'Supabase is not configured in this build.' };
+  }
+  const { data, error } = await supabase.rpc('set_subscriber_role_by_token', {
+    p_token: token,
+    p_role_tag: roleTag,
+  });
+  if (error) {
+    return { ok: false, error: error.message || 'Invalid or expired subscriber link.' };
+  }
+  const parsed = data as { ok?: boolean; role_tag?: SubscriberRoleTag; error?: string } | null;
+  if (!parsed?.ok) {
+    return { ok: false, error: parsed?.error || 'Invalid or expired subscriber link.' };
+  }
+  return { ok: true, roleTag: parsed.role_tag ?? (roleTag as SubscriberRoleTag) };
 }
 
 export async function confirmSubscriptionToken(

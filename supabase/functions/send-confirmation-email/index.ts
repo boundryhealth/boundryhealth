@@ -91,6 +91,33 @@ Deno.serve(async (req: Request) => {
     ? `https://boundry.space/?unsubscribe=${encodeURIComponent(rec.unsubscribe_token)}`
     : 'https://boundry.space/#weekly-brief';
 
+  const roleOptions = [
+    'Student / Recent Grad',
+    'Industry / Lab / R&D',
+    'Hiring / Recruiter / HR',
+    'Investor / Market Observer',
+  ];
+
+  const roleTagBlock = rec.confirmation_token
+    ? `<div style="margin:0 0 20px;padding:14px 16px;background:#FAF9F6;border:1px solid #E5E3DC;border-radius:4px;">
+        <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#1C1B18;">Optional: what brings you to Boundry? <span style="font-weight:400;color:#78756E;">(1 click)</span></p>
+        <p style="margin:0;line-height:2.1;">
+          ${roleOptions
+            .map((role) => {
+              const roleUrl = `https://boundry.space/?sub_role=${encodeURIComponent(
+                role
+              )}&rt=${encodeURIComponent(rec.confirmation_token as string)}`;
+              return `<a href="${escapeHtml(
+                roleUrl
+              )}" style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;background:#FFFFFF;border:1px solid #D6D3CB;border-radius:4px;color:#1C1B18;text-decoration:none;font-size:12px;font-weight:500;">${escapeHtml(
+                role
+              )}</a>`;
+            })
+            .join('')}
+        </p>
+      </div>`
+    : '';
+
   const html = `<!doctype html>
 <html lang="en-GB">
 <body style="margin:0;padding:24px;background:#FAF9F6;color:#1C1B18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
@@ -121,6 +148,7 @@ Deno.serve(async (req: Request) => {
         <p style="margin:0 0 20px;">
           <a href="https://boundry.space/cluster-map" style="display:inline-block;padding:10px 18px;background:#1E40AF;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:600;border-radius:4px;">Browse live UK roles &rarr;</a>
         </p>
+        ${roleTagBlock}
         <p style="margin:0;font-size:12px;color:#78756E;">Changed your mind? <a href="${escapeHtml(unsubscribeUrl)}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a>. Data Controller: Boundry (United Kingdom) &middot; <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;">boundryhealth@gmail.com</a></p>
       </td>
     </tr>

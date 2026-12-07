@@ -66,6 +66,14 @@ create table if not exists public.newsletter_subscribers (
     email ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' and char_length(email) <= 160
   ),
   list_preference text not null check (list_preference in ('Jobs', 'Forecast', 'Both')),
+  role_tag text check (
+    role_tag is null or role_tag in (
+      'Student / Recent Grad',
+      'Industry / Lab / R&D',
+      'Hiring / Recruiter / HR',
+      'Investor / Market Observer'
+    )
+  ),
   consent_timestamp timestamptz not null default now(),
   source_page text not null default '/' check (char_length(source_page) between 1 and 160),
   confirmed boolean not null default false,
@@ -76,6 +84,22 @@ create table if not exists public.newsletter_subscribers (
   created_at timestamptz not null default now()
 );
 
+alter table public.newsletter_subscribers
+  add column if not exists role_tag text;
+
+alter table public.newsletter_subscribers
+  drop constraint if exists newsletter_subscribers_role_tag_check;
+
+alter table public.newsletter_subscribers
+  add constraint newsletter_subscribers_role_tag_check check (
+    role_tag is null or role_tag in (
+      'Student / Recent Grad',
+      'Industry / Lab / R&D',
+      'Hiring / Recruiter / HR',
+      'Investor / Market Observer'
+    )
+  );
+
 create index if not exists idx_subscribers_confirm_token on public.newsletter_subscribers (confirmation_token);
 create index if not exists idx_subscribers_unsub_token on public.newsletter_subscribers (unsubscribe_token);
 create index if not exists idx_subscribers_active on public.newsletter_subscribers (confirmed, unsubscribed_at);
@@ -85,7 +109,7 @@ alter table public.newsletter_subscribers enable row level security;
 revoke all on table public.newsletter_subscribers from anon, authenticated;
 drop policy if exists "Allow anon insert unconfirmed subscriber" on public.newsletter_subscribers;
 
--- 3. Secure RPCs for one-click subscribe, legacy token confirm & one-click unsubscribe (without exposing emails)
+-- 3. Secure RPCs for one-click subscribe, optional role tagging, legacy token confirm & one-click unsubscribe
 create or replace function public.subscribe_newsletter(
   p_email text,
   p_list_preference text default 'Both',
@@ -129,6 +153,75 @@ begin
   end if;
 
   return jsonb_build_object('ok', true, 'status', 'subscribed');
+end;
+$$;
+
+create or replace function public.set_subscriber_role(
+  p_email text,
+  p_role_tag text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_role text := trim(coalesce(p_role_tag, ''));
+begin
+  if v_role not in (
+    'Student / Recent Grad',
+    'Industry / Lab / R&D',
+    'Hiring / Recruiter / HR',
+    'Investor / Market Observer'
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'Invalid subscriber role tag.');
+  end if;
+
+  update public.newsletter_subscribers
+  set role_tag = v_role
+  where email = v_email
+    and unsubscribed_at is null;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'Subscriber not found.');
+  end if;
+
+  return jsonb_build_object('ok', true, 'role_tag', v_role);
+end;
+$$;
+
+create or replace function public.set_subscriber_role_by_token(
+  p_token uuid,
+  p_role_tag text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_role text := trim(coalesce(p_role_tag, ''));
+begin
+  if v_role not in (
+    'Student / Recent Grad',
+    'Industry / Lab / R&D',
+    'Hiring / Recruiter / HR',
+    'Investor / Market Observer'
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'Invalid subscriber role tag.');
+  end if;
+
+  update public.newsletter_subscribers
+  set role_tag = v_role
+  where confirmation_token = p_token
+    and unsubscribed_at is null;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'Invalid or expired subscriber link.');
+  end if;
+
+  return jsonb_build_object('ok', true, 'role_tag', v_role);
 end;
 $$;
 
@@ -176,9 +269,13 @@ end;
 $$;
 
 revoke all on function public.subscribe_newsletter(text, text, text) from public;
+revoke all on function public.set_subscriber_role(text, text) from public;
+revoke all on function public.set_subscriber_role_by_token(uuid, text) from public;
 revoke all on function public.confirm_subscription(uuid) from public;
 revoke all on function public.unsubscribe_by_token(uuid) from public;
 grant execute on function public.subscribe_newsletter(text, text, text) to anon, authenticated;
+grant execute on function public.set_subscriber_role(text, text) to anon, authenticated;
+grant execute on function public.set_subscriber_role_by_token(uuid, text) to anon, authenticated;
 grant execute on function public.confirm_subscription(uuid) to anon, authenticated;
 grant execute on function public.unsubscribe_by_token(uuid) to anon, authenticated;
 

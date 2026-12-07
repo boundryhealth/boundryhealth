@@ -17,7 +17,7 @@ import {
   queryLocalMarketHistory,
   runDailyHistoryRollup,
 } from './server/historyEngine.ts';
-import { getNewsletterSummary, subscribeNewsletter } from './server/newsletterStore.ts';
+import { getNewsletterSummary, setNewsletterRole, subscribeNewsletter } from './server/newsletterStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,6 +81,15 @@ async function createServer() {
       return;
     }
     res.json({ ok: true, alreadySubscribed: result.alreadySubscribed });
+  });
+
+  app.post('/api/newsletter/role', (req, res) => {
+    const result = setNewsletterRole(req.body?.email, req.body?.roleTag);
+    if (!result.ok) {
+      res.status(400).json({ ok: false, error: result.error });
+      return;
+    }
+    res.json({ ok: true, roleTag: result.roleTag });
   });
 
   // Owner-only authentication endpoints for hidden analytics page

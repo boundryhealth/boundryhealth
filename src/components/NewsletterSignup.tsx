@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
-import { subscribeNewsletter } from '../utils/newsletterClient';
+import {
+  SUBSCRIBER_ROLE_TAGS,
+  type SubscriberRoleTag,
+  setSubscriberRole,
+  subscribeNewsletter,
+} from '../utils/newsletterClient';
+import { trackEvent } from '../utils/analyticsClient';
 
 interface NewsletterSignupProps {
   onOpenPrivacy: () => void;
@@ -14,6 +20,10 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [selectedRoleTag, setSelectedRoleTag] = useState<SubscriberRoleTag | null>(null);
+  const [savingRoleTag, setSavingRoleTag] = useState(false);
+  const [roleSavedNotice, setRoleSavedNotice] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -22,15 +32,19 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
+    setRoleSavedNotice(null);
+    setSelectedRoleTag(null);
     setSubmitting(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
       const sourcePage = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
-      const res = await subscribeNewsletter(email, 'Both', sourcePage);
+      const res = await subscribeNewsletter(cleanEmail, 'Both', sourcePage);
       if (!res.ok) {
         setStatusMessage({ type: 'error', text: res.error || 'Could not subscribe right now.' });
         return;
       }
       setEmail('');
+      setSubmittedEmail(cleanEmail);
       setStatusMessage({
         type: 'success',
         text:
@@ -40,6 +54,24 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
       });
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSelectRoleTag = async (tag: SubscriberRoleTag) => {
+    if (!submittedEmail || savingRoleTag) return;
+    setSelectedRoleTag(tag);
+    setSavingRoleTag(true);
+    setRoleSavedNotice(null);
+    try {
+      const res = await setSubscriberRole(submittedEmail, tag);
+      trackEvent('filter_change', `subscriber_role:${tag}`);
+      if (res.ok) {
+        setRoleSavedNotice(`Tagged as ${tag}`);
+      } else {
+        setRoleSavedNotice(`Noted (${tag})`);
+      }
+    } finally {
+      setSavingRoleTag(false);
     }
   };
 
@@ -136,14 +168,47 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
 
       {statusMessage && (
         <div
-          className={`mt-3 inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-md border ${
+          className={`mt-3 rounded-md border px-3.5 py-2.5 text-xs ${
             statusMessage.type === 'success'
               ? 'bg-[#FAF9F6] border-[#BBF7D0] text-[#15803D]'
               : 'bg-[#FAF9F6] border-[#FECACA] text-[#B91C1C]'
           }`}
         >
-          {statusMessage.type === 'success' && <Check className="w-3.5 h-3.5 shrink-0" />}
-          <span>{statusMessage.text}</span>
+          <div className="inline-flex items-center gap-2">
+            {statusMessage.type === 'success' && <Check className="w-3.5 h-3.5 shrink-0" />}
+            <span>{statusMessage.text}</span>
+          </div>
+
+          {statusMessage.type === 'success' && submittedEmail && (
+            <div className="mt-2.5 pt-2 border-t border-[#E5E3DC] flex flex-wrap items-center gap-2 text-[#1C1B18]">
+              <span className="text-[11px] font-medium text-[#57544D]">
+                Optional — which best describes you?
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Optional subscriber background">
+                {SUBSCRIBER_ROLE_TAGS.map((tag) => {
+                  const isActive = selectedRoleTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      disabled={savingRoleTag}
+                      onClick={() => void handleSelectRoleTag(tag)}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded border transition-colors whitespace-nowrap cursor-pointer ${
+                        isActive
+                          ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
+                          : 'bg-white text-[#1C1B18] border-[#D6D3CB] hover:bg-[#F3F2EE]'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+              {roleSavedNotice && (
+                <span className="text-[11px] font-mono text-[#15803D]">{roleSavedNotice}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

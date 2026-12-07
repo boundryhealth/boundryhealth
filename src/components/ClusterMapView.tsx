@@ -82,6 +82,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
   const [selectedSeniority, setSelectedSeniority] = useState<SeniorityLevel | 'All'>('All');
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(initialClusterId);
   const [selectedSalarySlug, setSelectedSalarySlug] = useState<string | null>(initialSalarySlug);
+  const [minSalaryGbp, setMinSalaryGbp] = useState<number | null>(null);
   const [visaOnly, setVisaOnly] = useState(false);
   const [metricMode, setMetricMode] = useState<BubbleMetricMode>('vacancies');
   const [showGoldenTriangleRing, setShowGoldenTriangleRing] = useState(true);
@@ -109,7 +110,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     const t = setTimeout(() => {
       lastTrackedSearchRef.current = trimmed;
       trackEvent('search', trimmed);
-    }, 600);
+    }, 800);
     return () => clearTimeout(t);
   }, [searchQuery]);
 
@@ -130,6 +131,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
           return false;
         }
       }
+      if (minSalaryGbp !== null) {
+        if (!isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp)) return false;
+        const mid = ((job.salaryMinGbp as number) + (job.salaryMaxGbp as number)) / 2;
+        if (mid < minSalaryGbp) return false;
+      }
       if (q) {
         const hay = `${job.title} ${job.employer} ${job.clusterName} ${job.skills.join(' ')} ${job.roleFamily}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -144,6 +150,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     selectedSeniority,
     visaOnly,
     activeSalaryBracket,
+    minSalaryGbp,
   ]);
 
   const filteredJobs = useMemo(() => {
@@ -178,6 +185,8 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     selectedSubSector,
     selectedSeniority,
     selectedClusterId,
+    selectedSalarySlug,
+    minSalaryGbp,
     visaOnly,
     sortField,
     sortAsc,
@@ -301,6 +310,20 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     [clusterAggregates, selectedClusterId]
   );
 
+  // Top 3–5 matching live roles surfaced immediately beside selected cluster stats
+  const topClusterRoles = useMemo(() => {
+    if (!selectedClusterId) return [];
+    return [...filteredJobs]
+      .sort((a, b) => {
+        const aPay = isAnnualSalaryGbp(a.salaryMinGbp, a.salaryMaxGbp) ? 1 : 0;
+        const bPay = isAnnualSalaryGbp(b.salaryMinGbp, b.salaryMaxGbp) ? 1 : 0;
+        if (aPay !== bPay) return bPay - aPay;
+        if (a.daysOpen !== b.daysOpen) return a.daysOpen - b.daysOpen;
+        return (b.salaryMaxGbp ?? 0) - (a.salaryMaxGbp ?? 0);
+      })
+      .slice(0, 5);
+  }, [filteredJobs, selectedClusterId]);
+
   const buildJobEventMeta = (job: JobVacancy) => ({
     jobId: job.id.slice(0, 120),
     title: job.title.slice(0, 120),
@@ -334,6 +357,7 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     setSelectedSeniority('All');
     setSelectedClusterId(null);
     setSelectedSalarySlug(null);
+    setMinSalaryGbp(null);
     setVisaOnly(false);
   };
 
@@ -344,7 +368,33 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
     selectedSeniority !== 'All' ||
     selectedClusterId !== null ||
     selectedSalarySlug !== null ||
+    minSalaryGbp !== null ||
     visaOnly;
+
+  const toggleStarterGraduate = () => {
+    const activating = selectedSeniority !== 'Junior';
+    setSelectedSeniority(activating ? 'Junior' : 'All');
+    if (activating) trackEvent('search', 'Graduate & Entry-Level');
+  };
+
+  const toggleStarterVisa = () => {
+    const activating = !visaOnly;
+    setVisaOnly(activating);
+    if (activating) trackEvent('search', 'Visa Sponsored');
+  };
+
+  const toggleStarterHighPay = () => {
+    const activating = minSalaryGbp !== 45000;
+    setSelectedSalarySlug(null);
+    setMinSalaryGbp(activating ? 45000 : null);
+    if (activating) trackEvent('search', '£45k+ Disclosed Pay');
+  };
+
+  const toggleStarterBioinformatics = () => {
+    const activating = selectedRoleFamily !== 'Bioinformatics & AI';
+    setSelectedRoleFamily(activating ? 'Bioinformatics & AI' : 'All');
+    if (activating) trackEvent('search', 'Bioinformatics & AI');
+  };
 
   return (
     <div className="space-y-6">
@@ -463,7 +513,9 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                     onClick={() => {
                       const next = isSelected ? 'All' : roleFamily;
                       setSelectedRoleFamily(next);
-                      trackEvent('filter_change', `role:${next}`);
+                      if (next !== 'All') {
+                        trackEvent('search', next);
+                      }
                     }}
                     className={`w-full text-left px-3 py-2 rounded-md border transition-colors cursor-pointer ${
                       isSelected
@@ -507,9 +559,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 <button
                   key={sec}
                   type="button"
-                  onClick={() =>
-                    setSelectedSubSector(selectedSubSector === sec ? 'All' : sec)
-                  }
+                  onClick={() => {
+                    const next = selectedSubSector === sec ? 'All' : sec;
+                    setSelectedSubSector(next);
+                    if (next !== 'All') trackEvent('search', next);
+                  }}
                   className={`px-3 py-2 text-xs font-medium rounded-md border text-left truncate transition-colors cursor-pointer ${
                     selectedSubSector === sec
                       ? 'bg-[#1C1B18] text-white border-[#1C1B18]'
@@ -530,9 +584,13 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                   <button
                     key={lvl}
                     type="button"
-                    onClick={() =>
-                      setSelectedSeniority(selectedSeniority === lvl ? 'All' : lvl)
-                    }
+                    onClick={() => {
+                      const next = selectedSeniority === lvl ? 'All' : lvl;
+                      setSelectedSeniority(next);
+                      if (next !== 'All') {
+                        trackEvent('search', next === 'Junior' ? 'Graduate & Entry-Level' : `Seniority: ${next}`);
+                      }
+                    }}
                     className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       selectedSeniority === lvl
                         ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
@@ -551,7 +609,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 <input
                   type="checkbox"
                   checked={selectedSeniority === 'Junior'}
-                  onChange={(e) => setSelectedSeniority(e.target.checked ? 'Junior' : 'All')}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSelectedSeniority(checked ? 'Junior' : 'All');
+                    if (checked) trackEvent('search', 'Graduate & Entry-Level');
+                  }}
                   className="h-4 w-4 rounded border-[#D6D3CB] text-[#1E40AF] focus:ring-[#1E40AF]"
                 />
               </label>
@@ -560,7 +622,11 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
                 <input
                   type="checkbox"
                   checked={visaOnly}
-                  onChange={(e) => setVisaOnly(e.target.checked)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setVisaOnly(checked);
+                    if (checked) trackEvent('search', 'Visa Sponsored');
+                  }}
                   className="h-4 w-4 rounded border-[#D6D3CB] text-[#1E40AF] focus:ring-[#1E40AF]"
                 />
               </label>
@@ -634,6 +700,66 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
 
         {/* Spacious Cartographic Bubble Map Stage */}
         <div className="xl:col-span-8 flex flex-col gap-4">
+          {/* One-Click Starter Query Chips above the Cluster Map */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#E5E3DC] rounded-lg px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-[#78756E] mr-1">Starter queries:</span>
+              <button
+                type="button"
+                onClick={toggleStarterGraduate}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedSeniority === 'Junior'
+                    ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
+                    : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
+                }`}
+              >
+                Graduate &amp; Entry-Level
+              </button>
+              <button
+                type="button"
+                onClick={toggleStarterVisa}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  visaOnly
+                    ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
+                    : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
+                }`}
+              >
+                Visa Sponsored
+              </button>
+              <button
+                type="button"
+                onClick={toggleStarterHighPay}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  minSalaryGbp === 45000
+                    ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
+                    : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
+                }`}
+              >
+                £45k+ Disclosed Pay
+              </button>
+              <button
+                type="button"
+                onClick={toggleStarterBioinformatics}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedRoleFamily === 'Bioinformatics & AI'
+                    ? 'bg-[#1E40AF] text-white border-[#1E40AF]'
+                    : 'bg-[#FAF9F6] text-[#3E3C37] border-[#D6D3CB] hover:bg-[#F3F2EE]'
+                }`}
+              >
+                Bioinformatics &amp; AI
+              </button>
+            </div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer whitespace-nowrap"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+
           <Suspense
             fallback={
               <div className="h-[620px] bg-white border border-[#E5E3DC] rounded-lg flex items-center justify-center text-xs text-[#78756E]">
@@ -652,32 +778,144 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
             />
           </Suspense>
 
-          {/* Selected Cluster Summary Strip (Appears cleanly when a bubble is selected) */}
-          {selectedCluster && (
-            <div className="bg-white border border-[#E5E3DC] rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-1 max-w-2xl">
-                <div className="text-xs text-[#78756E]">
-                  {selectedCluster.cluster.region} · {(selectedCluster.cluster.labSpaceSqFtK / 1000).toFixed(2)}M sq ft lab stock · {selectedCluster.cluster.vcSharePct}% UK VC share
-                </div>
-                <h2 className="text-base font-semibold text-[#1C1B18]">
-                  {selectedCluster.cluster.name}
-                </h2>
-                <p className="text-xs text-[#57544D] leading-relaxed">
-                  {selectedCluster.cluster.summary}
-                </p>
-                <div className="pt-1 flex flex-wrap items-center gap-2 text-xs text-[#57544D]">
-                  <MapPin className="w-4 h-4 text-[#78756E] shrink-0" />
-                  <span>{selectedCluster.cluster.hubs.join(' · ')}</span>
+          {/* Selected Cluster Summary + Immediate Top 3–5 Live Roles */}
+          {(selectedCluster || selectedClusterId === 'unspecified') && (
+            <div
+              id="selected-cluster-panel"
+              className="bg-white border border-[#E5E3DC] rounded-lg p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+            >
+              <div className="lg:col-span-5 space-y-2.5">
+                {selectedCluster ? (
+                  <>
+                    <div className="text-xs font-mono text-[#78756E]">
+                      {selectedCluster.cluster.region} · {(selectedCluster.cluster.labSpaceSqFtK / 1000).toFixed(2)}M sq ft lab stock · {selectedCluster.cluster.vcSharePct}% UK VC share
+                    </div>
+                    <h2 className="text-base font-semibold text-[#1C1B18]">
+                      {selectedCluster.cluster.name}
+                    </h2>
+                    <div className="grid grid-cols-3 gap-2 py-2 border-y border-[#EFECE5] text-xs">
+                      <div>
+                        <div className="text-[#78756E]">Matching</div>
+                        <div className="font-mono font-semibold tabular-nums text-[#1C1B18]">
+                          {filteredJobs.length}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[#78756E]">Median Pay</div>
+                        <div className="font-mono font-semibold tabular-nums text-[#1C1B18]">
+                          {selectedCluster.disclosedPayCount >= 5 && selectedCluster.medianSalaryGbp > 0
+                            ? `£${Math.round(selectedCluster.medianSalaryGbp / 1000)}k`
+                            : 'Undisclosed'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[#78756E]">Mean Age</div>
+                        <div className="font-mono font-semibold tabular-nums text-[#1E40AF]">
+                          {selectedCluster.meanDaysOpen}d
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#57544D] leading-relaxed">
+                      {selectedCluster.cluster.summary}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#57544D]">
+                      <MapPin className="w-3.5 h-3.5 text-[#78756E] shrink-0" />
+                      <span>{selectedCluster.cluster.hubs.join(' · ')}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xs font-mono text-[#78756E]">
+                      UK-wide · &gt;75 km outside the 16 named hubs
+                    </div>
+                    <h2 className="text-base font-semibold text-[#1C1B18]">
+                      Unspecified UK / Remote
+                    </h2>
+                    <p className="text-xs text-[#57544D] leading-relaxed">
+                      Remote UK postings and regional science roles located more than 75 km from the 16 primary UK clusters.
+                    </p>
+                  </>
+                )}
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCluster(null)}
+                    className="px-3 py-1.5 text-xs font-medium border border-[#D6D3CB] rounded-md text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer whitespace-nowrap"
+                  >
+                    Show All UK
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleSelectCluster(null)}
-                  className="px-3 py-2 text-xs font-medium border border-[#D6D3CB] rounded-md text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer whitespace-nowrap"
-                >
-                  Show All UK
-                </button>
+
+              <div className="lg:col-span-7 lg:border-l lg:border-[#E5E3DC] lg:pl-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-[#1C1B18]">
+                    Top {topClusterRoles.length} Matching Live Roles
+                  </h3>
+                  {filteredJobs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById('indexed-vacancies-table')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }
+                      className="text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      View all {filteredJobs.length.toLocaleString('en-GB')} roles below
+                    </button>
+                  )}
+                </div>
+
+                {topClusterRoles.length > 0 ? (
+                  <div className="divide-y divide-[#EFECE5] border border-[#E5E3DC] rounded-md overflow-hidden">
+                    {topClusterRoles.map((job) => {
+                      const hasPay = isAnnualSalaryGbp(job.salaryMinGbp, job.salaryMaxGbp);
+                      const salaryText = formatAnnualSalaryRangeGbp(job.salaryMinGbp, job.salaryMaxGbp);
+                      return (
+                        <button
+                          key={job.id}
+                          type="button"
+                          onClick={() => openJobDrawer(job)}
+                          className="w-full text-left px-3 py-2.5 bg-white hover:bg-[#FAF9F6] transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium text-[#1C1B18] group-hover:text-[#1E40AF] truncate">
+                              {job.title}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-[#57544D] truncate">
+                              {job.employer} · {job.seniority} · {job.daysOpen}d open
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span
+                              className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded border whitespace-nowrap ${
+                                hasPay
+                                  ? 'bg-[#EFF4FF] border-[#BFDBFE] text-[#1E3A8A] font-medium'
+                                  : 'bg-[#FAF9F6] border-[#E5E3DC] text-[#78756E]'
+                              }`}
+                            >
+                              {salaryText}
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5 text-[#78756E] group-hover:text-[#1E40AF]" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-md text-xs text-[#57544D] flex items-center justify-between gap-3">
+                    <span>No roles match the active filters in this hub.</span>
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer shrink-0"
+                    >
+                      Reset filters
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -685,7 +923,10 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
       </div>
 
       {/* Live Browsable Vacancies Table (Capped at 10 per page) */}
-      <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+      <section
+        id="indexed-vacancies-table"
+        className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden"
+      >
         <div className="px-5 py-4 border-b border-[#E5E3DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[#1C1B18]">
@@ -916,49 +1157,73 @@ export const ClusterMapView: React.FC<ClusterMapViewProps> = ({
               {clusterAggregates
                 .filter((a) => a.vacancyCount > 0)
                 .sort((a, b) => b.vacancyCount - a.vacancyCount)
-                .map((agg) => (
-                  <tr key={agg.cluster.id} className="hover:bg-[#FAF9F6]">
-                    <td className="py-2 px-3 font-medium text-[#1C1B18]">
-                      {agg.vacancyCount >= 5 ? (
-                        <a
-                          href={`/clusters/${agg.cluster.id}`}
-                          onClick={(e) => {
-                            if (onNavigateRoute) {
+                .map((agg) => {
+                  const isRowSelected = selectedClusterId === agg.cluster.id;
+                  return (
+                    <tr
+                      key={agg.cluster.id}
+                      onClick={() => {
+                        handleSelectCluster(isRowSelected ? null : agg.cluster.id);
+                        if (!isRowSelected) {
+                          setTimeout(() => {
+                            document
+                              .getElementById('selected-cluster-panel')
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          }, 50);
+                        }
+                      }}
+                      className={`cursor-pointer transition-colors ${
+                        isRowSelected ? 'bg-[#EFF4FF]' : 'hover:bg-[#FAF9F6]'
+                      }`}
+                    >
+                      <td className="py-2 px-3 font-medium text-[#1C1B18]">
+                        {agg.vacancyCount >= 5 ? (
+                          <a
+                            href={`/clusters/${agg.cluster.id}`}
+                            onClick={(e) => {
                               e.preventDefault();
-                              onNavigateRoute(`/clusters/${agg.cluster.id}`);
-                            }
-                          }}
-                          className="text-[#1E40AF] hover:underline"
-                        >
-                          {agg.cluster.name}
-                        </a>
-                      ) : (
-                        agg.cluster.name
-                      )}
-                    </td>
-                    <td className="py-2 px-3 text-[#57544D]">{agg.cluster.region}</td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
-                      {agg.vacancyCount}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#57544D]">
-                      {agg.juniorSharePct}%
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
-                      {agg.disclosedPayCount >= 5 && agg.medianSalaryGbp > 0 ? (
-                        <>
-                          £{Math.round(agg.medianSalaryGbp).toLocaleString('en-GB')}{' '}
-                          <span className="text-[#78756E]">(n={agg.disclosedPayCount})</span>
-                        </>
-                      ) : agg.disclosedPayCount > 0 ? (
-                        <span className="text-[#78756E]">
-                          Low sample (n={agg.disclosedPayCount} &lt; 5)
-                        </span>
-                      ) : (
-                        <span className="text-[#78756E]">Undisclosed (n=0)</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                              e.stopPropagation();
+                              handleSelectCluster(isRowSelected ? null : agg.cluster.id);
+                              if (!isRowSelected) {
+                                setTimeout(() => {
+                                  document
+                                    .getElementById('selected-cluster-panel')
+                                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }, 50);
+                              }
+                            }}
+                            className="text-[#1E40AF] hover:underline"
+                          >
+                            {agg.cluster.name}
+                          </a>
+                        ) : (
+                          agg.cluster.name
+                        )}
+                      </td>
+                      <td className="py-2 px-3 text-[#57544D]">{agg.cluster.region}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
+                        {agg.vacancyCount}
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#57544D]">
+                        {agg.juniorSharePct}%
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#1C1B18]">
+                        {agg.disclosedPayCount >= 5 && agg.medianSalaryGbp > 0 ? (
+                          <>
+                            £{Math.round(agg.medianSalaryGbp).toLocaleString('en-GB')}{' '}
+                            <span className="text-[#78756E]">(n={agg.disclosedPayCount})</span>
+                          </>
+                        ) : agg.disclosedPayCount > 0 ? (
+                          <span className="text-[#78756E]">
+                            Low sample (n={agg.disclosedPayCount} &lt; 5)
+                          </span>
+                        ) : (
+                          <span className="text-[#78756E]">Undisclosed (n=0)</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>

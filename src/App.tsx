@@ -20,7 +20,11 @@ import { JobVacancy, RoleFamily } from './types/lifeScience';
 import { detectAiReferrer, trackEvent } from './utils/analyticsClient';
 import { downloadCsv } from './utils/exportCsv';
 import { isAnnualSalaryGbp, SALARY_BRACKETS, SLUG_TO_ROLE_FAMILY } from './utils/formatSnapshot';
-import { confirmSubscriptionToken, unsubscribeByToken } from './utils/newsletterClient';
+import {
+  confirmSubscriptionToken,
+  setSubscriberRoleByToken,
+  unsubscribeByToken,
+} from './utils/newsletterClient';
 
 const MarketForecastView = lazy(() =>
   import('./components/MarketForecastView').then((m) => ({ default: m.MarketForecastView }))
@@ -235,9 +239,9 @@ function getRouteDocumentMeta(route: ParsedRoute): { title: string; description:
     case 'clusters':
     default:
       return {
-        title: 'Boundry UK: UK life science jobs & salary forecast',
+        title: 'Boundry UK — UK Life Science Job Cluster Map & Forecast',
         description:
-          'Explore live UK life science jobs across 16 biotech clusters, graduate salary benchmarks, and the 2026-2035 hiring forecast.',
+          'Mapping the UK life sciences landscape: track where biotech, pharma, and medtech are hiring and growing across 16 UK clusters.',
       };
   }
 }
@@ -277,8 +281,21 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     const confirmToken = params.get('confirm');
     const unsubToken = params.get('unsubscribe');
+    const subRole = params.get('sub_role');
+    const roleToken = params.get('rt');
 
-    if (confirmToken) {
+    if (subRole && roleToken) {
+      void setSubscriberRoleByToken(roleToken, subRole).then((res) => {
+        setSubscriptionNotice(
+          res.ok
+            ? {
+                type: 'success',
+                text: `Saved your reader profile (${res.roleTag ?? subRole}) for the Boundry Weekly Brief.`,
+              }
+            : { type: 'error', text: res.error || 'Could not save subscriber role.' }
+        );
+      });
+    } else if (confirmToken) {
       void confirmSubscriptionToken(confirmToken).then((res) => {
         setSubscriptionNotice(
           res.ok
@@ -724,7 +741,7 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[#78756E]">
           <div className="space-y-0.5">
             <div className="text-[#1C1B18] font-medium">
-              Boundry (United Kingdom) — UK life science jobs, cluster salaries &amp; hiring forecast.
+              Boundry (United Kingdom) — Mapping where UK life sciences are hiring and growing.
             </div>
             <div>
               Data Controller &amp; takedowns:{' '}
