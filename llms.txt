@@ -2,7 +2,7 @@
 
 > Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 07/12/2026, 01:10 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Last synced: 07/12/2026, 06:05 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: 338
 Disclosed salary median (live sample n=84): £44,039
 
@@ -19,10 +19,10 @@ Disclosed salary median (live sample n=84): £44,039
 - [Stevenage (13 roles)](https://boundry.space/clusters/stevenage)
 - [Edinburgh (11 roles)](https://boundry.space/clusters/edinburgh)
 - [Manchester (22 roles)](https://boundry.space/clusters/manchester)
-- [Reading & Thames Valley (24 roles)](https://boundry.space/clusters/reading)
-- [Nottingham (7 roles)](https://boundry.space/clusters/nottingham)
+- [Reading & Thames Valley (23 roles)](https://boundry.space/clusters/reading)
+- [Nottingham (8 roles)](https://boundry.space/clusters/nottingham)
 - [Birmingham (6 roles)](https://boundry.space/clusters/birmingham)
-- [Bristol & Bath (10 roles)](https://boundry.space/clusters/bristol)
+- [Bristol & Bath (9 roles)](https://boundry.space/clusters/bristol)
 - [Glasgow (6 roles)](https://boundry.space/clusters/glasgow)
 - [Leeds & Bradford (8 roles)](https://boundry.space/clusters/leeds)
 - [Cardiff (7 roles)](https://boundry.space/clusters/cardiff)
@@ -33,9 +33,9 @@ Disclosed salary median (live sample n=84): £44,039
 - [Med Chem & DMPK (112 roles)](https://boundry.space/roles/med-chem-dmpk)
 - [Medical Affairs & HEOR (9 roles)](https://boundry.space/roles/medical-affairs-heor)
 - [MedTech & Diagnostics (69 roles)](https://boundry.space/roles/medtech-diagnostics)
-- [Under £35,000 (16 roles)](https://boundry.space/salaries/entry-level-under-35k)
-- [£35,000 – £55,000 (39 roles)](https://boundry.space/salaries/mid-35k-to-55k)
-- [£55,000+ (29 roles)](https://boundry.space/salaries/senior-55k-plus)
+- [Under £35,000 (15 roles)](https://boundry.space/salaries/entry-level-under-35k)
+- [£35,000 – £55,000 (41 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [£55,000+ (28 roles)](https://boundry.space/salaries/senior-55k-plus)
 
 ## Public Open Data Downloads
 - [UK Clusters Summary CSV](https://boundry.space/data/uk-life-science-clusters.csv)
