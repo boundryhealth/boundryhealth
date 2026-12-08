@@ -1,12 +1,12 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
-cambridge,Cambridge,East of England,22,14,121500,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
-london,London,Greater London,106,21,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
-oxford,Oxford,South East,26,5,40500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
-stevenage,Stevenage,East of England,10,2,73279,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
+cambridge,Cambridge,East of England,21,13,121500,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
+london,London,Greater London,108,23,52407,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
+oxford,Oxford,South East,25,5,40500,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
+stevenage,Stevenage,East of England,11,3,35558,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
 alderley,Alderley Park & Cheshire,North West,8,3,36500,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
 edinburgh,Edinburgh,Scotland,11,1,28000,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
-manchester,Manchester,North West,26,9,42710,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
-reading,Reading & Thames Valley,South East,28,2,39520,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
+manchester,Manchester,North West,25,8,42710,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
+reading,Reading & Thames Valley,South East,28,1,35000,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
 dundee,Dundee,Scotland,2,1,47955,Recursion / Exscientia UK; Ubiquigent; Concept Life Sciences; Cellexus
 nottingham,Nottingham,East Midlands,10,4,36908,Sygnature Discovery; Quotient Sciences; Source BioScience
 birmingham,Birmingham,West Midlands,7,5,43265,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
