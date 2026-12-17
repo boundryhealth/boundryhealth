@@ -103,7 +103,7 @@ export const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
             Weekly Brief · Every Monday 07:00 GMT · Free
           </div>
           <h2 className="mt-0.5 text-base font-semibold text-[#1C1B18] text-balance">
-            Get the top 10 UK life science roles, salary medians, and monthly forecast
+            Get the top 5 UK life science roles, salary medians, and weekly intelligence
           </h2>
           <p className="mt-1 text-xs text-[#57544D] leading-relaxed">
             Covers{typeof totalVacancies === 'number' && totalVacancies > 0 ? ` ${totalVacancies.toLocaleString('en-GB')} active UK postings across` : ''} Cambridge, London, Oxford &amp; regional R&amp;D hubs.{' '}

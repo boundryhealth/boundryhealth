@@ -639,7 +639,11 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       setIntelImagePreview(null);
       setIntelImageMime(null);
       setIntelImageName(null);
-      setIntelNotice(`Published "${result.post.title}" to /intelligence.`);
+      setIntelNotice(
+        Date.parse(result.post.publishedAt) > Date.now()
+          ? `Scheduled "${result.post.title}" to go live on ${result.post.publishedAt.slice(0, 10)} at 07:00 GMT.`
+          : `Published "${result.post.title}" to /intelligence.`
+      );
     } finally {
       setIntelSubmitting(false);
     }
@@ -1901,6 +1905,9 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                   onChange={(e) => setIntelDate(e.target.value)}
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
                 />
+                <div className="mt-1 text-[11px] text-[#78756E]">
+                  Future dates go live at 07:00 GMT.
+                </div>
               </div>
               <div className="sm:col-span-2">
                 <label
@@ -2012,7 +2019,11 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                 disabled={intelSubmitting}
                 className="px-4 py-1.5 text-xs font-medium bg-[#1C1B18] text-white rounded-md hover:bg-[#3E3C37] disabled:opacity-50 transition-colors cursor-pointer"
               >
-                {intelSubmitting ? 'Publishing...' : 'Publish Weekly Post'}
+                {intelSubmitting
+                  ? 'Saving...'
+                  : intelDate > new Date().toISOString().slice(0, 10)
+                  ? 'Schedule Post (07:00 GMT)'
+                  : 'Publish Weekly Post'}
               </button>
             </div>
           </form>
@@ -2052,6 +2063,12 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                         <div className="font-medium text-[#1C1B18] truncate">{post.title}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#78756E]">
                           <span>{post.publishedAt.slice(0, 10)}</span>
+                          {Date.parse(post.publishedAt) > Date.now() && (
+                            <>
+                              <span>·</span>
+                              <span className="text-[#92400E] font-medium">Scheduled 07:00 GMT</span>
+                            </>
+                          )}
                           <span>·</span>
                           <span className="inline-flex items-center gap-1 text-[#1E40AF] font-medium tabular-nums">
                             <Eye className="w-3 h-3" />

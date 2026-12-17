@@ -234,23 +234,23 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       });
     } else {
       const indexDesc =
-        'Weekly UK life science hiring notes, cluster charts, and compensation takeaways from Boundry UK.';
-      document.title = 'Weekly Market Intelligence | Boundry UK';
+        'Weekly UK life science blogs paired with one data visual on hiring, pay, and biotech clusters from Boundry UK.';
+      document.title = 'Boundry Intelligence | Boundry UK';
       setCanonical('https://boundry.space/intelligence');
       setMetaTag('name', 'description', indexDesc);
       setMetaTag('property', 'og:type', 'website');
-      setMetaTag('property', 'og:title', 'Weekly Market Intelligence | Boundry UK');
+      setMetaTag('property', 'og:title', 'Boundry Intelligence | Boundry UK');
       setMetaTag('property', 'og:description', indexDesc);
       setMetaTag('property', 'og:url', 'https://boundry.space/intelligence');
       setMetaTag('property', 'og:image', defaultLogo);
-      setMetaTag('name', 'twitter:title', 'Weekly Market Intelligence | Boundry UK');
+      setMetaTag('name', 'twitter:title', 'Boundry Intelligence | Boundry UK');
       setMetaTag('name', 'twitter:description', indexDesc);
       setMetaTag('name', 'twitter:image', defaultLogo);
 
       upsertJsonLd({
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: 'Boundry UK Weekly Market Intelligence',
+        name: 'Boundry Intelligence — Weekly Blogs & Data Visuals',
         description: indexDesc,
         url: 'https://boundry.space/intelligence',
         inLanguage: 'en-GB',
@@ -295,18 +295,18 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       {/* Page Header */}
       <div className="border-b border-[#E5E3DC] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div className="text-xs font-mono text-[#1E40AF]">Weekly Market Intelligence</div>
+          <div className="text-xs font-mono text-[#1E40AF]">Boundry Intelligence</div>
           {isSingleArticleRoute ? (
             <div className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B18]">
-              UK Life Science Dispatch &amp; Charts
+              Weekly Blogs &amp; Data Visuals
             </div>
           ) : (
             <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B18]">
-              UK Life Science Dispatch &amp; Charts
+              Weekly Blogs &amp; Data Visuals
             </h1>
           )}
           <p className="mt-1 text-sm text-[#57544D] max-w-2xl">
-            Weekly data notes, cluster hiring shifts, and visual benchmarks from the Boundry UK corpus
+            Weekly UK life science essays, each anchored by one key data visual from the Boundry corpus
           </p>
         </div>
         {posts.length > 0 && (

@@ -252,10 +252,13 @@ async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePo
     ''
   ).trim();
 
+  const nowIso = new Date().toISOString();
+  const nowMs = Date.parse(nowIso);
+
   if (supabaseUrl && supabaseAnon) {
     try {
       const res = await fetch(
-        `${supabaseUrl}/rest/v1/intelligence_posts?published=eq.true&select=id,slug,title,summary,body,image_url,published_at,updated_at&order=published_at.desc&limit=200`,
+        `${supabaseUrl}/rest/v1/intelligence_posts?published=eq.true&published_at=lte.${encodeURIComponent(nowIso)}&select=id,slug,title,summary,body,image_url,published_at,updated_at&order=published_at.desc&limit=200`,
         {
           headers: {
             apikey: supabaseAnon,
@@ -270,6 +273,8 @@ async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePo
           for (const r of rows) {
             const slug = String(r.slug || '').trim();
             if (!slug || !/^[a-z0-9-]+$/i.test(slug)) continue;
+            const publishedAt = String(r.published_at || nowIso);
+            if (Date.parse(publishedAt) > nowMs) continue;
             bySlug.set(slug, {
               id: String(r.id || slug),
               slug,
@@ -277,8 +282,8 @@ async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePo
               summary: typeof r.summary === 'string' ? r.summary : null,
               body: String(r.body || ''),
               imageUrl: typeof r.image_url === 'string' ? r.image_url : null,
-              publishedAt: String(r.published_at || new Date().toISOString()),
-              updatedAt: String(r.updated_at || r.published_at || new Date().toISOString()),
+              publishedAt,
+              updatedAt: String(r.updated_at || r.published_at || nowIso),
             });
           }
         }
@@ -299,6 +304,8 @@ async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePo
           if (r.published === false) continue;
           const slug = String(r.slug || '').trim();
           if (!slug || !/^[a-z0-9-]+$/i.test(slug) || bySlug.has(slug)) continue;
+          const publishedAt = String(r.publishedAt || nowIso);
+          if (Date.parse(publishedAt) > nowMs) continue;
           bySlug.set(slug, {
             id: String(r.id || slug),
             slug,
@@ -306,8 +313,8 @@ async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePo
             summary: typeof r.summary === 'string' ? r.summary : null,
             body: String(r.body || ''),
             imageUrl: typeof r.imageUrl === 'string' ? r.imageUrl : null,
-            publishedAt: String(r.publishedAt || new Date().toISOString()),
-            updatedAt: String(r.updatedAt || r.publishedAt || new Date().toISOString()),
+            publishedAt,
+            updatedAt: String(r.updatedAt || r.publishedAt || nowIso),
           });
         }
       }
@@ -1017,15 +1024,15 @@ async function main(): Promise<void> {
     {
       routePath: '/intelligence',
       canonicalPath: '/intelligence',
-      title: 'Weekly Market Intelligence | Boundry UK',
+      title: 'Boundry Intelligence | Boundry UK',
       description:
-        'Weekly UK life science hiring notes, cluster visual breakdowns, and compensation takeaways from Boundry UK.',
-      h1: 'Weekly Market Intelligence',
+        'Weekly UK life science blogs paired with one data visual on hiring, pay, and biotech clusters from Boundry UK.',
+      h1: 'Weekly Blogs & Data Visuals',
       bodyHtml: renderSiteShell(
-        'Weekly Market Intelligence',
+        'Weekly Blogs & Data Visuals',
         `<section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-sm text-[#57544D]">
-          <h2 class="text-base font-semibold text-[#1C1B18]">UK Life Science Dispatch &amp; Charts</h2>
-          <p>Weekly written commentary and charts tracking UK life science cluster demand, salary disclosure benchmarks, and role-family growth across ${vacancies.length} live monitored openings (updated ${escapeHtml(longDate)}).</p>
+          <h2 class="text-base font-semibold text-[#1C1B18]">Boundry Intelligence</h2>
+          <p>Weekly UK life science essays, each anchored by one key data visual tracking cluster hiring, salary disclosure, and sector trends across ${vacancies.length} live monitored openings (updated ${escapeHtml(longDate)}).</p>
         </section>
         ${
           intelligencePosts.length > 0
@@ -1059,9 +1066,9 @@ async function main(): Promise<void> {
         {
           '@context': 'https://schema.org',
           '@type': 'Blog',
-          name: 'Boundry UK Weekly Market Intelligence',
+          name: 'Boundry Intelligence — Weekly Blogs & Data Visuals',
           description:
-            'Weekly UK life science hiring notes, cluster visual breakdowns, and compensation takeaways from Boundry UK.',
+            'Weekly UK life science blogs paired with one data visual on hiring, pay, and biotech clusters from Boundry UK.',
           url: `${SITE_ORIGIN}/intelligence`,
           inLanguage: 'en-GB',
           publisher: {
@@ -1483,7 +1490,7 @@ Disclosed salary median (live sample n=${disclosedAll.length}): ${formatGbp(over
 ## Core Pages
 - [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
 - [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and sub-sector growth forecast.
-- [Weekly Intelligence](${SITE_ORIGIN}/intelligence): Weekly UK life science market notes and visual charts.
+- [Boundry Intelligence](${SITE_ORIGIN}/intelligence): Weekly UK life science blogs, each anchored by one key data visual.
 - [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
 - [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
 ${intelligenceLlmsSection}

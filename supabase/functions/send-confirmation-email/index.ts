@@ -140,8 +140,8 @@ Deno.serve(async (req: Request) => {
         <p style="margin:0 0 14px;">Good news: we skipped the awkward <em>&ldquo;please click this button to confirm you meant to click the last button&rdquo;</em> ritual. Your subscription to the <strong>Boundry Weekly Brief</strong> is already live.</p>
         <p style="margin:0 0 14px;">Every <strong>Monday at 07:00 GMT</strong>, you'll get one tidy email with:</p>
         <ul style="margin:0 0 16px;padding-left:18px;color:#1C1B18;">
-          <li style="margin-bottom:6px;">The <strong>Top 10 live UK life science roles</strong> (with actual GBP pay bands where employers aren't being mysterious)</li>
-          <li style="margin-bottom:6px;"><strong>3 market forecast headlines</strong> + the 2022&ndash;2035 UK hiring trajectory chart</li>
+          <li style="margin-bottom:6px;">The <strong>Top 5 live UK life science roles</strong> (with actual GBP pay bands where employers aren't being mysterious)</li>
+          <li style="margin-bottom:6px;"><strong>3 market forecast headlines</strong> + our latest <strong>Boundry Intelligence</strong> blog &amp; data visual</li>
           <li>Zero <em>&ldquo;thrilled to announce&rdquo;</em> LinkedIn fluff</li>
         </ul>
         <p style="margin:0 0 20px;">Grab a brew and let us keep watch on the Cambridge, Oxford, London, and regional R&amp;D hubs for you.</p>

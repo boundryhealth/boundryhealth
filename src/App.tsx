@@ -266,9 +266,9 @@ function getRouteDocumentMeta(route: ParsedRoute): { title: string; description:
       };
     case 'intelligence':
       return {
-        title: 'Weekly Market Intelligence | Boundry UK',
+        title: 'Boundry Intelligence | Boundry UK',
         description:
-          'Weekly UK life science hiring notes, cluster charts, and compensation takeaways from Boundry UK.',
+          'Weekly UK life science blogs paired with one data visual on hiring, pay, and biotech clusters from Boundry UK.',
       };
     case 'scope':
       return {

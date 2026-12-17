@@ -461,7 +461,7 @@ create policy "Allow public read of published intelligence posts"
   on public.intelligence_posts
   for select
   to anon, authenticated
-  using (published = true);
+  using (published = true and published_at <= now());
 
 create or replace function public.increment_intelligence_post_view(p_post_id uuid)
 returns jsonb
@@ -476,6 +476,7 @@ begin
   set views = views + 1
   where id = p_post_id
     and published = true
+    and published_at <= now()
   returning views into v_views;
 
   if not found then

@@ -1,9 +1,9 @@
 // Supabase Edge Function: send-weekly-brief
 // Scheduled every Monday at 07:00 GMT via Supabase pg_cron + pg_net.
-// Naive-design editorial newsletter featuring:
-//   1. Top 10 live UK life science roles from boundry.space/data/live-snapshot.json
-//   2. 3 life science job market forecast headlines
-//   3. Embedded hiring index chart (2022-2035) rendered cleanly for email clients
+// Editorial Monday Brief featuring:
+//   01 / CLUSTER MAP: Top 5 live UK life science roles from boundry.space/data/live-snapshot.json
+//   02 / MARKET FORECAST & WEEKLY SNAPSHOT: 3 concise UK life science job market headlines
+//   03 / BOUNDRY INTELLIGENCE: Latest weekly blog & data visual from Supabase intelligence_posts (with fallback)
 //
 // Required Edge Function Secrets:
 //   SUPABASE_URL
@@ -33,12 +33,43 @@ interface SnapshotPayload {
   vacancies: SnapshotJob[];
 }
 
+interface IntelligencePostRow {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  body: string;
+  image_url: string | null;
+  published_at: string;
+}
+
+interface IntelligenceEmailData {
+  hasFreshPost: boolean;
+  latestPost: {
+    title: string;
+    slug: string;
+    url: string;
+    publishedLabel: string;
+    hook: string;
+    imageUrl: string | null;
+  } | null;
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeHttpUrl(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) return `https://boundry.space${trimmed}`;
+  return null;
 }
 
 function isAnnualSalary(min: number | null, max: number | null): boolean {
@@ -53,7 +84,7 @@ function isAnnualSalary(min: number | null, max: number | null): boolean {
   );
 }
 
-function formatGbp(min: number | null, max: number | null): string {
+function formatGbpRange(min: number | null, max: number | null): string {
   if (!isAnnualSalary(min, max)) return 'Undisclosed';
   const lo = Math.round(min as number);
   const hi = Math.round(max as number);
@@ -61,144 +92,71 @@ function formatGbp(min: number | null, max: number | null): string {
   return `£${lo.toLocaleString('en-GB')}–£${hi.toLocaleString('en-GB')}`;
 }
 
-function buildForecastChartUrl(
-  series?: Array<{
-    year: number;
-    isForecast: boolean;
-    aiBioinformatics: number;
-    cellGeneTherapy: number;
-    regulatoryHeor: number;
-    wetLabChem: number;
-  }>,
-  leadCagrPct = 14.8,
-  cgtCagrPct = 10.8,
-  regCagrPct = 6.7,
-  wetCagrPct = 2.6
-): string {
-  // Crisp naive-editorial Chart.js PNG rendered at 2x DPI via QuickChart so Gmail/Apple Mail/Outlook display it reliably
-  const pts =
-    series && series.length > 0
-      ? series
-      : [
-          { year: 2022, isForecast: false, aiBioinformatics: 100, cellGeneTherapy: 100, regulatoryHeor: 100, wetLabChem: 100 },
-          { year: 2023, isForecast: false, aiBioinformatics: 112, cellGeneTherapy: 108, regulatoryHeor: 106, wetLabChem: 93 },
-          { year: 2024, isForecast: false, aiBioinformatics: 129, cellGeneTherapy: 116, regulatoryHeor: 114, wetLabChem: 89 },
-          { year: 2025, isForecast: false, aiBioinformatics: 154, cellGeneTherapy: 128, regulatoryHeor: 124, wetLabChem: 91 },
-          { year: 2026, isForecast: false, aiBioinformatics: 181, cellGeneTherapy: 141, regulatoryHeor: 136, wetLabChem: 94 },
-          { year: 2027, isForecast: true, aiBioinformatics: 208, cellGeneTherapy: 156, regulatoryHeor: 148, wetLabChem: 96 },
-          { year: 2028, isForecast: true, aiBioinformatics: 236, cellGeneTherapy: 173, regulatoryHeor: 160, wetLabChem: 98 },
-          { year: 2030, isForecast: true, aiBioinformatics: 289, cellGeneTherapy: 209, regulatoryHeor: 185, wetLabChem: 101 },
-          { year: 2032, isForecast: true, aiBioinformatics: 338, cellGeneTherapy: 244, regulatoryHeor: 208, wetLabChem: 103 },
-          { year: 2035, isForecast: true, aiBioinformatics: 405, cellGeneTherapy: 292, regulatoryHeor: 238, wetLabChem: 106 },
-        ];
-
-  const config = {
-    type: 'line',
-    data: {
-      labels: pts.map((p) => (p.isForecast ? `${p.year}*` : String(p.year))),
-      datasets: [
-        {
-          label: `AI & Bioinformatics (+${leadCagrPct}% CAGR)`,
-          data: pts.map((p) => p.aiBioinformatics),
-          borderColor: '#1E40AF',
-          backgroundColor: 'rgba(30,64,175,0.08)',
-          borderWidth: 2.5,
-          pointRadius: 2.5,
-          fill: true,
-          tension: 0.25,
-        },
-        {
-          label: `Cell & Gene Therapy (+${cgtCagrPct}% CAGR)`,
-          data: pts.map((p) => p.cellGeneTherapy),
-          borderColor: '#1C1B18',
-          borderWidth: 2,
-          pointRadius: 2,
-          fill: false,
-          tension: 0.25,
-        },
-        {
-          label: `Regulatory & HEOR (+${regCagrPct}% CAGR)`,
-          data: pts.map((p) => p.regulatoryHeor),
-          borderColor: '#78756E',
-          borderDash: [4, 3],
-          borderWidth: 1.75,
-          pointRadius: 0,
-          fill: false,
-          tension: 0.25,
-        },
-        {
-          label: `Wet-Lab Chemistry (+${wetCagrPct}% CAGR)`,
-          data: pts.map((p) => p.wetLabChem),
-          borderColor: '#B5B1A7',
-          borderWidth: 1.5,
-          pointRadius: 0,
-          fill: false,
-          tension: 0.25,
-        },
-      ],
-    },
-    options: {
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { boxWidth: 12, font: { size: 10 }, color: '#3E3C37' },
-        },
-        title: {
-          display: true,
-          text: 'UK Life Science Hiring Index (2022 = 100 · *Modelled 2027–2035)',
-          color: '#1C1B18',
-          font: { size: 12, weight: 'bold' },
-        },
-      },
-      scales: {
-        x: { grid: { display: false }, ticks: { color: '#57544D', font: { size: 10 } } },
-        y: {
-          beginAtZero: true,
-          grid: { color: '#E5E3DC' },
-          ticks: { color: '#57544D', font: { size: 10 } },
-        },
-      },
-    },
-  };
-
-  return `https://quickchart.io/chart?w=560&h=290&bkg=%23FAF9F6&devicePixelRatio=2&c=${encodeURIComponent(
-    JSON.stringify(config)
-  )}`;
+function normalizeSalaryStrings(text: string): string {
+  // Normalise any "£57k-£103k" or "£47,950 - £56,860" ranges to clean "£47,950–£56,860"
+  return text
+    .replace(/£(\d+)\s*[kK]\s*[-–—]\s*£(\d+)\s*[kK]/g, (_, a, b) => {
+      const lo = Number(a) * 1000;
+      const hi = Number(b) * 1000;
+      return `£${lo.toLocaleString('en-GB')}–£${hi.toLocaleString('en-GB')}`;
+    })
+    .replace(/£([\d,]+)\s*[-–—]\s*£([\d,]+)/g, (_, a, b) => `£${a}–£${b}`);
 }
 
-function buildNaiveNewsletterHtml(params: {
-  top10: SnapshotJob[];
+function buildHookFromBody(summary: string | null, body: string): string {
+  if (summary && summary.trim()) {
+    return normalizeSalaryStrings(summary.trim());
+  }
+  const stripped = body
+    .replace(/\r\n/g, '\n')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (stripped.length <= 210) return normalizeSalaryStrings(stripped);
+  return normalizeSalaryStrings(`${stripped.slice(0, 207).trim()}...`);
+}
+
+function formatUkShortDate(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return 'This week';
+  return new Date(ms).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'GMT',
+  });
+}
+
+function buildMondayBriefHtml(params: {
+  top5: SnapshotJob[];
   totalVacancies: number;
   medianDisclosedGbp: number;
   disclosedCount: number;
   issueDateGmt: string;
   forecastMonthLabel: string;
-  listPreference: string;
   unsubscribeUrl: string;
-  chartUrl: string;
   headlines: Array<{ title: string; summary: string }>;
+  intelligence: IntelligenceEmailData;
 }): string {
   const {
-    top10,
+    top5,
     totalVacancies,
     medianDisclosedGbp,
     disclosedCount,
     issueDateGmt,
     forecastMonthLabel,
-    listPreference,
     unsubscribeUrl,
-    chartUrl,
     headlines,
+    intelligence,
   } = params;
 
-  // Unified single Weekly Brief: always include both UK roles and Market Forecast
-  const showJobs = true;
-  const showForecast = true;
-
-  const rolesRows = top10
+  const rolesRows = top5
     .map((job, idx) => {
-      const link = job.applyUrl || 'https://boundry.space/cluster-map';
-      const salaryLabel = formatGbp(job.salaryMinGbp, job.salaryMaxGbp);
+      const link = sanitizeHttpUrl(job.applyUrl) || 'https://boundry.space/cluster-map';
+      const salaryLabel = formatGbpRange(job.salaryMinGbp, job.salaryMaxGbp);
       return `<tr>
         <td style="padding:10px 8px;border-bottom:1px solid #E5E3DC;vertical-align:top;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;width:24px;">${String(
           idx + 1
@@ -209,7 +167,7 @@ function buildNaiveNewsletterHtml(params: {
           )}" style="font-size:13px;font-weight:600;color:#1C1B18;text-decoration:underline;">${escapeHtml(
         job.title
       )}</a>
-          <div style="margin-top:2px;font-size:12px;color:#57544D;">${escapeHtml(
+          <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.4;">${escapeHtml(
             job.employer
           )} &middot; ${escapeHtml(job.clusterName)} &middot; ${escapeHtml(job.roleFamily)}</div>
         </td>
@@ -220,11 +178,118 @@ function buildNaiveNewsletterHtml(params: {
     })
     .join('\n');
 
+  const headlinesHtml = headlines
+    .slice(0, 3)
+    .map(
+      (h, idx) => `${idx > 0 ? '<tr><td style="height:8px;"></td></tr>' : ''}
+      <tr>
+        <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
+          <div style="font-size:13px;font-weight:600;color:#1C1B18;">${idx + 1}. ${escapeHtml(
+            normalizeSalaryStrings(h.title)
+          )}</div>
+          <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">${escapeHtml(
+            normalizeSalaryStrings(h.summary)
+          )}</div>
+        </td>
+      </tr>`
+    )
+    .join('\n');
+
+  let intelligenceHtml = '';
+  if (intelligence.hasFreshPost && intelligence.latestPost) {
+    const post = intelligence.latestPost;
+    intelligenceHtml = `<!-- Section 03: Boundry Intelligence (Latest Weekly Edition) -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">03 / BOUNDRY INTELLIGENCE</div>
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:6px;">${escapeHtml(
+          post.publishedLabel
+        )} &middot; Weekly Blog &amp; Data Visual</div>
+        <h2 style="margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.35;">
+          <a href="${escapeHtml(
+            post.url
+          )}" style="color:#1C1B18;text-decoration:underline;">${escapeHtml(post.title)}</a>
+        </h2>
+        <p style="margin:0 0 14px;font-size:13px;color:#3E3C37;line-height:1.55;">${escapeHtml(
+          post.hook
+        )}</p>
+        ${
+          post.imageUrl
+            ? `<div style="margin-bottom:14px;">
+          <a href="${escapeHtml(post.url)}" style="display:block;text-decoration:none;">
+            <img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(
+                post.title
+              )} data visual" width="572" style="display:block;width:100%;max-width:572px;height:auto;border:1px solid #E5E3DC;background:#FFFFFF;" />
+          </a>
+        </div>`
+            : ''
+        }
+        <div>
+          <a href="${escapeHtml(
+            post.url
+          )}" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Read the full analysis &amp; inspect the visual &rarr;</a>
+          <span style="font-size:12px;color:#78756E;"> &middot; </span>
+          <a href="https://boundry.space/intelligence" style="font-size:12px;color:#57544D;text-decoration:underline;">All editions</a>
+        </div>
+      </td>
+    </tr>`;
+  } else if (intelligence.latestPost) {
+    const archive = intelligence.latestPost;
+    intelligenceHtml = `<!-- Section 03: Boundry Intelligence (Quiet Week Fallback + Latest Archive) -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">03 / BOUNDRY INTELLIGENCE</div>
+        <h2 style="margin:0 0 6px;font-size:17px;font-weight:600;color:#1C1B18;">Weekly Analysis &amp; Data Visuals</h2>
+        <p style="margin:0 0 12px;font-size:12px;color:#57544D;line-height:1.5;">
+          No new Intelligence edition was published this week. Revisit our latest published visual analysis or inspect live UK salary and cluster movements online.
+        </p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:12px 14px;background:#FFFFFF;border:1px solid #E5E3DC;">
+              <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:4px;">LATEST IN THE ARCHIVE &middot; ${escapeHtml(
+                archive.publishedLabel
+              )}</div>
+              <a href="${escapeHtml(
+                archive.url
+              )}" style="font-size:13px;font-weight:600;color:#1C1B18;text-decoration:underline;">${escapeHtml(
+      archive.title
+    )}</a>
+              <div style="margin-top:4px;font-size:12px;color:#57544D;line-height:1.5;">${escapeHtml(
+                archive.hook
+              )}</div>
+            </td>
+          </tr>
+        </table>
+        <div style="margin-top:12px;">
+          <a href="https://boundry.space/intelligence" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Browse Boundry Intelligence &rarr;</a>
+          <span style="font-size:12px;color:#78756E;"> &middot; </span>
+          <a href="https://boundry.space/market-forecast" style="font-size:12px;color:#57544D;text-decoration:underline;">Inspect Market Forecast</a>
+        </div>
+      </td>
+    </tr>`;
+  } else {
+    intelligenceHtml = `<!-- Section 03: Boundry Intelligence (Initial Fallback) -->
+    <tr>
+      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">03 / BOUNDRY INTELLIGENCE</div>
+        <h2 style="margin:0 0 6px;font-size:17px;font-weight:600;color:#1C1B18;">Weekly Blogs &amp; Data Visuals</h2>
+        <p style="margin:0 0 12px;font-size:12px;color:#57544D;line-height:1.55;">
+          No new Intelligence dispatch was published this week. Each upcoming edition pairs a concise UK life science essay with one data visual from the Boundry corpus. In the meantime, explore the live Market Forecast and regional pay benchmarks.
+        </p>
+        <div>
+          <a href="https://boundry.space/intelligence" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Visit Boundry Intelligence &rarr;</a>
+          <span style="font-size:12px;color:#78756E;"> &middot; </span>
+          <a href="https://boundry.space/market-forecast" style="font-size:12px;color:#57544D;text-decoration:underline;">Open Market Forecast</a>
+        </div>
+      </td>
+    </tr>`;
+  }
+
   return `<!doctype html>
 <html lang="en-GB">
 <body style="margin:0;padding:24px 12px;background:#FAF9F6;color:#1C1B18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#FFFFFF;border:1px solid #1C1B18;">
-    <!-- Naive Masthead -->
+    <!-- Masthead -->
     <tr>
       <td style="padding:20px 24px;border-bottom:1px solid #1C1B18;background:#FAF9F6;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -252,13 +317,11 @@ function buildNaiveNewsletterHtml(params: {
       </td>
     </tr>
 
-    ${
-      showJobs
-        ? `<!-- Section 1: Top 10 Roles -->
+    <!-- Section 01: Top 5 Roles -->
     <tr>
       <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;">
         <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">01 / CLUSTER MAP</div>
-        <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">Top 10 UK Life Science Roles This Week</h2>
+        <h2 style="margin:0 0 12px;font-size:17px;font-weight:600;color:#1C1B18;">Top 5 UK Life Science Roles This Week</h2>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #1C1B18;">
           ${rolesRows}
         </table>
@@ -266,13 +329,9 @@ function buildNaiveNewsletterHtml(params: {
           <a href="https://boundry.space/cluster-map" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Browse all ${totalVacancies} UK roles on the Cluster Map &rarr;</a>
         </div>
       </td>
-    </tr>`
-        : ''
-    }
+    </tr>
 
-    ${
-      showForecast
-        ? `<!-- Section 2: 3 Market Forecast Headlines -->
+    <!-- Section 02: 3 Market Forecast Headlines -->
     <tr>
       <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;">
         <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#1E40AF;margin-bottom:4px;">02 / MARKET FORECAST &amp; WEEKLY SNAPSHOT</div>
@@ -280,38 +339,13 @@ function buildNaiveNewsletterHtml(params: {
         <div style="margin:0 0 12px;font-size:11px;color:#78756E;">Headlines 1–2 calibrated monthly (${escapeHtml(
           forecastMonthLabel
         )} ONS/Europe PMC/UKRI); Headline 3 updated every Monday from live roles.</div>
-
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          ${headlines
-            .slice(0, 3)
-            .map(
-              (h, idx) => `${idx > 0 ? '<tr><td style="height:8px;"></td></tr>' : ''}
-          <tr>
-            <td style="padding:10px 12px;background:#FAF9F6;border:1px solid #E5E3DC;">
-              <div style="font-size:13px;font-weight:600;color:#1C1B18;">${idx + 1}. ${escapeHtml(h.title)}</div>
-              <div style="margin-top:3px;font-size:12px;color:#57544D;line-height:1.5;">${escapeHtml(h.summary)}</div>
-            </td>
-          </tr>`
-            )
-            .join('\n')}
+          ${headlinesHtml}
         </table>
       </td>
     </tr>
 
-    <!-- Section 3: Embedded Hiring Index Graph -->
-    <tr>
-      <td style="padding:22px 24px;border-bottom:1px solid #E5E3DC;background:#FAF9F6;">
-        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#78756E;margin-bottom:8px;">03 / 2022–2035 HIRING TRAJECTORY (BOUNDRY ESTIMATE &middot; CALIBRATED MONTHLY ${escapeHtml(
-          forecastMonthLabel
-        )})</div>
-        <img src="${chartUrl}" alt="UK Life Science Hiring Index 2022 to 2035 chart" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #E5E3DC;background:#FAF9F6;" />
-        <div style="margin-top:10px;">
-          <a href="https://boundry.space/market-forecast" style="font-size:12px;font-weight:600;color:#1E40AF;text-decoration:underline;">Inspect interactive salary &amp; forecast charts &rarr;</a>
-        </div>
-      </td>
-    </tr>`
-        : ''
-    }
+    ${intelligenceHtml}
 
     <!-- Forward to a colleague -->
     <tr>
@@ -323,15 +357,101 @@ function buildNaiveNewsletterHtml(params: {
     <!-- Footer -->
     <tr>
       <td style="padding:16px 24px;font-size:11px;color:#78756E;line-height:1.6;">
-        <div>Boundry (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring forecast &middot; Contact: <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;text-decoration:underline;">boundryhealth@gmail.com</a></div>
+        <div>Boundry (United Kingdom) &middot; UK life science jobs, cluster salaries and hiring intelligence &middot; Contact: <a href="mailto:boundryhealth@gmail.com" style="color:#78756E;text-decoration:underline;">boundryhealth@gmail.com</a></div>
         <div style="margin-top:4px;">
-          Boundry Weekly Brief (Jobs + Market Forecast) &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy &amp; UK GDPR</a>
+          <a href="https://boundry.space/cluster-map" style="color:#57544D;text-decoration:underline;">Cluster Map</a> &middot; <a href="${unsubscribeUrl}" style="color:#1C1B18;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="https://boundry.space/privacy" style="color:#78756E;text-decoration:underline;">Privacy &amp; UK GDPR</a>
         </div>
       </td>
     </tr>
   </table>
 </body>
 </html>`;
+}
+
+function buildMondayBriefText(params: {
+  top5: SnapshotJob[];
+  totalVacancies: number;
+  medianDisclosedGbp: number;
+  disclosedCount: number;
+  issueDateGmt: string;
+  forecastMonthLabel: string;
+  unsubscribeUrl: string;
+  headlines: Array<{ title: string; summary: string }>;
+  intelligence: IntelligenceEmailData;
+}): string {
+  const {
+    top5,
+    totalVacancies,
+    medianDisclosedGbp,
+    disclosedCount,
+    issueDateGmt,
+    forecastMonthLabel,
+    unsubscribeUrl,
+    headlines,
+    intelligence,
+  } = params;
+
+  const lines: string[] = [
+    `BOUNDRY MONDAY BRIEF · ${issueDateGmt}`,
+    `${totalVacancies} live UK life science roles active today · Median disclosed pay: £${medianDisclosedGbp.toLocaleString(
+      'en-GB'
+    )} (n=${disclosedCount})`,
+    '',
+    '------------------------------------------------------------',
+    '01 / CLUSTER MAP — TOP 5 UK LIFE SCIENCE ROLES THIS WEEK',
+    '------------------------------------------------------------',
+  ];
+
+  top5.forEach((job, idx) => {
+    const link = sanitizeHttpUrl(job.applyUrl) || 'https://boundry.space/cluster-map';
+    const salary = formatGbpRange(job.salaryMinGbp, job.salaryMaxGbp);
+    lines.push(`${String(idx + 1).padStart(2, '0')}. ${job.title} [${salary}]`);
+    lines.push(`    ${job.employer} · ${job.clusterName} · ${job.roleFamily}`);
+    lines.push(`    Apply / view: ${link}`);
+  });
+  lines.push('');
+  lines.push(`Browse all ${totalVacancies} UK roles on the Cluster Map: https://boundry.space/cluster-map`);
+  lines.push('');
+  lines.push('------------------------------------------------------------');
+  lines.push('02 / MARKET FORECAST & WEEKLY SNAPSHOT');
+  lines.push(`(Headlines 1–2 calibrated monthly ${forecastMonthLabel}; Headline 3 updated weekly)`);
+  lines.push('------------------------------------------------------------');
+
+  headlines.slice(0, 3).forEach((h, idx) => {
+    lines.push(`${idx + 1}. ${normalizeSalaryStrings(h.title)}`);
+    lines.push(`   ${normalizeSalaryStrings(h.summary)}`);
+  });
+
+  lines.push('');
+  lines.push('------------------------------------------------------------');
+  lines.push('03 / BOUNDRY INTELLIGENCE');
+  lines.push('------------------------------------------------------------');
+
+  if (intelligence.hasFreshPost && intelligence.latestPost) {
+    const post = intelligence.latestPost;
+    lines.push(`${post.title} (${post.publishedLabel})`);
+    lines.push(post.hook);
+    lines.push(`Read full analysis & view chart: ${post.url}`);
+  } else if (intelligence.latestPost) {
+    const archive = intelligence.latestPost;
+    lines.push('No new Intelligence edition was published this week.');
+    lines.push(`Latest in the archive (${archive.publishedLabel}): ${archive.title}`);
+    lines.push(archive.hook);
+    lines.push(`Read archive post: ${archive.url}`);
+  } else {
+    lines.push('No new Intelligence edition was published this week.');
+    lines.push('Explore weekly blogs and data visuals at https://boundry.space/intelligence');
+  }
+
+  lines.push('');
+  lines.push('------------------------------------------------------------');
+  lines.push('Forward to a colleague: https://boundry.space/#weekly-brief');
+  lines.push('Cluster Map: https://boundry.space/cluster-map');
+  lines.push('Contact: boundryhealth@gmail.com');
+  lines.push(`Unsubscribe in one click: ${unsubscribeUrl}`);
+  lines.push('Privacy & UK GDPR: https://boundry.space/privacy');
+
+  return lines.join('\n');
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -389,9 +509,11 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // 1. Fetch latest snapshot + monthly forecast model from boundry.space (bypass CDN cache)
+  const supabase = createClient(supabaseUrl, serviceKey);
+
+  // 1. Fetch latest live snapshot, monthly forecast model, and latest Intelligence post in parallel
   const cacheBust = Date.now();
-  const [snapRes, forecastRes] = await Promise.all([
+  const [snapRes, forecastRes, intelRes] = await Promise.all([
     fetch(`https://boundry.space/data/live-snapshot.json?t=${cacheBust}`, {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache' },
@@ -400,7 +522,15 @@ Deno.serve(async (req: Request) => {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache' },
     }).catch(() => null),
+    supabase
+      .from('intelligence_posts')
+      .select('id, slug, title, summary, body, image_url, published_at')
+      .eq('published', true)
+      .lte('published_at', new Date().toISOString())
+      .order('published_at', { ascending: false })
+      .limit(1),
   ]);
+
   if (!snapRes.ok) {
     return new Response(JSON.stringify({ ok: false, error: 'Could not fetch live-snapshot.json' }), {
       status: 502,
@@ -412,15 +542,6 @@ Deno.serve(async (req: Request) => {
     forecastRes && forecastRes.ok
       ? ((await forecastRes.json().catch(() => null)) as {
           generatedMonth?: string;
-          hiringTrendSeries?: Array<{
-            year: number;
-            isForecast: boolean;
-            aiBioinformatics: number;
-            cellGeneTherapy: number;
-            regulatoryHeor: number;
-            wetLabChem: number;
-          }>;
-          subSectorForecasts?: Array<{ subSector: string; cagr2025_2035Pct: number }>;
           headlines?: Array<{ title: string; summary: string }>;
         } | null)
       : null;
@@ -473,7 +594,7 @@ Deno.serve(async (req: Request) => {
     {
       title: 'AI & Bioinformatics leads 10-year hiring growth (+15.4% CAGR)',
       summary:
-        'Modelled demand climbs toward index 422 by 2035, with Golden Triangle P25–P75 pay reaching £57k–£103k.',
+        'Modelled demand climbs toward index 422 by 2035, with Golden Triangle P25–P75 pay reaching £57,000–£103,000.',
     },
     {
       title: 'Cell & Gene Therapy biomanufacturing expands outside London (+10.8% CAGR)',
@@ -486,31 +607,41 @@ Deno.serve(async (req: Request) => {
       ? forecastJson.headlines.slice(0, 2)
       : defaultHeadlines;
   const activeHeadlines = [...macroHeadlines, weeklyPulseHeadline];
-
-  const seriesPts = forecastJson?.hiringTrendSeries;
-  const computeSeriesCagr = (key: 'regulatoryHeor' | 'wetLabChem', fallback: number): number => {
-    if (!seriesPts || seriesPts.length < 2) return fallback;
-    const pStart = seriesPts.find((p) => p.year === 2025) ?? seriesPts[0];
-    const pEnd = seriesPts[seriesPts.length - 1];
-    const span = pEnd.year - pStart.year;
-    if (span <= 0 || pStart[key] <= 0) return fallback;
-    return Math.round((Math.pow(pEnd[key] / pStart[key], 1 / span) - 1) * 1000) / 10;
-  };
-
-  const aiCagr =
-    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('AI'))?.cagr2025_2035Pct ?? 15.4;
-  const cgtCagr =
-    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Cell'))?.cagr2025_2035Pct ?? 10.8;
-  const regCagr = computeSeriesCagr('regulatoryHeor', 6.7);
-  const wetCagr =
-    forecastJson?.subSectorForecasts?.find((s) => s.subSector.includes('Wet Lab'))?.cagr2025_2035Pct ??
-    computeSeriesCagr('wetLabChem', 2.6);
-
-  const chartUrl = buildForecastChartUrl(seriesPts, aiCagr, cgtCagr, regCagr, wetCagr);
   const forecastMonthLabel = forecastJson?.generatedMonth || 'Monthly';
 
-  // Rank Top 10: prefer recent + graduate/mid roles with disclosed annual salary
-  const top10 = [...vacancies]
+  // Build Section 03 / Boundry Intelligence data (fresh within 8 days = this week's edition)
+  const rawLatestPost =
+    !intelRes.error && Array.isArray(intelRes.data) && intelRes.data.length > 0
+      ? (intelRes.data[0] as IntelligencePostRow)
+      : null;
+
+  const publishedMs = rawLatestPost ? Date.parse(rawLatestPost.published_at) : NaN;
+  const ageMs = Number.isFinite(publishedMs) ? Date.now() - publishedMs : NaN;
+  const isFreshThisWeek =
+    Boolean(rawLatestPost) &&
+    Number.isFinite(ageMs) &&
+    ageMs >= 0 &&
+    ageMs <= 8 * 24 * 60 * 60 * 1000;
+
+  const intelligenceData: IntelligenceEmailData = rawLatestPost
+    ? {
+        hasFreshPost: isFreshThisWeek,
+        latestPost: {
+          title: rawLatestPost.title,
+          slug: rawLatestPost.slug,
+          url: `https://boundry.space/intelligence/${encodeURIComponent(rawLatestPost.slug)}`,
+          publishedLabel: formatUkShortDate(rawLatestPost.published_at),
+          hook: buildHookFromBody(rawLatestPost.summary, rawLatestPost.body),
+          imageUrl: sanitizeHttpUrl(rawLatestPost.image_url),
+        },
+      }
+    : {
+        hasFreshPost: false,
+        latestPost: null,
+      };
+
+  // Rank Top 5: prefer recent + graduate/mid roles with disclosed annual salary
+  const top5 = [...vacancies]
     .sort((a, b) => {
       const aHasPay = isAnnualSalary(a.salaryMinGbp, a.salaryMaxGbp) ? 1 : 0;
       const bHasPay = isAnnualSalary(b.salaryMinGbp, b.salaryMaxGbp) ? 1 : 0;
@@ -518,7 +649,7 @@ Deno.serve(async (req: Request) => {
       if (a.daysOpen !== b.daysOpen) return a.daysOpen - b.daysOpen;
       return (bHasPay ? b.salaryMaxGbp ?? 0 : 0) - (aHasPay ? a.salaryMaxGbp ?? 0 : 0);
     })
-    .slice(0, 10);
+    .slice(0, 5);
 
   const issueDateGmt = new Date(snap.lastSyncAt || Date.now()).toLocaleDateString('en-GB', {
     day: '2-digit',
@@ -528,7 +659,6 @@ Deno.serve(async (req: Request) => {
   });
 
   // 2. Load confirmed, active subscribers (or a single target when testEmail is passed)
-  const supabase = createClient(supabaseUrl, serviceKey);
   let subscribers: Array<{
     email: string;
     list_preference: string | null;
@@ -577,18 +707,21 @@ Deno.serve(async (req: Request) => {
     const unsubscribeUrl = `https://boundry.space/?unsubscribe=${encodeURIComponent(
       sub.unsubscribe_token
     )}`;
-    const html = buildNaiveNewsletterHtml({
-      top10,
+
+    const emailParams = {
+      top5,
       totalVacancies: vacancies.length,
       medianDisclosedGbp,
       disclosedCount: salaries.length,
       issueDateGmt,
       forecastMonthLabel,
-      listPreference: sub.list_preference || 'Both',
       unsubscribeUrl,
-      chartUrl,
       headlines: activeHeadlines,
-    });
+      intelligence: intelligenceData,
+    };
+
+    const html = buildMondayBriefHtml(emailParams);
+    const text = buildMondayBriefText(emailParams);
 
     const mailRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -600,8 +733,11 @@ Deno.serve(async (req: Request) => {
         from: fromEmail,
         reply_to: 'boundryhealth@gmail.com',
         to: [sub.email],
-        subject: `Boundry Monday Brief: Top 10 UK roles & market forecast (${issueDateGmt})`,
+        subject: `Boundry Monday Brief: Top 5 UK roles, forecast & ${
+          intelligenceData.hasFreshPost ? 'weekly intelligence' : 'market pulse'
+        } (${issueDateGmt})`,
         html,
+        text,
         headers: {
           'List-Unsubscribe': `<${unsubscribeUrl}>`,
           'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -622,6 +758,7 @@ Deno.serve(async (req: Request) => {
       ok: errors.length === 0,
       sentCount,
       totalEligible: subscribers?.length ?? 0,
+      intelligenceAttached: intelligenceData.hasFreshPost,
       ...(errors.length > 0 ? { errors } : {}),
     }),
     {

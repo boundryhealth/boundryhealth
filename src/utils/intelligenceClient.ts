@@ -13,6 +13,7 @@ export async function fetchPublicIntelligencePosts(): Promise<IntelligencePost[]
         .from('intelligence_posts')
         .select('id, slug, title, summary, body, image_url, image_path, published, published_at, views, created_at, updated_at')
         .eq('published', true)
+        .lte('published_at', new Date().toISOString())
         .order('published_at', { ascending: false })
         .limit(100);
 

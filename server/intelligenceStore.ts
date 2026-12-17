@@ -89,18 +89,21 @@ function makeSlug(title: string, existingSlugs: Set<string>): string {
 }
 
 function normalizePublishedAt(raw?: string | null): string {
-  if (!raw || typeof raw !== 'string') return new Date().toISOString();
+  const nowIso = new Date().toISOString();
+  if (!raw || typeof raw !== 'string') return nowIso;
   const trimmed = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    if (trimmed === nowIso.slice(0, 10)) return nowIso;
     return `${trimmed}T07:00:00.000Z`;
   }
   const ms = Date.parse(trimmed);
-  return Number.isFinite(ms) ? new Date(ms).toISOString() : new Date().toISOString();
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : nowIso;
 }
 
 export function listPublicIntelligencePosts(): IntelligencePost[] {
+  const nowMs = Date.now();
   return readPostsFile()
-    .filter((p) => p.published)
+    .filter((p) => p.published && Date.parse(p.publishedAt) <= nowMs)
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
@@ -112,7 +115,10 @@ export function incrementIntelligencePostView(postId: string): { ok: boolean; vi
   const cleanId = String(postId || '').trim();
   if (!cleanId) return { ok: false };
   const posts = readPostsFile();
-  const idx = posts.findIndex((p) => p.id === cleanId && p.published);
+  const nowMs = Date.now();
+  const idx = posts.findIndex(
+    (p) => p.id === cleanId && p.published && Date.parse(p.publishedAt) <= nowMs
+  );
   if (idx === -1) return { ok: false };
   posts[idx] = {
     ...posts[idx],

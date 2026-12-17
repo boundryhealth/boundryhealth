@@ -148,10 +148,13 @@ Deno.serve(async (req: Request) => {
     }
 
     let publishedAt = new Date().toISOString();
+    const todayUtc = publishedAt.slice(0, 10);
     if (typeof input.publishedAt === 'string' && input.publishedAt.trim()) {
       const rawDate = input.publishedAt.trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-        publishedAt = `${rawDate}T07:00:00.000Z`;
+        if (rawDate !== todayUtc) {
+          publishedAt = `${rawDate}T07:00:00.000Z`;
+        }
       } else {
         const ms = Date.parse(rawDate);
         if (Number.isFinite(ms)) publishedAt = new Date(ms).toISOString();
