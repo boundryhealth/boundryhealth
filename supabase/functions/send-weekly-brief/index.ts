@@ -350,7 +350,7 @@ function buildMondayBriefHtml(params: {
     <!-- Forward to a colleague -->
     <tr>
       <td style="padding:16px 24px;border-bottom:1px solid #E5E3DC;background:#FFFFFF;font-size:12px;color:#3E3C37;line-height:1.5;">
-        <strong style="color:#1C1B18;">Forward to a colleague:</strong> Know a UK graduate, postdoc, or biotech hiring lead tracking 2026–2035 pay bands? Forward this Monday brief or share <a href="https://boundry.space/#weekly-brief" style="color:#1E40AF;text-decoration:underline;">boundry.space/#weekly-brief</a>.
+        <strong style="color:#1C1B18;">Forward to a colleague:</strong> Know a UK graduate, postdoc, or biotech hiring lead tracking live roles, pay benchmarks, and weekly market intelligence? Forward this Monday brief or share <a href="https://boundry.space/#weekly-brief" style="color:#1E40AF;text-decoration:underline;">boundry.space/#weekly-brief</a>.
       </td>
     </tr>
 
@@ -445,7 +445,7 @@ function buildMondayBriefText(params: {
 
   lines.push('');
   lines.push('------------------------------------------------------------');
-  lines.push('Forward to a colleague: https://boundry.space/#weekly-brief');
+  lines.push('Forward to a colleague (roles, pay benchmarks & weekly intelligence): https://boundry.space/#weekly-brief');
   lines.push('Cluster Map: https://boundry.space/cluster-map');
   lines.push('Contact: boundryhealth@gmail.com');
   lines.push(`Unsubscribe in one click: ${unsubscribeUrl}`);
@@ -471,7 +471,7 @@ Deno.serve(async (req: Request) => {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const cronSecret = (Deno.env.get('CRON_SECRET') || '').trim();
+  const cronSecret = (Deno.env.get('CRON_SECRET') || '').trim().replace(/^["']|["']$/g, '');
   if (!cronSecret) {
     return new Response(JSON.stringify({ ok: false, error: 'Missing CRON_SECRET' }), {
       status: 500,
@@ -479,8 +479,11 @@ Deno.serve(async (req: Request) => {
     });
   }
   const authHeader = req.headers.get('authorization') || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (!token || !timingSafeEqual(token, cronSecret)) {
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const headerCronSecret = (req.headers.get('x-cron-secret') || '').trim();
+  const validBearer = Boolean(bearerToken && timingSafeEqual(bearerToken, cronSecret));
+  const validHeader = Boolean(headerCronSecret && timingSafeEqual(headerCronSecret, cronSecret));
+  if (!validBearer && !validHeader) {
     return new Response('Unauthorized', { status: 401 });
   }
 

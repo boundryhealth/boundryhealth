@@ -60,9 +60,14 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = req.headers.get('authorization') || '';
   const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const headerCronSecret = (req.headers.get('x-cron-secret') || '').trim();
   const providedWebhookSecret = (req.headers.get('x-webhook-secret') || '').trim();
 
-  const validCron = Boolean(cronSecret && bearerToken && timingSafeEqual(bearerToken, cronSecret));
+  const validCron = Boolean(
+    cronSecret &&
+      ((bearerToken && timingSafeEqual(bearerToken, cronSecret)) ||
+        (headerCronSecret && timingSafeEqual(headerCronSecret, cronSecret)))
+  );
   const validWebhook = Boolean(
     webhookSecret && providedWebhookSecret && timingSafeEqual(providedWebhookSecret, webhookSecret)
   );
@@ -79,12 +84,33 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const payload = (await req.json()) as WebhookPayload;
+  let payload: WebhookPayload = {};
+  try {
+    payload = (await req.json()) as WebhookPayload;
+  } catch {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: 'Request body must be valid JSON.',
+      }),
+      {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
   const rec = payload?.record;
   if (!rec?.email || rec.unsubscribed_at) {
-    return new Response(JSON.stringify({ ok: true, skipped: true }), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        skipped: true,
+        reason: 'Missing payload.record.email or subscriber is unsubscribed.',
+      }),
+      {
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
   }
 
   const unsubscribeUrl = rec.unsubscribe_token
@@ -162,31 +188,38 @@ Deno.serve(async (req: Request) => {
     mailHeaders['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   }
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      reply_to: 'boundryhealth@gmail.com',
-      to: [rec.email],
-      subject: "You're in — no second click required (Boundry Weekly Brief)",
-      html,
-      ...(Object.keys(mailHeaders).length > 0 ? { headers: mailHeaders } : {}),
-    }),
-  });
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        reply_to: 'boundryhealth@gmail.com',
+        to: [rec.email],
+        subject: "You're in — no second click required (Boundry Weekly Brief)",
+        html,
+        ...(Object.keys(mailHeaders).length > 0 ? { headers: mailHeaders } : {}),
+      }),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    return new Response(JSON.stringify({ ok: false, error: errText }), {
-      status: 502,
+    if (!res.ok) {
+      const errText = await res.text();
+      return new Response(JSON.stringify({ ok: false, error: errText }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({ ok: true }), {
       headers: { 'Content-Type': 'application/json' },
     });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ ok: false, error: err instanceof Error ? err.message : 'Mail send failed' }),
+      { status: 502, headers: { 'Content-Type': 'application/json' } }
+    );
   }
-
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
 });
