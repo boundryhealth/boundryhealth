@@ -29,6 +29,7 @@ import {
   listPublicIntelligencePosts,
   publishIntelligencePost,
   resolveSafeIntelligenceImage,
+  updateIntelligencePostDate,
 } from './server/intelligenceStore.ts';
 import { getNewsletterSummary, setNewsletterRole, subscribeNewsletter } from './server/newsletterStore.ts';
 
@@ -208,6 +209,25 @@ async function createServer() {
       const result = publishIntelligencePost(req.body ?? {});
       if (!result.ok || !result.post) {
         res.status(400).json({ ok: false, error: result.error || 'Could not publish post' });
+        return;
+      }
+      res.json({ ok: true, post: result.post });
+    }
+  );
+
+  app.patch(
+    '/api/owner/intelligence/:id',
+    express.json(),
+    requireOwnerAuth,
+    (req, res) => {
+      const publishedAt =
+        typeof req.body?.publishedAt === 'string' ? req.body.publishedAt : '';
+      const result = updateIntelligencePostDate(req.params.id, publishedAt);
+      if (!result.ok || !result.post) {
+        res.status(result.error === 'Post not found.' ? 404 : 400).json({
+          ok: false,
+          error: result.error || 'Could not update post date',
+        });
         return;
       }
       res.json({ ok: true, post: result.post });

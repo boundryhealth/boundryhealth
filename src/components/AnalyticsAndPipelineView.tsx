@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Calendar,
   Check,
   ChevronRight,
   Copy,
@@ -27,6 +28,7 @@ import { isSupabaseConfigured, SUPABASE_URL } from '../lib/supabaseClient';
 import {
   deleteOwnerIntelligencePost,
   publishOwnerIntelligencePost,
+  updateOwnerIntelligenceDate,
   type IntelligencePost,
 } from '../utils/intelligenceClient';
 
@@ -211,6 +213,9 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [intelNotice, setIntelNotice] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingDateId, setEditingDateId] = useState<string | null>(null);
+  const [editingDateVal, setEditingDateVal] = useState<string>('');
+  const [savingDateId, setSavingDateId] = useState<string | null>(null);
   const [historyDays, setHistoryDays] = useState<30 | 90 | 180>(90);
   const [historyRoleFamily, setHistoryRoleFamily] = useState<string>('All');
   const [historyClusterId, setHistoryClusterId] = useState<string>('All');
@@ -646,6 +651,35 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       );
     } finally {
       setIntelSubmitting(false);
+    }
+  };
+
+  const handleSaveIntelligenceDate = async (postId: string) => {
+    if (!ownerToken || (backendMode !== 'express' && backendMode !== 'supabase') || !editingDateVal) {
+      return;
+    }
+    setIntelError(null);
+    setIntelNotice(null);
+    setSavingDateId(postId);
+    try {
+      const result = await updateOwnerIntelligenceDate(backendMode, ownerToken, postId, editingDateVal);
+      if (!result.ok || !result.post) {
+        setIntelError(result.error || 'Could not update publication date.');
+        return;
+      }
+      setIntelligencePosts((prev) =>
+        prev
+          .map((p) => (p.id === postId ? result.post! : p))
+          .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+      );
+      setEditingDateId(null);
+      setIntelNotice(
+        Date.parse(result.post.publishedAt) > Date.now()
+          ? `Moved "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} at 07:00 GMT.`
+          : `Updated "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} (live now).`
+      );
+    } finally {
+      setSavingDateId(null);
     }
   };
 
@@ -2075,10 +2109,53 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                             {(post.views || 0).toLocaleString('en-GB')} views
                           </span>
                         </div>
+                        {editingDateId === post.id && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <input
+                              type="date"
+                              value={editingDateVal}
+                              onChange={(e) => setEditingDateVal(e.target.value)}
+                              aria-label={`New publication date for ${post.title}`}
+                              className="px-2 py-1 text-[11px] font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                            />
+                            <button
+                              type="button"
+                              disabled={savingDateId === post.id || !editingDateVal}
+                              onClick={() => handleSaveIntelligenceDate(post.id)}
+                              className="px-2 py-1 text-[11px] font-medium bg-[#1C1B18] text-white rounded hover:bg-[#3E3C37] disabled:opacity-50 cursor-pointer"
+                            >
+                              {savingDateId === post.id ? 'Saving...' : 'Save date'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingDateId(null)}
+                              className="px-1.5 py-1 text-[11px] text-[#57544D] hover:text-[#1C1B18] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmDeleteId(null);
+                          if (editingDateId === post.id) {
+                            setEditingDateId(null);
+                          } else {
+                            setEditingDateId(post.id);
+                            setEditingDateVal(post.publishedAt.slice(0, 10));
+                          }
+                        }}
+                        title="Move publication / queued date"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium border border-[#D6D3CB] rounded text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer"
+                      >
+                        <Calendar className="w-3 h-3" />
+                        <span>Date</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => onNavigateRoute?.(`/intelligence/${post.slug}`)}
@@ -2107,7 +2184,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setConfirmDeleteId(post.id)}
+                          onClick={() => {
+                            setEditingDateId(null);
+                            setConfirmDeleteId(post.id);
+                          }}
                           aria-label={`Delete ${post.title}`}
                           className="p-1 text-[#78756E] hover:text-[#B91C1C] cursor-pointer"
                         >

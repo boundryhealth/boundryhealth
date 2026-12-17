@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     passcode?: string;
-    action?: 'publish_intelligence' | 'delete_intelligence' | 'list_intelligence';
+    action?: 'publish_intelligence' | 'update_intelligence' | 'delete_intelligence' | 'list_intelligence';
     postId?: string;
     postInput?: {
       title?: string;
@@ -104,6 +104,23 @@ Deno.serve(async (req: Request) => {
     };
   }
 
+  function normalizePublishedAt(raw?: string | null): string {
+    const nowIso = new Date().toISOString();
+    const todayUtc = nowIso.slice(0, 10);
+    if (typeof raw === 'string' && raw.trim()) {
+      const rawDate = raw.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+        if (rawDate !== todayUtc) {
+          return `${rawDate}T07:00:00.000Z`;
+        }
+        return nowIso;
+      }
+      const ms = Date.parse(rawDate);
+      if (Number.isFinite(ms)) return new Date(ms).toISOString();
+    }
+    return nowIso;
+  }
+
   if (body.action === 'list_intelligence') {
     const { data, error } = await supabase
       .from('intelligence_posts')
@@ -147,19 +164,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    let publishedAt = new Date().toISOString();
-    const todayUtc = publishedAt.slice(0, 10);
-    if (typeof input.publishedAt === 'string' && input.publishedAt.trim()) {
-      const rawDate = input.publishedAt.trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-        if (rawDate !== todayUtc) {
-          publishedAt = `${rawDate}T07:00:00.000Z`;
-        }
-      } else {
-        const ms = Date.parse(rawDate);
-        if (Number.isFinite(ms)) publishedAt = new Date(ms).toISOString();
-      }
-    }
+    const publishedAt = normalizePublishedAt(input.publishedAt);
 
     let imageUrl: string | null = null;
     let imagePath: string | null = null;
@@ -239,6 +244,46 @@ Deno.serve(async (req: Request) => {
 
     return new Response(
       JSON.stringify({ ok: true, post: mapIntelligenceRow(inserted as Record<string, unknown>) }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  if (body.action === 'update_intelligence') {
+    const postId = typeof body.postId === 'string' ? body.postId.trim() : '';
+    const rawDate = typeof body.postInput?.publishedAt === 'string' ? body.postInput.publishedAt.trim() : '';
+    if (!postId || !rawDate) {
+      return new Response(JSON.stringify({ ok: false, error: 'postId and publishedAt are required.' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const nextPublishedAt = normalizePublishedAt(rawDate);
+    const { data: updated, error: updErr } = await supabase
+      .from('intelligence_posts')
+      .update({
+        published_at: nextPublishedAt,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', postId)
+      .select('id, slug, title, summary, body, image_url, image_path, published, published_at, views, created_at, updated_at')
+      .maybeSingle();
+
+    if (updErr) {
+      return new Response(JSON.stringify({ ok: false, error: updErr.message }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!updated) {
+      return new Response(JSON.stringify({ ok: false, error: 'Post not found.' }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, post: mapIntelligenceRow(updated as Record<string, unknown>) }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

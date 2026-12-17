@@ -156,6 +156,65 @@ export async function publishOwnerIntelligencePost(
   }
 }
 
+export async function updateOwnerIntelligenceDate(
+  backendMode: 'express' | 'supabase',
+  token: string,
+  postId: string,
+  publishedAt: string
+): Promise<{ ok: boolean; post?: IntelligencePost; error?: string }> {
+  if (backendMode === 'supabase') {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/owner-analytics`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          passcode: token,
+          action: 'update_intelligence',
+          postId,
+          postInput: { publishedAt },
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        post?: IntelligencePost;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok || !json.ok || !json.post) {
+        return {
+          ok: false,
+          error: json.error || json.message || `Reschedule failed (HTTP ${res.status}).`,
+        };
+      }
+      return { ok: true, post: json.post };
+    } catch {
+      return { ok: false, error: 'Network error while updating date.' };
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/owner/intelligence/${encodeURIComponent(postId)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ publishedAt }),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      post?: IntelligencePost;
+      error?: string;
+    };
+    if (!res.ok || !json.ok || !json.post) {
+      return { ok: false, error: json.error || `Reschedule failed (HTTP ${res.status}).` };
+    }
+    return { ok: true, post: json.post };
+  } catch {
+    return { ok: false, error: 'Network error while updating date.' };
+  }
+}
+
 export async function deleteOwnerIntelligencePost(
   backendMode: 'express' | 'supabase',
   token: string,

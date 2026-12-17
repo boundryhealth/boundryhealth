@@ -196,6 +196,29 @@ export function publishIntelligencePost(input: PublishIntelligencePayload): {
   return { ok: true, post };
 }
 
+export function updateIntelligencePostDate(
+  postId: string,
+  publishedAtRaw: string
+): { ok: boolean; post?: IntelligencePost; error?: string } {
+  const cleanId = String(postId || '').trim();
+  const cleanDate = String(publishedAtRaw || '').trim();
+  if (!cleanId || !cleanDate) {
+    return { ok: false, error: 'Post ID and publication date are required.' };
+  }
+  const posts = readPostsFile();
+  const idx = posts.findIndex((p) => p.id === cleanId);
+  if (idx === -1) return { ok: false, error: 'Post not found.' };
+
+  const updated: IntelligencePost = {
+    ...posts[idx],
+    publishedAt: normalizePublishedAt(cleanDate),
+    updatedAt: new Date().toISOString(),
+  };
+  posts[idx] = updated;
+  writePostsFile(posts);
+  return { ok: true, post: updated };
+}
+
 export function deleteIntelligencePost(postId: string): { ok: boolean; error?: string } {
   const cleanId = String(postId || '').trim();
   if (!cleanId) return { ok: false, error: 'Post ID required.' };
