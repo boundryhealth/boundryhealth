@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:54:15.709Z",
+  "generatedAt": "2026-12-17T14:20:16.323Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,7 +21,7 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 383,
+    "liveVacancyCount": 384,
     "liveDisclosedPayCount": 106
   },
   "hiringTrendSeries": [
@@ -171,7 +171,7 @@
       "totalIndex": 120,
       "biotechAiSharePct": 16,
       "gradSharePct": 17,
-      "note": "Live monthly calibration (383 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
+      "note": "Live monthly calibration (384 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -227,12 +227,12 @@
     },
     {
       "roleFamily": "MedTech & Diagnostics",
-      "gtP25": 44900,
-      "gtMedian": 57400,
-      "gtP75": 72600,
-      "regP25": 36500,
-      "regMedian": 45800,
-      "regP75": 57300,
+      "gtP25": 45400,
+      "gtMedian": 57200,
+      "gtP75": 71900,
+      "regP25": 36400,
+      "regMedian": 45300,
+      "regP75": 58100,
       "yoyChangePct": 5.3
     },
     {
@@ -279,9 +279,9 @@
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 20.5,
+      "ukSharePct": 20.6,
       "cagr2025_2035Pct": 11,
-      "meanDaysToFill": 29,
+      "meanDaysToFill": 28,
       "juniorSharePct": 6.4,
       "salaryTransparencyPct": 34,
       "capitalMomentum": "Accelerating",
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 36% pay transparency",
-      "summary": "Live snapshot tracks 383 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 384 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,12 +385,12 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 383,
+      "totalVacancies": 384,
       "medianDisclosedGbp": 43330,
       "aiSharePct": 15.9,
       "cgtSharePct": 2.1,
       "regSharePct": 10.4,
-      "wetLabSharePct": 33.2,
+      "wetLabSharePct": 33.1,
       "onsAweYoYPct": 3.6
     }
   ]

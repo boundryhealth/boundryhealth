@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:54:15.830Z",
+  "generatedAt": "2026-12-17T14:20:16.700Z",
   "retentionDays": 365,
   "days": [
     {
@@ -10409,7 +10409,7 @@
     },
     {
       "date": "2026-12-17",
-      "totalRoles": 383,
+      "totalRoles": 384,
       "entryRoles": 64,
       "disclosedPayCount": 106,
       "medianSalaryGbp": 43395,
@@ -10420,9 +10420,9 @@
           "clusterName": "Unspecified UK / Remote",
           "openRoles": 36,
           "entryRoles": 1,
-          "disclosedPayCount": 11,
-          "medianSalaryGbp": 44038,
-          "meanDaysOpen": 23.1
+          "disclosedPayCount": 10,
+          "medianSalaryGbp": 44700,
+          "meanDaysOpen": 22.8
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -10515,6 +10515,16 @@
           "meanDaysOpen": 23.9
         },
         {
+          "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "london",
+          "clusterName": "London",
+          "openRoles": 11,
+          "entryRoles": 0,
+          "disclosedPayCount": 2,
+          "medianSalaryGbp": 52407,
+          "meanDaysOpen": 25.3
+        },
+        {
           "roleFamily": "Regulatory & QA",
           "clusterId": "unspecified",
           "clusterName": "Unspecified UK / Remote",
@@ -10533,16 +10543,6 @@
           "disclosedPayCount": 3,
           "medianSalaryGbp": 44038,
           "meanDaysOpen": 14
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "london",
-          "clusterName": "London",
-          "openRoles": 10,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 52407,
-          "meanDaysOpen": 26.5
         },
         {
           "roleFamily": "MedTech & Diagnostics",

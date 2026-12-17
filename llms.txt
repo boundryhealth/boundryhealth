@@ -2,8 +2,8 @@
 
 > Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 17/12/2026, 12:54 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
-Total active UK life science vacancies in snapshot: 383
+Last synced: 17/12/2026, 14:20 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Total active UK life science vacancies in snapshot: 384
 Disclosed salary median (live sample n=106): £43,330
 
 ## Core Pages
@@ -18,7 +18,7 @@ Disclosed salary median (live sample n=106): £43,330
 
 ## Programmatic Cluster, Role & Salary Pages (>= 5 postings)
 - [Cambridge (20 roles)](https://boundry.space/clusters/cambridge)
-- [London (102 roles)](https://boundry.space/clusters/london)
+- [London (103 roles)](https://boundry.space/clusters/london)
 - [Oxford (16 roles)](https://boundry.space/clusters/oxford)
 - [Stevenage (9 roles)](https://boundry.space/clusters/stevenage)
 - [Alderley Park & Cheshire (6 roles)](https://boundry.space/clusters/alderley)
@@ -37,7 +37,7 @@ Disclosed salary median (live sample n=106): £43,330
 - [Regulatory & QA (35 roles)](https://boundry.space/roles/regulatory-qa)
 - [Med Chem & DMPK (127 roles)](https://boundry.space/roles/med-chem-dmpk)
 - [Medical Affairs & HEOR (5 roles)](https://boundry.space/roles/medical-affairs-heor)
-- [MedTech & Diagnostics (86 roles)](https://boundry.space/roles/medtech-diagnostics)
+- [MedTech & Diagnostics (87 roles)](https://boundry.space/roles/medtech-diagnostics)
 - [Under £35,000 (27 roles)](https://boundry.space/salaries/entry-level-under-35k)
 - [£35,000 – £55,000 (53 roles)](https://boundry.space/salaries/mid-35k-to-55k)
 - [£55,000+ (26 roles)](https://boundry.space/salaries/senior-55k-plus)
