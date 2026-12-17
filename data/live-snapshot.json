@@ -1,20 +1,20 @@
 {
-  "lastSyncAt": "2026-12-17T01:29:14.677Z",
+  "lastSyncAt": "2026-12-17T03:15:48.925Z",
   "nextScheduledSyncAt": "2026-12-17T06:05:00.000Z",
   "feeds": [
     {
       "source": "Direct UK Biotech ATS Feeds (Greenhouse + Lever + Ashby · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-17T01:29:11.471Z",
+      "lastSyncedAt": "2026-12-17T03:15:42.417Z",
       "recordsFetched": 23,
       "note": "Synced 23 direct UK biotech openings (Greenhouse, Lever & Ashby boards)."
     },
     {
       "source": "NHS Jobs Official UK XML API (Daily · No Key)",
       "status": "live",
-      "lastSyncedAt": "2026-12-17T01:29:11.482Z",
-      "recordsFetched": 41,
-      "note": "Merged 41 live UK NHS biomedical, clinical trial & genomics roles."
+      "lastSyncedAt": "2026-12-17T03:15:42.424Z",
+      "recordsFetched": 42,
+      "note": "Merged 42 live UK NHS biomedical, clinical trial & genomics roles."
     },
     {
       "source": "Jooble UK Life Science API",
@@ -26,14 +26,14 @@
     {
       "source": "Reed.co.uk UK API (Free · No Card)",
       "status": "live",
-      "lastSyncedAt": "2026-12-17T01:29:11.488Z",
+      "lastSyncedAt": "2026-12-17T03:15:42.427Z",
       "recordsFetched": 213,
       "note": "Merged 213 live UK science roles from Reed.co.uk."
     },
     {
       "source": "Adzuna UK Life Science API (25 Test Calls Limit)",
       "status": "cached",
-      "lastSyncedAt": "2026-12-17T01:29:11.489Z",
+      "lastSyncedAt": "2026-12-17T03:15:42.428Z",
       "recordsFetched": 0,
       "note": "Skipped in daily CI to preserve your 25 test calls (set ENABLE_ADZUNA_IN_CI=true to override)."
     },
@@ -248,7 +248,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 16,
+      "daysOpen": 17,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -353,7 +353,7 @@
       "seniority": "Senior",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 29,
+      "daysOpen": 30,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -479,7 +479,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 27,
+      "daysOpen": 28,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -500,7 +500,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 27,
+      "daysOpen": 28,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -584,7 +584,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 13,
+      "daysOpen": 14,
       "visaSponsorship": true,
       "hybridPolicy": "Hybrid 3d",
       "skills": [
@@ -658,27 +658,6 @@
       "summary": "We have a vacancy for a Biomedical Scientist in Biochemistry Department based in Blood Sciences at Ipswich Hospital. This is a wonderful opportunity f..."
     },
     {
-      "id": "NHS-5772091",
-      "title": "Biomedical Scientist",
-      "employer": "University Hospitals of Leicester NHS Trust",
-      "clusterId": "nottingham",
-      "clusterName": "Nottingham",
-      "roleFamily": "MedTech & Diagnostics",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 32073,
-      "salaryMaxGbp": 39043,
-      "daysOpen": 12,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "biomedical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9358-26-00049",
-      "summary": "Cellular Pathology - Biomedical Scientist Area of Work: Cellular Pathology (Histopathology) Pay Band: 5 Working patterns: Full time 7.5 hours/day with..."
-    },
-    {
       "id": "NHS-5498925",
       "title": "Specialist Biomedical Scientist",
       "employer": "NHS Professionals Limited",
@@ -710,7 +689,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 39959,
       "salaryMaxGbp": 48117,
-      "daysOpen": 9,
+      "daysOpen": 10,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -763,6 +742,27 @@
       "summary": "Senior Biomedical Scientist - HaematologyBand: 6Location: ChelseaHours: 37.5 per weekContract: 1 year Fixed Term (Maternity Leave cover) The Royal Mar..."
     },
     {
+      "id": "NHS-5772091",
+      "title": "Biomedical Scientist",
+      "employer": "University Hospitals of Leicester NHS Trust",
+      "clusterId": "nottingham",
+      "clusterName": "Nottingham",
+      "roleFamily": "MedTech & Diagnostics",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 32073,
+      "salaryMaxGbp": 39043,
+      "daysOpen": 12,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "biomedical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9358-26-00049",
+      "summary": "Cellular Pathology - Biomedical Scientist Area of Work: Cellular Pathology (Histopathology) Pay Band: 5 Working patterns: Full time 7.5 hours/day with..."
+    },
+    {
       "id": "NHS-5758517",
       "title": "Senior Biomedical Scientist",
       "employer": "The Royal Marsden NHS Foundation Trust",
@@ -784,25 +784,25 @@
       "summary": "An exciting opportunity has arisen for a Biomedical Scientist Section Lead, with good interpersonal skills and a committed team worker to join the Cel..."
     },
     {
-      "id": "NHS-5770536",
+      "id": "NHS-5767186",
       "title": "Specialist Biomedical Scientist",
-      "employer": "North West London Pathology",
-      "clusterId": "london",
-      "clusterName": "London",
+      "employer": "UK Health Security Agency",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
       "roleFamily": "MedTech & Diagnostics",
       "subSector": "Research Inst.",
       "seniority": "Mid",
-      "salaryMinGbp": 47951,
-      "salaryMaxGbp": 56863,
-      "daysOpen": 13,
+      "salaryMinGbp": 39959,
+      "salaryMaxGbp": 48117,
+      "daysOpen": 14,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M9290-26-00007",
-      "summary": "Calling all experienced Biomedical Scientists! Are you yearning for a career progression, filled with dynamic challenges and a variety of opportunitie..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/K9919-26-00022",
+      "summary": "As a category 1 responder UKHSA has a critical responsibility to scale laboratory diagnostic capacity within the first 6 weeks of an emerging threat w..."
     },
     {
       "id": "NHS-5775008",
@@ -815,7 +815,7 @@
       "seniority": "Senior",
       "salaryMinGbp": 58133,
       "salaryMaxGbp": 65261,
-      "daysOpen": 2,
+      "daysOpen": 3,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -847,6 +847,27 @@
       "summary": "The Research, Development and Innovation team are inviting applications for the post of Clinical Trials Monitor. The post holder will implement and de..."
     },
     {
+      "id": "NHS-5776083",
+      "title": "Specialist Pharmacist Clinical Trials",
+      "employer": "University Hospitals Coventry and Warwickshire NHS Trust",
+      "clusterId": "birmingham",
+      "clusterName": "Birmingham",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 49387,
+      "salaryMaxGbp": 56515,
+      "daysOpen": 9,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "clinical trial"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9218-26-00082",
+      "summary": "We are looking for a dynamic and enthusiastic pharmacist with an interest in clinical trials. If you have broad clinical knowledge and are looking to ..."
+    },
+    {
       "id": "NHS-5735698",
       "title": "Clinical Trials Administrator",
       "employer": "Rowden Medical Partnership",
@@ -866,27 +887,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/A1140-26-00001",
       "summary": "An exciting opportunity has arisen for a highly organised, motivated and detail-oriented individual to join our friendly and experienced Clinical Rese..."
-    },
-    {
-      "id": "NHS-5776083",
-      "title": "Specialist Pharmacist Clinical Trials",
-      "employer": "University Hospitals Coventry and Warwickshire NHS Trust",
-      "clusterId": "birmingham",
-      "clusterName": "Birmingham",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 49387,
-      "salaryMaxGbp": 56515,
-      "daysOpen": 8,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "clinical trial"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9218-26-00082",
-      "summary": "We are looking for a dynamic and enthusiastic pharmacist with an interest in clinical trials. If you have broad clinical knowledge and are looking to ..."
     },
     {
       "id": "NHS-5793596",
@@ -962,7 +962,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 47951,
       "salaryMaxGbp": 56863,
-      "daysOpen": 8,
+      "daysOpen": 9,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -983,7 +983,7 @@
       "seniority": "Mid",
       "salaryMinGbp": null,
       "salaryMaxGbp": null,
-      "daysOpen": 54,
+      "daysOpen": 55,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1025,7 +1025,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 47792,
       "salaryMaxGbp": 53781,
-      "daysOpen": 2,
+      "daysOpen": 3,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1130,7 +1130,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 55524,
       "salaryMaxGbp": 62652,
-      "daysOpen": 12,
+      "daysOpen": 13,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1151,7 +1151,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 49387,
       "salaryMaxGbp": 56515,
-      "daysOpen": 12,
+      "daysOpen": 13,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1193,7 +1193,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 113565,
       "salaryMaxGbp": 150569,
-      "daysOpen": 7,
+      "daysOpen": 8,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1214,7 +1214,7 @@
       "seniority": "Principal / Director",
       "salaryMinGbp": 57528,
       "salaryMaxGbp": 64750,
-      "daysOpen": 8,
+      "daysOpen": 9,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1256,7 +1256,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 32557,
       "salaryMaxGbp": 39631,
-      "daysOpen": 6,
+      "daysOpen": 7,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1277,7 +1277,7 @@
       "seniority": "Mid",
       "salaryMinGbp": 39959,
       "salaryMaxGbp": 48117,
-      "daysOpen": 13,
+      "daysOpen": 14,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1286,27 +1286,6 @@
       "postedSource": "NHS Jobs UK",
       "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9155-CRNM-1226-14",
       "summary": "We are looking for Research Nurse to support and deliver clinical research mainly within stroke. The individual should be highly motivated, enthusiast..."
-    },
-    {
-      "id": "NHS-5734363",
-      "title": "Clinical Research Nurse -CRF",
-      "employer": "St George's University Hospitals NHS Foundation Trust",
-      "clusterId": "london",
-      "clusterName": "London",
-      "roleFamily": "Clinical Trials & Ops",
-      "subSector": "Research Inst.",
-      "seniority": "Mid",
-      "salaryMinGbp": 47951,
-      "salaryMaxGbp": 56863,
-      "daysOpen": 28,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "research nurse"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9200-26-00000",
-      "summary": "1. Clinical and Research. Act as a role model for excellence in clinical research Work autonomously to manage his/her caseload of patients, whilst wor..."
     },
     {
       "id": "NHS-5771580",
@@ -1330,46 +1309,67 @@
       "summary": "We are recruiting a Band 6 Clinical Research Practitioner to join the Imperial Clinical Respiratory Research Unit (ICRRU). Although primarily based at..."
     },
     {
-      "id": "NHS-5767186",
+      "id": "NHS-5769391",
+      "title": "Band 8a - Lead Research Nurse, Research & Development",
+      "employer": "West Hertfordshire Teaching Hospitals NHS Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Senior",
+      "salaryMinGbp": 59798,
+      "salaryMaxGbp": 67020,
+      "daysOpen": 13,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "research nurse"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9360-26-00029",
+      "summary": "The post holder will lead on the development of initiatives and co-ordinate a team of research nurses and clinical trials assistants to provide a comp..."
+    },
+    {
+      "id": "NHS-5734363",
+      "title": "Clinical Research Nurse -CRF",
+      "employer": "St George's University Hospitals NHS Foundation Trust",
+      "clusterId": "london",
+      "clusterName": "London",
+      "roleFamily": "Clinical Trials & Ops",
+      "subSector": "Research Inst.",
+      "seniority": "Mid",
+      "salaryMinGbp": 47951,
+      "salaryMaxGbp": 56863,
+      "daysOpen": 28,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "research nurse"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9200-26-00000",
+      "summary": "1. Clinical and Research. Act as a role model for excellence in clinical research Work autonomously to manage his/her caseload of patients, whilst wor..."
+    },
+    {
+      "id": "NHS-5770536",
       "title": "Specialist Biomedical Scientist",
-      "employer": "UK Health Security Agency",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
+      "employer": "North West London Pathology",
+      "clusterId": "london",
+      "clusterName": "London",
       "roleFamily": "MedTech & Diagnostics",
       "subSector": "Research Inst.",
       "seniority": "Mid",
-      "salaryMinGbp": 39959,
-      "salaryMaxGbp": 48117,
-      "daysOpen": 14,
+      "salaryMinGbp": 47951,
+      "salaryMaxGbp": 56863,
+      "daysOpen": 13,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
         "trainee biomedical scientist"
       ],
       "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/K9919-26-00022",
-      "summary": "As a category 1 responder UKHSA has a critical responsibility to scale laboratory diagnostic capacity within the first 6 weeks of an emerging threat w..."
-    },
-    {
-      "id": "NHS-5787758",
-      "title": "Trainee Clinical Endoscopist",
-      "employer": "Bedfordshire Hospitals NHS Foundation Trust",
-      "clusterId": "unspecified",
-      "clusterName": "Unspecified UK / Remote",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Research Inst.",
-      "seniority": "Junior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 3,
-      "visaSponsorship": false,
-      "hybridPolicy": "On-site Lab",
-      "skills": [
-        "trainee clinical scientist"
-      ],
-      "postedSource": "NHS Jobs UK",
-      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9418-26-00075",
-      "summary": "The Trainee Clinical Endoscopist will be required to complete a training programme of approximately 18-24 months duration. This will include attendanc..."
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/M9290-26-00007",
+      "summary": "Calling all experienced Biomedical Scientists! Are you yearning for a career progression, filled with dynamic challenges and a variety of opportunitie..."
     },
     {
       "id": "NHS-5784742",
@@ -1393,6 +1393,27 @@
       "summary": "A Clinical Coder is responsible for the extraction and analysis of complex clinical information from clinical documents/systems relating to a patient'..."
     },
     {
+      "id": "NHS-5787758",
+      "title": "Trainee Clinical Endoscopist",
+      "employer": "Bedfordshire Hospitals NHS Foundation Trust",
+      "clusterId": "unspecified",
+      "clusterName": "Unspecified UK / Remote",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Research Inst.",
+      "seniority": "Junior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 3,
+      "visaSponsorship": false,
+      "hybridPolicy": "On-site Lab",
+      "skills": [
+        "trainee clinical scientist"
+      ],
+      "postedSource": "NHS Jobs UK",
+      "applyUrl": "https://beta.jobs.nhs.uk/candidate/jobadvert/C9418-26-00075",
+      "summary": "The Trainee Clinical Endoscopist will be required to complete a training programme of approximately 18-24 months duration. This will include attendanc..."
+    },
+    {
       "id": "NHS-5771792",
       "title": "Trainee Clinical Photographer",
       "employer": "Betsi Cadwaladr University Health Board",
@@ -1403,7 +1424,7 @@
       "seniority": "Junior",
       "salaryMinGbp": 32557,
       "salaryMaxGbp": 39631,
-      "daysOpen": 12,
+      "daysOpen": 13,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -1424,7 +1445,7 @@
       "seniority": "Junior",
       "salaryMinGbp": 32557,
       "salaryMaxGbp": 39631,
-      "daysOpen": 19,
+      "daysOpen": 20,
       "visaSponsorship": false,
       "hybridPolicy": "On-site Lab",
       "skills": [
@@ -5642,27 +5663,6 @@
       "summary": "We are looking for an accomplished Senior Regulatory Affairs Manager to lead regulatory strategy and activities across the UK and Ireland. This is a key position within an international organisation, offering the opportu"
     },
     {
-      "id": "REED-57665052",
-      "title": "Global Studies Asset Manager",
-      "employer": "Adecco",
-      "clusterId": "stevenage",
-      "clusterName": "Stevenage",
-      "roleFamily": "Med Chem & DMPK",
-      "subSector": "Biotech",
-      "seniority": "Senior",
-      "salaryMinGbp": null,
-      "salaryMaxGbp": null,
-      "daysOpen": 8,
-      "visaSponsorship": false,
-      "hybridPolicy": "Hybrid 3d",
-      "skills": [
-        "clinical trials"
-      ],
-      "postedSource": "Reed Science",
-      "applyUrl": "https://www.reed.co.uk/jobs/global-studies-asset-manager/57665052",
-      "summary": "Job Title: Global Studies Asset Manager (GSAM) Location: ; Welwyn, England; Hybrid Daily Rate: 450 - 500 Working Pattern: Full Time Contract: 6 months Exciting Opportunity in Pharmaceutical Development! Our client, a lea"
-    },
-    {
       "id": "REED-57641851",
       "title": "SR CRA I - IQVIA Biotech",
       "employer": "IQVIA",
@@ -5724,6 +5724,27 @@
       "postedSource": "Reed Science",
       "applyUrl": "https://www.reed.co.uk/jobs/cra-ii-iqvia-biotech/57641846",
       "summary": "Join IQVIA Biotech – Where Innovation Meets Impact At IQVIA Biotech, we specialize in partnering with smaller biotech and emerging biopharma companies, creating a uniquely dynamic and fast-paced environment. Here, you wo"
+    },
+    {
+      "id": "REED-57665052",
+      "title": "Global Studies Asset Manager",
+      "employer": "Adecco",
+      "clusterId": "stevenage",
+      "clusterName": "Stevenage",
+      "roleFamily": "Med Chem & DMPK",
+      "subSector": "Biotech",
+      "seniority": "Senior",
+      "salaryMinGbp": null,
+      "salaryMaxGbp": null,
+      "daysOpen": 8,
+      "visaSponsorship": false,
+      "hybridPolicy": "Hybrid 3d",
+      "skills": [
+        "clinical trials"
+      ],
+      "postedSource": "Reed Science",
+      "applyUrl": "https://www.reed.co.uk/jobs/global-studies-asset-manager/57665052",
+      "summary": "Job Title: Global Studies Asset Manager (GSAM) Location: ; Welwyn, England; Hybrid Daily Rate: 450 - 500 Working Pattern: Full Time Contract: 6 months Exciting Opportunity in Pharmaceutical Development! Our client, a lea"
     },
     {
       "id": "REED-57542969",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:29:14.682Z",
+  "generatedAt": "2026-12-17T03:15:48.930Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,8 +21,8 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 386,
-    "liveDisclosedPayCount": 111
+    "liveVacancyCount": 387,
+    "liveDisclosedPayCount": 112
   },
   "hiringTrendSeries": [
     {
@@ -171,7 +171,7 @@
       "totalIndex": 120,
       "biotechAiSharePct": 16,
       "gradSharePct": 17,
-      "note": "Live monthly calibration (386 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
+      "note": "Live monthly calibration (387 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -207,9 +207,9 @@
     },
     {
       "roleFamily": "Clinical Trials & Ops",
-      "gtP25": 49800,
-      "gtMedian": 62800,
-      "gtP75": 80100,
+      "gtP25": 49900,
+      "gtMedian": 63600,
+      "gtP75": 79600,
       "regP25": 38600,
       "regMedian": 48900,
       "regP75": 63400,
@@ -249,7 +249,7 @@
   "subSectorForecasts": [
     {
       "subSector": "AI & Computational Drug Discovery",
-      "ukSharePct": 17.4,
+      "ukSharePct": 17.3,
       "cagr2025_2035Pct": 15.2,
       "meanDaysToFill": 37,
       "juniorSharePct": 6.9,
@@ -269,11 +269,11 @@
     },
     {
       "subSector": "Biologics, ADCs & Immunotherapy",
-      "ukSharePct": 20.8,
+      "ukSharePct": 20.9,
       "cagr2025_2035Pct": 8.2,
       "meanDaysToFill": 25,
-      "juniorSharePct": 18.2,
-      "salaryTransparencyPct": 34,
+      "juniorSharePct": 18,
+      "salaryTransparencyPct": 35,
       "capitalMomentum": "Steady",
       "driverNote": "Big Pharma oncology pipelines anchoring Cambridge, London, and Thames Valley clinical & CMC hiring."
     },
@@ -289,7 +289,7 @@
     },
     {
       "subSector": "CRO / CDMO Contract Services",
-      "ukSharePct": 15.5,
+      "ukSharePct": 15.4,
       "cagr2025_2035Pct": 6.6,
       "meanDaysToFill": 26,
       "juniorSharePct": 25.7,
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 37% pay transparency",
-      "summary": "Live snapshot tracks 386 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 387 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,12 +385,12 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 386,
-      "medianDisclosedGbp": 43265,
+      "totalVacancies": 387,
+      "medianDisclosedGbp": 43330,
       "aiSharePct": 15.8,
       "cgtSharePct": 2.1,
       "regSharePct": 10.1,
-      "wetLabSharePct": 33.2,
+      "wetLabSharePct": 33.1,
       "onsAweYoYPct": 3.6
     }
   ]
