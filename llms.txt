@@ -2,7 +2,7 @@
 
 > Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 17/12/2026, 04:00 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Last synced: 17/12/2026, 06:05 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: 385
 Disclosed salary median (live sample n=110): £42,988
 
