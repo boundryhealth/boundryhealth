@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:48:12.043Z",
+  "generatedAt": "2026-12-17T01:29:14.682Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,8 +21,8 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 385,
-    "liveDisclosedPayCount": 110
+    "liveVacancyCount": 386,
+    "liveDisclosedPayCount": 111
   },
   "hiringTrendSeries": [
     {
@@ -171,7 +171,7 @@
       "totalIndex": 120,
       "biotechAiSharePct": 16,
       "gradSharePct": 17,
-      "note": "Live monthly calibration (385 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
+      "note": "Live monthly calibration (386 active UK roles): 16% AI/Bioinformatics, 17% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -207,9 +207,9 @@
     },
     {
       "roleFamily": "Clinical Trials & Ops",
-      "gtP25": 49700,
-      "gtMedian": 63800,
-      "gtP75": 80700,
+      "gtP25": 49800,
+      "gtMedian": 62800,
+      "gtP75": 80100,
       "regP25": 38600,
       "regMedian": 48900,
       "regP75": 63400,
@@ -279,7 +279,7 @@
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 20.6,
+      "ukSharePct": 20.5,
       "cagr2025_2035Pct": 11,
       "meanDaysToFill": 28,
       "juniorSharePct": 6.4,
@@ -299,10 +299,10 @@
     },
     {
       "subSector": "Traditional Small-Molecule Wet Lab",
-      "ukSharePct": 16,
+      "ukSharePct": 16.1,
       "cagr2025_2035Pct": 2.8,
       "meanDaysToFill": 23,
-      "juniorSharePct": 18.7,
+      "juniorSharePct": 18.5,
       "salaryTransparencyPct": 39,
       "capitalMomentum": "Consolidating",
       "driverNote": "Routine synthesis shifting toward automated CRO hubs while senior targeted-degrader/PROTAC chemists stay scarce."
@@ -320,7 +320,7 @@
     {
       "skill": "MHRA / UKCA AI SaMD & Post-Brexit Dual Regulatory Strategy",
       "roleFamily": "Regulatory & QA",
-      "demandDelta2035Pct": 124,
+      "demandDelta2035Pct": 123,
       "direction": "Rising",
       "horizon": "2025–2028",
       "implication": "Regulatory specialists fluent in MHRA AI Airlock, Project Orbis, and Windsor Framework command 18–25% pay premiums."
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 37% pay transparency",
-      "summary": "Live snapshot tracks 385 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 386 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,8 +385,8 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 385,
-      "medianDisclosedGbp": 42988,
+      "totalVacancies": 386,
+      "medianDisclosedGbp": 43265,
       "aiSharePct": 15.8,
       "cgtSharePct": 2.1,
       "regSharePct": 10.1,

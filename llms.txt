@@ -2,9 +2,9 @@
 
 > Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 17/12/2026, 00:48 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
-Total active UK life science vacancies in snapshot: 385
-Disclosed salary median (live sample n=110): £42,988
+Last synced: 17/12/2026, 01:29 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Total active UK life science vacancies in snapshot: 386
+Disclosed salary median (live sample n=111): £43,265
 
 ## Core Pages
 - [Cluster Map](https://boundry.space/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
@@ -13,9 +13,12 @@ Disclosed salary median (live sample n=110): £42,988
 - [Scope & Method](https://boundry.space/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
 - [Privacy & UK GDPR](https://boundry.space/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
 
+## Weekly Market Intelligence Archive
+- [The UK graduate market is crowded. In health & pharma it's more so. (17 December 2026)](https://boundry.space/intelligence/the-uk-graduate-market-is-crowded-in-health-pharma-it-s-more-so-bd46): Health & pharma grad roles average 220 apps—57% above the 2025 UK norm (140). With 2026 sitting at 141 overall, will this trend continue?
+
 ## Programmatic Cluster, Role & Salary Pages (>= 5 postings)
 - [Cambridge (20 roles)](https://boundry.space/clusters/cambridge)
-- [London (103 roles)](https://boundry.space/clusters/london)
+- [London (104 roles)](https://boundry.space/clusters/london)
 - [Oxford (16 roles)](https://boundry.space/clusters/oxford)
 - [Stevenage (9 roles)](https://boundry.space/clusters/stevenage)
 - [Alderley Park & Cheshire (6 roles)](https://boundry.space/clusters/alderley)
@@ -30,13 +33,13 @@ Disclosed salary median (live sample n=110): £42,988
 - [Cardiff (7 roles)](https://boundry.space/clusters/cardiff)
 - [Bioinformatics & AI (61 roles)](https://boundry.space/roles/bioinformatics-ai)
 - [Bioprocess & CGT (8 roles)](https://boundry.space/roles/bioprocess-cgt)
-- [Clinical Trials & Ops (62 roles)](https://boundry.space/roles/clinical-trials-ops)
+- [Clinical Trials & Ops (63 roles)](https://boundry.space/roles/clinical-trials-ops)
 - [Regulatory & QA (34 roles)](https://boundry.space/roles/regulatory-qa)
 - [Med Chem & DMPK (128 roles)](https://boundry.space/roles/med-chem-dmpk)
 - [Medical Affairs & HEOR (5 roles)](https://boundry.space/roles/medical-affairs-heor)
 - [MedTech & Diagnostics (87 roles)](https://boundry.space/roles/medtech-diagnostics)
 - [Under £35,000 (30 roles)](https://boundry.space/salaries/entry-level-under-35k)
-- [£35,000 – £55,000 (56 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [£35,000 – £55,000 (57 roles)](https://boundry.space/salaries/mid-35k-to-55k)
 - [£55,000+ (24 roles)](https://boundry.space/salaries/senior-55k-plus)
 
 ## Public Open Data Downloads

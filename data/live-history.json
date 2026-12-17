@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:48:12.305Z",
+  "generatedAt": "2026-12-17T01:29:14.758Z",
   "retentionDays": 365,
   "days": [
     {
@@ -10409,9 +10409,9 @@
     },
     {
       "date": "2026-12-17",
-      "totalRoles": 385,
+      "totalRoles": 386,
       "entryRoles": 64,
-      "disclosedPayCount": 110,
+      "disclosedPayCount": 111,
       "medianSalaryGbp": 43265,
       "cells": [
         {
@@ -10448,11 +10448,11 @@
           "roleFamily": "Clinical Trials & Ops",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 24,
+          "openRoles": 25,
           "entryRoles": 11,
-          "disclosedPayCount": 7,
+          "disclosedPayCount": 8,
           "medianSalaryGbp": 59720,
-          "meanDaysOpen": 5.2
+          "meanDaysOpen": 6.1
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -10462,7 +10462,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 5,
           "medianSalaryGbp": 59088,
-          "meanDaysOpen": 39.8
+          "meanDaysOpen": 39.9
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -10762,7 +10762,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 3,
           "medianSalaryGbp": 38000,
-          "meanDaysOpen": 4.7
+          "meanDaysOpen": 5
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -11032,7 +11032,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 36094,
-          "meanDaysOpen": 12
+          "meanDaysOpen": 13
         },
         {
           "roleFamily": "MedTech & Diagnostics",
