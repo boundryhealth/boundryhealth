@@ -31,6 +31,7 @@ import {
   updateOwnerIntelligenceDate,
   type IntelligencePost,
 } from '../utils/intelligenceClient';
+import { deleteOwnerSubscriber } from '../utils/newsletterClient';
 
 const ROLE_FAMILIES: RoleFamily[] = [
   'Bioinformatics & AI',
@@ -216,6 +217,9 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [editingDateId, setEditingDateId] = useState<string | null>(null);
   const [editingDateVal, setEditingDateVal] = useState<string>('');
   const [savingDateId, setSavingDateId] = useState<string | null>(null);
+  const [confirmDeleteSubEmail, setConfirmDeleteSubEmail] = useState<string | null>(null);
+  const [deletingSubEmail, setDeletingSubEmail] = useState<string | null>(null);
+  const [subNotice, setSubNotice] = useState<string | null>(null);
   const [historyDays, setHistoryDays] = useState<30 | 90 | 180>(90);
   const [historyRoleFamily, setHistoryRoleFamily] = useState<string>('All');
   const [historyClusterId, setHistoryClusterId] = useState<string>('All');
@@ -699,6 +703,40 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       setIntelNotice('Post deleted.');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleDeleteSubscriber = async (email: string) => {
+    if (!ownerToken || (backendMode !== 'express' && backendMode !== 'supabase')) return;
+    setSubNotice(null);
+    setDeletingSubEmail(email);
+    try {
+      const result = await deleteOwnerSubscriber(backendMode, ownerToken, email);
+      if (!result.ok) {
+        setSubNotice(result.error || 'Could not remove subscriber.');
+        return;
+      }
+      setNewsletter((prev) => {
+        if (!prev) return prev;
+        const nextSubs = prev.subscribers.filter((s) => s.email.toLowerCase() !== email.toLowerCase());
+        const nextByRole: Record<string, number> = {};
+        let confirmedCount = 0;
+        for (const s of nextSubs) {
+          if (s.confirmed !== false) confirmedCount += 1;
+          if (s.roleTag) nextByRole[s.roleTag] = (nextByRole[s.roleTag] || 0) + 1;
+        }
+        return {
+          ...prev,
+          totalSubscribers: nextSubs.length,
+          confirmedCount,
+          byRoleTag: nextByRole,
+          subscribers: nextSubs,
+        };
+      });
+      setConfirmDeleteSubEmail(null);
+      setSubNotice(`Removed ${email} from subscriber list.`);
+    } finally {
+      setDeletingSubEmail(null);
     }
   };
 
@@ -2393,23 +2431,67 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                   <Download className="w-3.5 h-3.5" />
                   Export CSV
                 </button>
+                {subNotice && (
+                  <p className="text-[11px] font-mono text-[#57544D] bg-[#FAF9F6] border border-[#E5E3DC] rounded px-2.5 py-1.5">
+                    {subNotice}
+                  </p>
+                )}
                 <div className="divide-y divide-[#E5E3DC]">
-                  {newsletter.subscribers.map((sub) => (
-                    <div key={sub.email} className="py-1.5 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <span className="font-medium text-[#1C1B18] truncate">{sub.email}</span>
-                        {sub.roleTag && (
-                          <span className="ml-2 text-[11px] text-[#1E40AF] font-medium">
-                            · {sub.roleTag}
+                  {newsletter.subscribers.map((sub) => {
+                    const isConfirming = confirmDeleteSubEmail === sub.email;
+                    const isDeleting = deletingSubEmail === sub.email;
+                    return (
+                      <div key={sub.email} className="py-1.5 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="font-medium text-[#1C1B18] truncate">{sub.email}</span>
+                          {sub.roleTag && (
+                            <span className="ml-2 text-[11px] text-[#1E40AF] font-medium">
+                              · {sub.roleTag}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-mono text-[#78756E]">
+                            {sub.confirmed === false ? 'pending · ' : 'confirmed · '}
+                            {sub.subscribedAt.slice(0, 10)}
                           </span>
-                        )}
+                          {isConfirming ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => void handleDeleteSubscriber(sub.email)}
+                                className="px-1.5 py-0.5 text-[11px] font-medium bg-[#B91C1C] text-white rounded hover:bg-[#991B1B] disabled:opacity-60 cursor-pointer"
+                              >
+                                {isDeleting ? 'Removing...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => setConfirmDeleteSubEmail(null)}
+                                className="px-1.5 py-0.5 text-[11px] border border-[#D6D3CB] rounded text-[#57544D] hover:bg-[#FAF9F6] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSubNotice(null);
+                                setConfirmDeleteSubEmail(sub.email);
+                              }}
+                              aria-label={`Delete ${sub.email}`}
+                              className="p-1 text-[#78756E] hover:text-[#B91C1C] rounded hover:bg-[#FAF9F6] cursor-pointer"
+                              title="Remove subscriber"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <span className="font-mono text-[#78756E] shrink-0">
-                        {sub.confirmed === false ? 'pending · ' : 'confirmed · '}
-                        {sub.subscribedAt.slice(0, 10)}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             ) : (

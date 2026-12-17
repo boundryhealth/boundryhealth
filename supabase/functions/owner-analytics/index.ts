@@ -46,8 +46,14 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     passcode?: string;
-    action?: 'publish_intelligence' | 'update_intelligence' | 'delete_intelligence' | 'list_intelligence';
+    action?:
+      | 'publish_intelligence'
+      | 'update_intelligence'
+      | 'delete_intelligence'
+      | 'list_intelligence'
+      | 'delete_subscriber';
     postId?: string;
+    subscriberEmail?: string;
     postInput?: {
       title?: string;
       summary?: string | null;
@@ -317,6 +323,32 @@ Deno.serve(async (req: Request) => {
 
     if (existing?.image_path && typeof existing.image_path === 'string') {
       await supabase.storage.from('intelligence-images').remove([existing.image_path]).catch(() => undefined);
+    }
+
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  if (body.action === 'delete_subscriber') {
+    const email = typeof body.subscriberEmail === 'string' ? body.subscriberEmail.trim().toLowerCase() : '';
+    if (!email) {
+      return new Response(JSON.stringify({ ok: false, error: 'subscriberEmail is required.' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { error: delErr } = await supabase
+      .from('newsletter_subscribers')
+      .delete()
+      .eq('email', email);
+
+    if (delErr) {
+      return new Response(JSON.stringify({ ok: false, error: delErr.message }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     return new Response(JSON.stringify({ ok: true }), {

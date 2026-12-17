@@ -127,3 +127,17 @@ export function getNewsletterSummary(): {
     subscribers: [...list].reverse(),
   };
 }
+
+export function deleteNewsletterSubscriber(rawEmail: unknown): { ok: boolean; error?: string } {
+  const email = String(rawEmail ?? '').trim().toLowerCase();
+  if (!email) {
+    return { ok: false, error: 'Subscriber email is required.' };
+  }
+  const list = readSubscribers();
+  const next = list.filter((s) => s.email.toLowerCase() !== email);
+  if (next.length === list.length) {
+    return { ok: false, error: 'Subscriber not found.' };
+  }
+  writeSubscribers(next);
+  return { ok: true };
+}

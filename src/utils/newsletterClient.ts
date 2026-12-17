@@ -1,4 +1,4 @@
-import { getSupabaseClient } from '../lib/supabaseClient';
+import { getSupabaseClient, SUPABASE_URL } from '../lib/supabaseClient';
 
 export type SubscriberListPreference = 'Jobs' | 'Forecast' | 'Both';
 
@@ -187,4 +187,50 @@ export async function unsubscribeByToken(
     return { ok: false, error: parsed?.error || 'Invalid unsubscribe link.' };
   }
   return { ok: true };
+}
+
+export async function deleteOwnerSubscriber(
+  backendMode: 'express' | 'supabase',
+  token: string,
+  email: string
+): Promise<{ ok: boolean; error?: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) {
+    return { ok: false, error: 'Subscriber email is required.' };
+  }
+
+  if (backendMode === 'supabase') {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/owner-analytics`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          passcode: token,
+          action: 'delete_subscriber',
+          subscriberEmail: cleanEmail,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        return { ok: false, error: json.error || `Delete failed (HTTP ${res.status}).` };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while deleting subscriber.' };
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/newsletter/subscribers/${encodeURIComponent(cleanEmail)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (!res.ok || !json.ok) {
+      return { ok: false, error: json.error || `Delete failed (HTTP ${res.status}).` };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Network error while deleting subscriber.' };
+  }
 }

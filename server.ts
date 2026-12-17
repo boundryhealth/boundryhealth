@@ -31,7 +31,12 @@ import {
   resolveSafeIntelligenceImage,
   updateIntelligencePostDate,
 } from './server/intelligenceStore.ts';
-import { getNewsletterSummary, setNewsletterRole, subscribeNewsletter } from './server/newsletterStore.ts';
+import {
+  deleteNewsletterSubscriber,
+  getNewsletterSummary,
+  setNewsletterRole,
+  subscribeNewsletter,
+} from './server/newsletterStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -195,6 +200,16 @@ async function createServer() {
 
   app.get('/api/newsletter/subscribers', requireOwnerAuth, (_req, res) => {
     res.json(getNewsletterSummary());
+  });
+
+  app.delete('/api/newsletter/subscribers/:email', requireOwnerAuth, (req, res) => {
+    const email = decodeURIComponent(String(req.params.email || ''));
+    const result = deleteNewsletterSubscriber(email);
+    if (!result.ok) {
+      res.status(404).json({ ok: false, error: result.error || 'Subscriber not found.' });
+      return;
+    }
+    res.json({ ok: true });
   });
 
   app.get('/api/owner/intelligence', requireOwnerAuth, (_req, res) => {
