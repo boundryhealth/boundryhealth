@@ -432,3 +432,80 @@ create index if not exists idx_job_history_active on public.job_listing_history 
 alter table public.job_listing_history enable row level security;
 revoke all on table public.job_listing_history from anon, authenticated;
 
+-- 6. Weekly Market Intelligence Posts, Safe View Counter & Graph Storage
+create table if not exists public.intelligence_posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9-]+$' and char_length(slug) between 2 and 140),
+  title text not null check (char_length(title) between 2 and 180),
+  summary text check (summary is null or char_length(summary) <= 400),
+  body text not null check (char_length(body) between 10 and 20000),
+  image_url text,
+  image_path text,
+  published boolean not null default true,
+  published_at timestamptz not null default now(),
+  views integer not null default 0 check (views >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_intelligence_posts_published
+  on public.intelligence_posts (published, published_at desc);
+
+alter table public.intelligence_posts enable row level security;
+
+revoke all on table public.intelligence_posts from anon, authenticated;
+grant select on table public.intelligence_posts to anon, authenticated;
+
+drop policy if exists "Allow public read of published intelligence posts" on public.intelligence_posts;
+create policy "Allow public read of published intelligence posts"
+  on public.intelligence_posts
+  for select
+  to anon, authenticated
+  using (published = true);
+
+create or replace function public.increment_intelligence_post_view(p_post_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_views integer;
+begin
+  update public.intelligence_posts
+  set views = views + 1
+  where id = p_post_id
+    and published = true
+  returning views into v_views;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'Post not found.');
+  end if;
+
+  return jsonb_build_object('ok', true, 'views', v_views);
+end;
+$$;
+
+revoke all on function public.increment_intelligence_post_view(uuid) from public;
+grant execute on function public.increment_intelligence_post_view(uuid) to anon, authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'intelligence-images',
+  'intelligence-images',
+  true,
+  5242880,
+  array['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Public read intelligence images" on storage.objects;
+create policy "Public read intelligence images"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'intelligence-images');

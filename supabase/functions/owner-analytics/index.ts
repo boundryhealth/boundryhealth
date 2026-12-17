@@ -46,6 +46,17 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     passcode?: string;
+    action?: 'publish_intelligence' | 'delete_intelligence' | 'list_intelligence';
+    postId?: string;
+    postInput?: {
+      title?: string;
+      summary?: string | null;
+      body?: string;
+      publishedAt?: string | null;
+      imageDataBase64?: string | null;
+      imageMimeType?: string | null;
+      imageFilename?: string | null;
+    };
     historyOnly?: boolean;
     historyQuery?: { days?: number; roleFamily?: string; clusterId?: string };
   } = {};
@@ -67,6 +78,203 @@ Deno.serve(async (req: Request) => {
   }
 
   const supabase = createClient(supabaseUrl, serviceKey);
+
+  const MIME_TO_EXT: Record<string, string> = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+
+  function mapIntelligenceRow(r: Record<string, unknown>) {
+    return {
+      id: String(r.id),
+      slug: String(r.slug),
+      title: String(r.title),
+      summary: typeof r.summary === 'string' ? r.summary : null,
+      body: String(r.body),
+      imageUrl: typeof r.image_url === 'string' ? r.image_url : null,
+      imagePath: typeof r.image_path === 'string' ? r.image_path : null,
+      published: Boolean(r.published),
+      publishedAt: String(r.published_at),
+      views: Number(r.views) || 0,
+      createdAt: String(r.created_at),
+      updatedAt: String(r.updated_at),
+    };
+  }
+
+  if (body.action === 'list_intelligence') {
+    const { data, error } = await supabase
+      .from('intelligence_posts')
+      .select('id, slug, title, summary, body, image_url, image_path, published, published_at, views, created_at, updated_at')
+      .order('published_at', { ascending: false })
+      .limit(200);
+    if (error) {
+      return new Response(JSON.stringify({ ok: false, error: error.message }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        posts: (data ?? []).map((r) => mapIntelligenceRow(r as Record<string, unknown>)),
+      }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  if (body.action === 'publish_intelligence') {
+    const input = body.postInput ?? {};
+    const title = typeof input.title === 'string' ? input.title.trim().slice(0, 180) : '';
+    const summary =
+      typeof input.summary === 'string' && input.summary.trim()
+        ? input.summary.trim().slice(0, 400)
+        : null;
+    const postBody = typeof input.body === 'string' ? input.body.trim().slice(0, 20000) : '';
+
+    if (title.length < 2) {
+      return new Response(JSON.stringify({ ok: false, error: 'Title must be at least 2 characters.' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (postBody.length < 10) {
+      return new Response(JSON.stringify({ ok: false, error: 'Post body must be at least 10 characters.' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    let publishedAt = new Date().toISOString();
+    if (typeof input.publishedAt === 'string' && input.publishedAt.trim()) {
+      const rawDate = input.publishedAt.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+        publishedAt = `${rawDate}T07:00:00.000Z`;
+      } else {
+        const ms = Date.parse(rawDate);
+        if (Number.isFinite(ms)) publishedAt = new Date(ms).toISOString();
+      }
+    }
+
+    let imageUrl: string | null = null;
+    let imagePath: string | null = null;
+
+    if (typeof input.imageDataBase64 === 'string' && input.imageDataBase64.trim()) {
+      const mime = typeof input.imageMimeType === 'string' ? input.imageMimeType.toLowerCase().trim() : '';
+      const ext = MIME_TO_EXT[mime];
+      if (!ext) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Unsupported image format. Upload PNG, JPG, WebP, or GIF.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const cleanBase64 = input.imageDataBase64.replace(/^data:[^;]+;base64,/, '').trim();
+      const binaryStr = atob(cleanBase64);
+      if (binaryStr.length === 0 || binaryStr.length > 4_500_000) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Image must be under 4.5 MB.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i += 1) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const objectPath = `posts/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from('intelligence-images')
+        .upload(objectPath, bytes, {
+          contentType: mime === 'image/jpg' ? 'image/jpeg' : mime,
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        return new Response(JSON.stringify({ ok: false, error: `Image upload failed: ${uploadErr.message}` }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const { data: pubData } = supabase.storage.from('intelligence-images').getPublicUrl(objectPath);
+      imagePath = objectPath;
+      imageUrl = pubData.publicUrl;
+    }
+
+    const baseSlug =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 72) || 'market-insight';
+    const uniqueSlug = `${baseSlug}-${crypto.randomUUID().slice(0, 4)}`;
+
+    const { data: inserted, error: insertErr } = await supabase
+      .from('intelligence_posts')
+      .insert({
+        slug: uniqueSlug,
+        title,
+        summary,
+        body: postBody,
+        image_url: imageUrl,
+        image_path: imagePath,
+        published: true,
+        published_at: publishedAt,
+      })
+      .select('id, slug, title, summary, body, image_url, image_path, published, published_at, views, created_at, updated_at')
+      .single();
+
+    if (insertErr || !inserted) {
+      return new Response(
+        JSON.stringify({ ok: false, error: insertErr?.message || 'Failed to publish post.' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, post: mapIntelligenceRow(inserted as Record<string, unknown>) }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  if (body.action === 'delete_intelligence') {
+    const postId = typeof body.postId === 'string' ? body.postId.trim() : '';
+    if (!postId) {
+      return new Response(JSON.stringify({ ok: false, error: 'postId required.' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { data: existing } = await supabase
+      .from('intelligence_posts')
+      .select('id, image_path')
+      .eq('id', postId)
+      .maybeSingle();
+
+    const { error: delErr } = await supabase
+      .from('intelligence_posts')
+      .delete()
+      .eq('id', postId);
+
+    if (delErr) {
+      return new Response(JSON.stringify({ ok: false, error: delErr.message }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (existing?.image_path && typeof existing.image_path === 'string') {
+      await supabase.storage.from('intelligence-images').remove([existing.image_path]).catch(() => undefined);
+    }
+
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   const reqDays = Number(body.historyQuery?.days);
   const windowDays = [30, 90, 180].includes(reqDays) ? reqDays : 90;
@@ -357,7 +565,7 @@ Deno.serve(async (req: Request) => {
     monthKeys.push(d.toISOString().slice(0, 7));
   }
 
-  const [exactTotalRes, subsPrimaryRes, marketHistory] = await Promise.all([
+  const [exactTotalRes, subsPrimaryRes, marketHistory, intelRes] = await Promise.all([
     supabase
       .from('analytics_events')
       .select('id', { count: 'exact', head: true })
@@ -368,6 +576,11 @@ Deno.serve(async (req: Request) => {
       .order('created_at', { ascending: false })
       .limit(1000),
     loadMarketHistory(),
+    supabase
+      .from('intelligence_posts')
+      .select('id, slug, title, summary, body, image_url, image_path, published, published_at, views, created_at, updated_at')
+      .order('published_at', { ascending: false })
+      .limit(200),
   ]);
 
   let subsRes: {
@@ -683,6 +896,9 @@ Deno.serve(async (req: Request) => {
         lastUpdatedAt: new Date().toISOString(),
       },
       marketHistory,
+      intelligencePosts: !intelRes.error && Array.isArray(intelRes.data)
+        ? intelRes.data.map((r) => mapIntelligenceRow(r as Record<string, unknown>))
+        : [],
       newsletter: {
         totalSubscribers: activeSubs.length,
         confirmedCount: activeSubs.filter((s) => s.confirmed).length,

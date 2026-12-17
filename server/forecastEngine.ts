@@ -356,26 +356,32 @@ export async function runMonthlyForecastSync(
   const thisMonth = currentGmtMonth(now);
   const cached = getCachedForecast();
 
-  // Check remote boundry.space forecast in CI so daily/push runs only re-analyse once per calendar month
-  if (!force) {
-    if (cached.generatedMonth === thisMonth && cached.sourceSignals.liveVacancyCount > 0) {
-      return cached;
-    }
-    if (process.env.GITHUB_ACTIONS === 'true') {
-      const remote = await fetchJsonWithTimeout<SyncedForecastModel>(
-        `${REMOTE_FORECAST_URL}?t=${Date.now()}`,
-        5000
-      );
-      if (
-        remote &&
-        remote.generatedMonth === thisMonth &&
-        Array.isArray(remote.hiringTrendSeries) &&
-        remote.sourceSignals?.liveVacancyCount > 0
-      ) {
-        if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-        fs.writeFileSync(FORECAST_CACHE_FILE, JSON.stringify(remote, null, 2), 'utf-8');
-        return remote;
-      }
+  const snapshotMs = Date.parse(snapshot.lastSyncAt || '') || 0;
+  const cachedMs = Date.parse(cached.generatedAt || '') || 0;
+  const snapshotIsNewer = snapshotMs > cachedMs + 60_000;
+  const hasMonthlySignals =
+    cached.generatedMonth === thisMonth && cached.sourceSignals.liveVacancyCount > 0;
+
+  // Check remote boundry.space forecast in CI so push runs skip redundant recalculation unless snapshot updated
+  if (!force && hasMonthlySignals && !snapshotIsNewer) {
+    return cached;
+  }
+
+  if (!force && !hasMonthlySignals && process.env.GITHUB_ACTIONS === 'true') {
+    const remote = await fetchJsonWithTimeout<SyncedForecastModel>(
+      `${REMOTE_FORECAST_URL}?t=${Date.now()}`,
+      5000
+    );
+    if (
+      remote &&
+      remote.generatedMonth === thisMonth &&
+      Array.isArray(remote.hiringTrendSeries) &&
+      remote.sourceSignals?.liveVacancyCount > 0 &&
+      (Date.parse(remote.generatedAt || '') || 0) >= snapshotMs - 60_000
+    ) {
+      if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(FORECAST_CACHE_FILE, JSON.stringify(remote, null, 2), 'utf-8');
+      return remote;
     }
   }
 
@@ -389,10 +395,24 @@ export async function runMonthlyForecastSync(
     const totalVacancies = vacancies.length;
     const nowYear = now.getUTCFullYear();
 
+    const reuseMonthlyMacroSignals =
+      !force &&
+      hasMonthlySignals &&
+      cached.sourceSignals.europePmcTopicsEvaluated > 0;
+
     const [onsWage, europePmcGrowth, ukriCounts, priorHistory] = await Promise.all([
-      fetchOnsWageGrowth(),
-      fetchEuropePmcVelocity(nowYear),
-      fetchUkriGrantCounts(),
+      reuseMonthlyMacroSignals
+        ? Promise.resolve({
+            pct: cached.sourceSignals.onsAweYoYPct,
+            period: cached.sourceSignals.onsAwePeriod,
+          })
+        : fetchOnsWageGrowth(),
+      reuseMonthlyMacroSignals
+        ? Promise.resolve(cached.sourceSignals.europePmcGrowthPctBySkill)
+        : fetchEuropePmcVelocity(nowYear),
+      reuseMonthlyMacroSignals
+        ? Promise.resolve(cached.sourceSignals.ukriActiveProjects)
+        : fetchUkriGrantCounts(),
       loadPriorMonthlyHistory(),
     ]);
 

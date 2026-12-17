@@ -78,7 +78,7 @@ const PROVIDER_META: {
     key: 'serpapi',
     provider: 'SerpAPI (Google Jobs / LinkedIn Index)',
     quotaLimit: '250 searches / month',
-    guardNote: '6 UK queries every 48h (~90/mo, well under 250/mo cap)',
+    guardNote: '6 UK queries every 48h + immediate 429 quota-exhaustion skip',
     riskLevel: 'watch',
   },
   {
@@ -1293,7 +1293,7 @@ async function fetchReedUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: num
   };
 }
 
-async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
+export async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus; callsMade: number; jobs: JobVacancy[] }> {
   const nowIso = new Date().toISOString();
   const serpKey = process.env.SERPAPI_API_KEY?.trim();
 
@@ -1343,6 +1343,10 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
   const jobs: JobVacancy[] = [];
   const seen = new Set<string>();
   let callsMade = 0;
+  let rateLimited429 = false;
+  let unauthorized401 = false;
+  let lastHttpStatus: number | null = null;
+  let quotaErrorMessage = '';
 
   for (const kw of queries) {
     try {
@@ -1351,8 +1355,21 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
       )}&location=United+Kingdom&hl=en&gl=uk&api_key=${encodeURIComponent(serpKey)}`;
       callsMade += 1;
       const res = await fetchWithTimeout(url);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        lastHttpStatus = res.status;
+        if (res.status === 429) {
+          rateLimited429 = true;
+          break;
+        }
+        if (res.status === 401 || res.status === 403) {
+          unauthorized401 = true;
+          break;
+        }
+        continue;
+      }
+
       const json = (await res.json()) as {
+        error?: string;
         jobs_results?: Array<{
           job_id?: string;
           title: string;
@@ -1364,6 +1381,19 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
           share_link?: string;
         }>;
       };
+
+      // SerpAPI can return HTTP 200 or 429 with JSON `{ error: "Your account has run out of searches." }`
+      if (typeof json.error === 'string' && json.error.trim()) {
+        quotaErrorMessage = json.error.trim();
+        if (/(out of searches|quota|limit|exceeded|429|credits)/i.test(quotaErrorMessage)) {
+          rateLimited429 = true;
+          break;
+        }
+        if (/(invalid api key|unauthorized|forbidden)/i.test(quotaErrorMessage)) {
+          unauthorized401 = true;
+          break;
+        }
+      }
 
       for (const item of json.jobs_results ?? []) {
         const cleanTitle = decodeHtmlEntities(item.title);
@@ -1400,12 +1430,13 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
         });
       }
     } catch {
-      // Continue across queries
+      // Continue across remaining queries on transient single-query timeouts
     }
   }
 
   if (jobs.length === 0) {
-    const fallback = loadPreviousFeedJobs('Google Jobs (LinkedIn)', 168);
+    // On 429/quota exhaustion reuse cached Google Jobs up to 30 days so late-cycle runs never break
+    const fallback = loadPreviousFeedJobs('Google Jobs (LinkedIn)', rateLimited429 ? 720 : 168);
     if (fallback.jobs.length > 0) {
       return {
         feed: {
@@ -1413,24 +1444,45 @@ async function fetchGoogleJobsUk(force = false): Promise<{ feed: LiveFeedStatus;
           status: 'cached',
           lastSyncedAt: fallback.lastSyncedAt || nowIso,
           recordsFetched: fallback.jobs.length,
-          note: `SerpAPI temporarily unavailable or quota-limited; reusing ${fallback.jobs.length} cached UK roles (< 7d old).`,
+          note: rateLimited429
+            ? `SerpAPI monthly quota reached (${lastHttpStatus === 429 ? 'HTTP 429' : 'quota limit'}); skipped cleanly and reusing ${fallback.jobs.length} cached roles until cycle reset.`
+            : `SerpAPI temporarily unavailable${lastHttpStatus ? ` (HTTP ${lastHttpStatus})` : ''}; reusing ${fallback.jobs.length} cached UK roles.`,
         },
         callsMade,
         jobs: fallback.jobs,
       };
     }
+
+    const prevFeed = getCachedSnapshot().feeds.find((f) => f.source.includes('SerpAPI'));
+    const preservedSyncIso = prevFeed?.lastSyncedAt || nowIso;
+    return {
+      feed: {
+        source: 'Google Jobs UK / LinkedIn Index (SerpAPI)',
+        status: 'cached',
+        lastSyncedAt: rateLimited429 ? preservedSyncIso : nowIso,
+        recordsFetched: 0,
+        note: rateLimited429
+          ? `SerpAPI monthly 250-search quota reached (${lastHttpStatus === 429 ? 'HTTP 429' : quotaErrorMessage || 'limit'}); skipped gracefully while Direct ATS, Reed, NHS & Jooble keep updating.`
+          : unauthorized401
+          ? `SerpAPI returned HTTP ${lastHttpStatus || 401}; verify SERPAPI_API_KEY secret.`
+          : lastHttpStatus
+          ? `SerpAPI returned HTTP ${lastHttpStatus}; skipped cleanly without interrupting other feeds.`
+          : 'SERPAPI_API_KEY configured; awaiting reachable network response.',
+      },
+      callsMade,
+      jobs: [],
+    };
   }
 
   return {
     feed: {
       source: 'Google Jobs UK / LinkedIn Index (SerpAPI)',
-      status: jobs.length > 0 ? 'live' : 'cached',
+      status: 'live',
       lastSyncedAt: nowIso,
       recordsFetched: jobs.length,
-      note:
-        jobs.length > 0
-          ? `Merged ${jobs.length} live UK roles from Google Jobs (including LinkedIn-indexed posts).`
-          : 'SERPAPI_API_KEY configured; awaiting reachable network response.',
+      note: rateLimited429
+        ? `Merged ${jobs.length} UK roles from Google Jobs before hitting monthly 250-search limit (429); remaining queries skipped cleanly.`
+        : `Merged ${jobs.length} live UK roles from Google Jobs (including LinkedIn-indexed posts).`,
     },
     callsMade,
     jobs,
@@ -1881,6 +1933,9 @@ export function getCachedSnapshot(): SyncedMarketSnapshot {
     CACHE_FILE,
     path.resolve(process.cwd(), 'public', 'data', 'live-snapshot.json'),
   ];
+  let best: SyncedMarketSnapshot | null = null;
+  let bestTime = -1;
+
   for (const candidate of snapshotCandidates) {
     try {
       if (fs.existsSync(candidate)) {
@@ -1892,16 +1947,21 @@ export function getCachedSnapshot(): SyncedMarketSnapshot {
               return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
             })
           : UK_JOB_VACANCIES;
-        return {
-          ...parsed,
-          vacancies: sanitizedVacancies,
-          apiUsage: Array.isArray(parsed.apiUsage) ? parsed.apiUsage : usageList,
-        };
+        const parsedTime = Date.parse(parsed.lastSyncAt || '') || 0;
+        if (!best || parsedTime > bestTime) {
+          bestTime = parsedTime;
+          best = {
+            ...parsed,
+            vacancies: sanitizedVacancies,
+            apiUsage: Array.isArray(parsed.apiUsage) ? parsed.apiUsage : usageList,
+          };
+        }
       }
     } catch {
       // Try next snapshot candidate
     }
   }
+  if (best) return best;
 
   const now = new Date();
   const next = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -2078,6 +2138,43 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
     return snapshot;
   } finally {
     syncInProgress = false;
+  }
+}
+
+export function isSnapshotStale(snapshot: SyncedMarketSnapshot, maxAgeHours = 20): boolean {
+  const ts = Date.parse(snapshot.lastSyncAt || '');
+  if (!Number.isFinite(ts) || ts <= 0) return true;
+  return Date.now() - ts > maxAgeHours * 60 * 60 * 1000;
+}
+
+export async function syncCacheFromRemoteIfNewer(): Promise<SyncedMarketSnapshot | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(`https://boundry.space/data/live-snapshot.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
+    if (!res.ok) return null;
+    const remote = (await res.json()) as SyncedMarketSnapshot;
+    if (!remote || !Array.isArray(remote.vacancies) || remote.vacancies.length < 25) {
+      return null;
+    }
+
+    const local = getCachedSnapshot();
+    const localMs = Date.parse(local.lastSyncAt || '') || 0;
+    const remoteMs = Date.parse(remote.lastSyncAt || '') || 0;
+    if (remoteMs > localMs) {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      fs.writeFileSync(CACHE_FILE, JSON.stringify(remote, null, 2), 'utf-8');
+      return remote;
+    }
+    return null;
+  } catch {
+    return null;
   }
 }
 

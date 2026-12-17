@@ -1,5 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ChevronRight, Copy, Download, Lock, RefreshCw, XCircle } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  ImagePlus,
+  Lock,
+  RefreshCw,
+  Trash2,
+  X,
+  XCircle,
+} from 'lucide-react';
 import type { ApiUsageItem, LiveFeedStatus } from '../../server/dataSync';
 import type { NewsletterSubscriber, NewsletterTrack } from '../../server/newsletterStore';
 import type {
@@ -11,6 +24,11 @@ import type { RoleFamily } from '../types/lifeScience';
 import { downloadCsv } from '../utils/exportCsv';
 import { formatAnnualSalaryRangeGbp, formatGmtDateTime } from '../utils/formatSnapshot';
 import { isSupabaseConfigured, SUPABASE_URL } from '../lib/supabaseClient';
+import {
+  deleteOwnerIntelligencePost,
+  publishOwnerIntelligencePost,
+  type IntelligencePost,
+} from '../utils/intelligenceClient';
 
 const ROLE_FAMILIES: RoleFamily[] = [
   'Bioinformatics & AI',
@@ -109,7 +127,10 @@ interface AnalyticsAndPipelineViewProps {
   apiUsage: ApiUsageItem[];
   lastSyncAt: string;
   nextScheduledSyncAt?: string;
+  forecastGeneratedAt?: string;
   onRefreshSync: (token: string) => Promise<void>;
+  onReloadPublicData?: () => Promise<void>;
+  onNavigateRoute?: (path: string) => void;
   onExitHiddenView: () => void;
 }
 
@@ -160,7 +181,10 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   apiUsage,
   lastSyncAt,
   nextScheduledSyncAt,
+  forecastGeneratedAt,
   onRefreshSync,
+  onReloadPublicData,
+  onNavigateRoute,
   onExitHiddenView,
 }) => {
   // Bearer token / passcode held strictly in React memory (never persisted to localStorage/sessionStorage)
@@ -174,6 +198,19 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [newsletter, setNewsletter] = useState<NewsletterSummary | null>(null);
   const [marketHistory, setMarketHistory] = useState<MarketHistoryQueryResult | null>(null);
+  const [intelligencePosts, setIntelligencePosts] = useState<IntelligencePost[]>([]);
+  const [intelTitle, setIntelTitle] = useState('');
+  const [intelDate, setIntelDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [intelSummary, setIntelSummary] = useState('');
+  const [intelBody, setIntelBody] = useState('');
+  const [intelImagePreview, setIntelImagePreview] = useState<string | null>(null);
+  const [intelImageMime, setIntelImageMime] = useState<string | null>(null);
+  const [intelImageName, setIntelImageName] = useState<string | null>(null);
+  const [intelSubmitting, setIntelSubmitting] = useState(false);
+  const [intelError, setIntelError] = useState<string | null>(null);
+  const [intelNotice, setIntelNotice] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [historyDays, setHistoryDays] = useState<30 | 90 | 180>(90);
   const [historyRoleFamily, setHistoryRoleFamily] = useState<string>('All');
   const [historyClusterId, setHistoryClusterId] = useState<string>('All');
@@ -342,12 +379,16 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       analytics?: AnalyticsSummary;
       newsletter?: NewsletterSummary;
       marketHistory?: MarketHistoryQueryResult;
+      intelligencePosts?: IntelligencePost[];
     };
     if (!res.ok || !json.ok || !json.analytics || !json.newsletter) {
       throw new Error(json.error || json.message || `Sign-in failed (HTTP ${res.status}).`);
     }
     setAnalytics(json.analytics);
     setNewsletter(json.newsletter);
+    if (Array.isArray(json.intelligencePosts)) {
+      setIntelligencePosts(json.intelligencePosts);
+    }
     if (json.marketHistory) {
       setMarketHistory(json.marketHistory);
     } else {
@@ -416,12 +457,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
         roleFamily: historyRoleFamily,
         clusterId: historyClusterId,
       });
-      const [resAnalytics, resSubs, resHist] = await Promise.all([
+      const [resAnalytics, resSubs, resHist, resIntel] = await Promise.all([
         fetch('/api/analytics/summary', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/newsletter/subscribers', { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`/api/analytics/history?${qs.toString()}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
+        fetch('/api/owner/intelligence', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       if (resAnalytics.status === 401 || resSubs.status === 401) {
         setOwnerToken(null);
@@ -436,6 +478,12 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       }
       if (resHist.ok) {
         setMarketHistory((await resHist.json()) as MarketHistoryQueryResult);
+      }
+      if (resIntel.ok) {
+        const intelJson = (await resIntel.json()) as { posts?: IntelligencePost[] };
+        if (Array.isArray(intelJson.posts)) {
+          setIntelligencePosts(intelJson.posts);
+        }
       }
     } catch {
       // Non-blocking
@@ -514,10 +562,105 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     try {
       if (backendMode === 'express') {
         await onRefreshSync(ownerToken);
+      } else {
+        await onReloadPublicData?.();
       }
       await loadAnalytics(ownerToken);
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handleIntelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIntelError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type.toLowerCase())) {
+      setIntelError('Unsupported file format. Please upload PNG, JPG, WebP, or GIF.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 4_500_000) {
+      setIntelError('Image must be smaller than 4.5 MB.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setIntelImagePreview(reader.result);
+        setIntelImageMime(file.type.toLowerCase() === 'image/jpg' ? 'image/jpeg' : file.type.toLowerCase());
+        setIntelImageName(file.name);
+      }
+    };
+    reader.onerror = () => {
+      setIntelError('Could not read the selected image file.');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePublishIntelligence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ownerToken || (backendMode !== 'express' && backendMode !== 'supabase')) return;
+    setIntelError(null);
+    setIntelNotice(null);
+
+    const title = intelTitle.trim();
+    const body = intelBody.trim();
+    if (title.length < 2) {
+      setIntelError('Title must be at least 2 characters.');
+      return;
+    }
+    if (body.length < 10) {
+      setIntelError('Post body must be at least 10 characters.');
+      return;
+    }
+
+    setIntelSubmitting(true);
+    try {
+      const result = await publishOwnerIntelligencePost(backendMode, ownerToken, {
+        title,
+        summary: intelSummary.trim() || null,
+        body,
+        publishedAt: intelDate || undefined,
+        imageDataBase64: intelImagePreview,
+        imageMimeType: intelImageMime,
+        imageFilename: intelImageName,
+      });
+      if (!result.ok || !result.post) {
+        setIntelError(result.error || 'Failed to publish weekly intelligence post.');
+        return;
+      }
+      setIntelligencePosts((prev) => [result.post!, ...prev.filter((p) => p.id !== result.post!.id)]);
+      setIntelTitle('');
+      setIntelSummary('');
+      setIntelBody('');
+      setIntelImagePreview(null);
+      setIntelImageMime(null);
+      setIntelImageName(null);
+      setIntelNotice(`Published "${result.post.title}" to /intelligence.`);
+    } finally {
+      setIntelSubmitting(false);
+    }
+  };
+
+  const handleDeleteIntelligence = async (postId: string) => {
+    if (!ownerToken || (backendMode !== 'express' && backendMode !== 'supabase')) return;
+    setIntelError(null);
+    setIntelNotice(null);
+    setDeletingId(postId);
+    try {
+      const result = await deleteOwnerIntelligencePost(backendMode, ownerToken, postId);
+      if (!result.ok) {
+        setIntelError(result.error || 'Could not delete intelligence post.');
+        return;
+      }
+      setIntelligencePosts((prev) => prev.filter((p) => p.id !== postId));
+      setConfirmDeleteId(null);
+      setIntelNotice('Post deleted.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -670,11 +813,20 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   }
 
   const atsFeed = feeds.find((f) => f.source.includes('Direct UK Biotech ATS'));
-  const liveJobFeedsOk = feeds.some((f) => f.status === 'live' && f.recordsFetched > 0);
+  const liveJobFeedsOk = feeds.some(
+    (f) => (f.status === 'live' || f.status === 'cached') && f.recordsFetched > 0
+  );
   const jobFeedTs = atsFeed?.lastSyncedAt || lastSyncAt;
   const syncAgeHours = (Date.now() - Date.parse(lastSyncAt || '')) / (1000 * 60 * 60);
   const syncIsRecent = Number.isFinite(syncAgeHours) && syncAgeHours <= 36;
-  const liveFeedCount = feeds.filter((f) => f.status === 'live').length;
+  const forecastMs = Math.max(
+    Date.parse(lastSyncAt || '') || 0,
+    Date.parse(forecastGeneratedAt || '') || 0
+  );
+  const forecastUpdatedIso = forecastMs > 0 ? new Date(forecastMs).toISOString() : lastSyncAt;
+  const forecastIsRecent =
+    forecastMs > 0 && (Date.now() - forecastMs) / (1000 * 60 * 60) <= 36;
+  const liveFeedCount = feeds.filter((f) => f.status === 'live' || f.status === 'cached').length;
 
   const tileRows = [
     {
@@ -707,11 +859,11 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     {
       page: 'Market Forecast',
       tile: 'GBP Salary Bands, Sub-Sectors & Skill Shifts',
-      updated: `Q4 2026 · ${formatTs(lastSyncAt)}`,
+      updated: `Q4 2026 · ${formatTs(forecastUpdatedIso)}`,
       cadence: 'Quarterly + 24h',
       source: 'Regional Pay Benchmarks & Live Role Demand',
-      isOk: syncIsRecent,
-      statusLabel: syncIsRecent ? 'OK' : 'Stale',
+      isOk: forecastIsRecent,
+      statusLabel: forecastIsRecent ? 'OK' : 'Stale',
     },
     {
       page: 'Scope & Method',
@@ -1691,6 +1843,266 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Weekly Intelligence Publisher & View Counter */}
+      <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-[#E5E3DC] flex flex-wrap items-center justify-between gap-2 bg-[#F3F2EE]">
+          <div>
+            <h2 className="text-xs font-semibold text-[#1C1B18]">
+              Weekly Intelligence Publisher &amp; Post Views
+            </h2>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-mono text-[#78756E] tabular-nums">
+            <span>{intelligencePosts.length} published</span>
+            <span>·</span>
+            <span>
+              {intelligencePosts.reduce((acc, p) => acc + (p.views || 0), 0).toLocaleString('en-GB')}{' '}
+              total views
+            </span>
+          </div>
+        </div>
+
+        <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Publish Form */}
+          <form onSubmit={handlePublishIntelligence} className="lg:col-span-6 space-y-3">
+            <div>
+              <label
+                htmlFor="intel-title"
+                className="block text-xs font-medium text-[#1C1B18] mb-1"
+              >
+                Post title
+              </label>
+              <input
+                id="intel-title"
+                type="text"
+                value={intelTitle}
+                onChange={(e) => setIntelTitle(e.target.value)}
+                placeholder="e.g. Cambridge Wet-Lab Hiring Rebounds in Q4"
+                maxLength={180}
+                required
+                className="w-full px-3 py-1.5 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label
+                  htmlFor="intel-date"
+                  className="block text-xs font-medium text-[#1C1B18] mb-1"
+                >
+                  Publication date
+                </label>
+                <input
+                  id="intel-date"
+                  type="date"
+                  value={intelDate}
+                  onChange={(e) => setIntelDate(e.target.value)}
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="intel-summary"
+                  className="block text-xs font-medium text-[#1C1B18] mb-1"
+                >
+                  Deck / summary (optional)
+                </label>
+                <input
+                  id="intel-summary"
+                  type="text"
+                  value={intelSummary}
+                  onChange={(e) => setIntelSummary(e.target.value)}
+                  placeholder="One-sentence takeaway shown below the title"
+                  maxLength={400}
+                  className="w-full px-3 py-1.5 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#1C1B18] mb-1">
+                Graph or chart image (PNG, JPG, WebP, GIF · max 4.5 MB)
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] hover:bg-[#F3F2EE] cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5 text-[#57544D]" />
+                  <span>{intelImageName ? 'Replace image' : 'Choose image'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={handleIntelImageChange}
+                    className="sr-only"
+                  />
+                </label>
+                {intelImageName && (
+                  <span className="text-[11px] font-mono text-[#57544D] truncate max-w-[220px]">
+                    {intelImageName}
+                  </span>
+                )}
+                {intelImagePreview && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIntelImagePreview(null);
+                      setIntelImageMime(null);
+                      setIntelImageName(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-[#78756E] hover:text-[#B91C1C] cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                    Remove
+                  </button>
+                )}
+              </div>
+              {intelImagePreview && (
+                <div className="mt-2 border border-[#E5E3DC] rounded-md overflow-hidden bg-[#FAF9F6] p-1.5 max-w-sm">
+                  <img
+                    src={intelImagePreview}
+                    alt="Selected graph preview"
+                    className="w-full max-h-40 object-contain rounded-xs"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor="intel-body" className="text-xs font-medium text-[#1C1B18]">
+                  Analysis body
+                </label>
+                <span className="text-[11px] text-[#78756E]">
+                  Blank lines for paragraphs · ## Heading · - Bullet · **Bold**
+                </span>
+              </div>
+              <textarea
+                id="intel-body"
+                value={intelBody}
+                onChange={(e) => setIntelBody(e.target.value)}
+                rows={6}
+                required
+                placeholder="Write your weekly UK life sciences commentary..."
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+              />
+            </div>
+
+            {intelError && (
+              <div className="text-xs text-[#B91C1C] bg-red-50 border border-red-200 rounded-md px-3 py-2">
+                {intelError}
+              </div>
+            )}
+            {intelNotice && (
+              <div className="text-xs text-[#15803D] bg-green-50 border border-green-200 rounded-md px-3 py-2">
+                {intelNotice}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigateRoute?.('/intelligence')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer"
+              >
+                <span>Open public /intelligence</span>
+                <ExternalLink className="w-3 h-3" />
+              </button>
+              <button
+                type="submit"
+                disabled={intelSubmitting}
+                className="px-4 py-1.5 text-xs font-medium bg-[#1C1B18] text-white rounded-md hover:bg-[#3E3C37] disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {intelSubmitting ? 'Publishing...' : 'Publish Weekly Post'}
+              </button>
+            </div>
+          </form>
+
+          {/* Published Archive & Per-Post View Counts */}
+          <div className="lg:col-span-6 lg:border-l lg:border-[#E5E3DC] lg:pl-5 flex flex-col">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E3DC]">
+              <h3 className="text-xs font-semibold text-[#1C1B18]">Published Archive &amp; Views</h3>
+              <span className="text-[11px] font-mono text-[#78756E]">Newest first</span>
+            </div>
+
+            {intelligencePosts.length === 0 ? (
+              <div className="py-8 text-xs text-[#78756E]">
+                No intelligence posts published yet. Upload a chart and commentary on the left to
+                publish your first weekly note.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E5E3DC] max-h-[420px] overflow-y-auto">
+                {intelligencePosts.map((post) => (
+                  <div
+                    key={post.id}
+                    className="py-2.5 flex items-start justify-between gap-3 text-xs"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      {post.imageUrl ? (
+                        <img
+                          src={post.imageUrl}
+                          alt={post.title}
+                          className="w-12 h-9 object-cover rounded border border-[#E5E3DC] bg-[#FAF9F6] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-9 rounded border border-[#E5E3DC] bg-[#FAF9F6] shrink-0 flex items-center justify-center font-mono text-[11px] text-[#78756E]">
+                          Text
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-medium text-[#1C1B18] truncate">{post.title}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#78756E]">
+                          <span>{post.publishedAt.slice(0, 10)}</span>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1 text-[#1E40AF] font-medium tabular-nums">
+                            <Eye className="w-3 h-3" />
+                            {(post.views || 0).toLocaleString('en-GB')} views
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onNavigateRoute?.(`/intelligence/${post.slug}`)}
+                        className="px-2 py-1 text-[11px] font-medium border border-[#D6D3CB] rounded text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer"
+                      >
+                        View
+                      </button>
+                      {confirmDeleteId === post.id ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={deletingId === post.id}
+                            onClick={() => handleDeleteIntelligence(post.id)}
+                            className="px-2 py-1 text-[11px] font-medium bg-[#B91C1C] text-white rounded hover:bg-[#991B1B] disabled:opacity-50 cursor-pointer"
+                          >
+                            {deletingId === post.id ? '...' : 'Confirm'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-1.5 py-1 text-[11px] text-[#57544D] hover:text-[#1C1B18] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(post.id)}
+                          aria-label={`Delete ${post.title}`}
+                          className="p-1 text-[#78756E] hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

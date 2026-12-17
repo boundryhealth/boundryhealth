@@ -10,13 +10,26 @@ import {
   verifyOwnerLogin,
   verifyOwnerToken,
 } from './server/authStore.ts';
-import { getCachedSnapshot, runLiveSync } from './server/dataSync.ts';
+import {
+  getCachedSnapshot,
+  isSnapshotStale,
+  runLiveSync,
+  syncCacheFromRemoteIfNewer,
+} from './server/dataSync.ts';
 import { getCachedForecast, runMonthlyForecastSync } from './server/forecastEngine.ts';
 import {
   pushDailyHistoryToSupabase,
   queryLocalMarketHistory,
   runDailyHistoryRollup,
 } from './server/historyEngine.ts';
+import {
+  deleteIntelligencePost,
+  incrementIntelligencePostView,
+  listAllIntelligencePosts,
+  listPublicIntelligencePosts,
+  publishIntelligencePost,
+  resolveSafeIntelligenceImage,
+} from './server/intelligenceStore.ts';
 import { getNewsletterSummary, setNewsletterRole, subscribeNewsletter } from './server/newsletterStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -41,8 +54,29 @@ async function createServer() {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
 
+  let backgroundSyncPending = false;
+  const triggerBackgroundRefreshIfStale = () => {
+    if (backgroundSyncPending) return;
+    const snap = getCachedSnapshot();
+    if (!isSnapshotStale(snap, 20)) return;
+    backgroundSyncPending = true;
+    void (async () => {
+      try {
+        await syncCacheFromRemoteIfNewer();
+        const latest = await runLiveSync(false);
+        await runMonthlyForecastSync(latest, false);
+        await runDailyHistoryRollup(latest, false);
+      } catch (err) {
+        console.error('Background stale-cache refresh failed:', err);
+      } finally {
+        backgroundSyncPending = false;
+      }
+    })();
+  };
+
   app.get('/api/health', (_req, res) => {
     const snap = getCachedSnapshot();
+    triggerBackgroundRefreshIfStale();
     res.json({
       ok: true,
       lastSyncAt: snap.lastSyncAt,
@@ -51,15 +85,43 @@ async function createServer() {
     });
   });
 
-  // Public read of market snapshot
+  // Public read of market snapshot (self-heals in background if cached data > 20h old)
   app.get('/api/market-data', (_req, res) => {
     const snap = getCachedSnapshot();
+    triggerBackgroundRefreshIfStale();
     res.json(snap);
   });
 
-  // Public read of monthly automated market forecast
+  // Public read of monthly/daily calibrated market forecast
   app.get('/api/forecast-data', (_req, res) => {
+    triggerBackgroundRefreshIfStale();
     res.json(getCachedForecast());
+  });
+
+  // Public read of published weekly Intelligence posts & view counter
+  app.get('/api/intelligence/posts', (_req, res) => {
+    res.json({ ok: true, posts: listPublicIntelligencePosts() });
+  });
+
+  app.post('/api/intelligence/posts/:id/view', (req, res) => {
+    const result = incrementIntelligencePostView(req.params.id);
+    if (!result.ok) {
+      res.status(404).json({ ok: false, error: 'Post not found' });
+      return;
+    }
+    res.json({ ok: true, views: result.views });
+  });
+
+  app.get('/api/intelligence/images/:filename', (req, res) => {
+    const resolved = resolveSafeIntelligenceImage(req.params.filename);
+    if (!resolved) {
+      res.status(404).send('Not found');
+      return;
+    }
+    res.setHeader('Content-Type', resolved.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(resolved.filePath);
   });
 
   // Public write of anonymous non-PII analytics events
@@ -134,6 +196,33 @@ async function createServer() {
     res.json(getNewsletterSummary());
   });
 
+  app.get('/api/owner/intelligence', requireOwnerAuth, (_req, res) => {
+    res.json({ ok: true, posts: listAllIntelligencePosts() });
+  });
+
+  app.post(
+    '/api/owner/intelligence',
+    express.json({ limit: '7mb' }),
+    requireOwnerAuth,
+    (req, res) => {
+      const result = publishIntelligencePost(req.body ?? {});
+      if (!result.ok || !result.post) {
+        res.status(400).json({ ok: false, error: result.error || 'Could not publish post' });
+        return;
+      }
+      res.json({ ok: true, post: result.post });
+    }
+  );
+
+  app.delete('/api/owner/intelligence/:id', requireOwnerAuth, (req, res) => {
+    const result = deleteIntelligencePost(req.params.id);
+    if (!result.ok) {
+      res.status(404).json({ ok: false, error: result.error || 'Post not found' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
   app.post('/api/sync/refresh', requireOwnerAuth, async (_req, res) => {
     try {
       const snap = await runLiveSync(false);
@@ -182,15 +271,22 @@ async function createServer() {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Boundry UK server listening on http://0.0.0.0:${PORT}`);
     const runAllSyncTasks = async () => {
-      const snap = await runLiveSync(false);
-      await runMonthlyForecastSync(snap, false);
-      await runDailyHistoryRollup(snap, false);
+      try {
+        await syncCacheFromRemoteIfNewer();
+        const snap = await runLiveSync(false);
+        await runMonthlyForecastSync(snap, false);
+        await runDailyHistoryRollup(snap, false);
+      } catch (err) {
+        console.error('Scheduled sync task failed cleanly:', err);
+      }
     };
     void runAllSyncTasks();
-    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const ONE_HOUR_MS = 60 * 60 * 1000;
     setInterval(() => {
-      void runAllSyncTasks();
-    }, TWENTY_FOUR_HOURS_MS);
+      if (isSnapshotStale(getCachedSnapshot(), 20)) {
+        void runAllSyncTasks();
+      }
+    }, ONE_HOUR_MS);
   });
 }
 

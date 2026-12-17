@@ -35,8 +35,26 @@ interface PageSpec {
   description: string;
   h1: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  imageUrl?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  lastmod?: string;
+  changefreq?: 'daily' | 'weekly';
+  priority?: string;
   bodyHtml: string;
   schemas: Record<string, unknown>[];
+}
+
+interface PrerenderIntelligencePost {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  body: string;
+  imageUrl: string | null;
+  publishedAt: string;
+  updatedAt: string;
 }
 
 function escapeHtml(value: string): string {
@@ -127,6 +145,168 @@ function loadForecast() {
     salaryBenchmarks: SALARY_BENCHMARKS_GBP,
     subSectorForecasts: SUBSECTOR_FORECASTS,
   };
+}
+
+function readLocalEnvFallback(): Record<string, string> {
+  const envMap: Record<string, string> = {};
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (!fs.existsSync(envPath)) return envMap;
+  try {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq <= 0) continue;
+      const k = trimmed.slice(0, eq).trim();
+      const v = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (k) envMap[k] = v;
+    }
+  } catch {
+    // Ignore .env parse errors
+  }
+  return envMap;
+}
+
+function clipSeoTitle(rawTitle: string, suffix = ' | Boundry UK'): string {
+  const clean = rawTitle.replace(/\s+/g, ' ').trim();
+  if (`${clean}${suffix}`.length <= 60) return `${clean}${suffix}`;
+  const maxBase = Math.max(12, 60 - suffix.length - 1);
+  return `${clean.slice(0, maxBase).trim()}…${suffix}`;
+}
+
+function clipMetaDescription(raw: string): string {
+  const clean = raw.replace(/[#*_`>\-\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (clean.length <= 155) return clean;
+  return `${clean.slice(0, 152).trim()}...`;
+}
+
+function renderInlineBoldHtml(text: string): string {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return `<strong class="font-semibold text-[#1C1B18]">${escapeHtml(part.slice(2, -2))}</strong>`;
+      }
+      return escapeHtml(part);
+    })
+    .join('');
+}
+
+function renderIntelligenceBodyHtml(body: string): string {
+  const blocks = body
+    .replace(/\r\n/g, '\n')
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  return blocks
+    .map((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length === 1 && lines[0].startsWith('### ')) {
+        return `<h3 class="text-base font-semibold text-[#1C1B18] pt-1">${renderInlineBoldHtml(lines[0].slice(4).trim())}</h3>`;
+      }
+      if (lines.length === 1 && lines[0].startsWith('## ')) {
+        return `<h2 class="text-lg font-semibold text-[#1C1B18] pt-2">${renderInlineBoldHtml(lines[0].slice(3).trim())}</h2>`;
+      }
+      if (lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l))) {
+        return `<ul class="list-disc pl-5 space-y-1.5 text-sm text-[#3E3C37]">${lines
+          .map((l) => `<li>${renderInlineBoldHtml(l.replace(/^[-*]\s+/, ''))}</li>`)
+          .join('')}</ul>`;
+      }
+      return `<p>${lines.map((l) => renderInlineBoldHtml(l)).join('<br />')}</p>`;
+    })
+    .join('\n');
+}
+
+async function loadPublishedIntelligencePosts(): Promise<PrerenderIntelligencePost[]> {
+  const bySlug = new Map<string, PrerenderIntelligencePost>();
+
+  const localEnv = readLocalEnvFallback();
+  const rawUrl = (
+    process.env.VITE_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    localEnv.VITE_SUPABASE_URL ||
+    localEnv.SUPABASE_URL ||
+    ''
+  ).trim();
+  const urlMatch = rawUrl.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+  const supabaseUrl = urlMatch ? urlMatch[0] : rawUrl.replace(/\/+$/, '');
+  const supabaseAnon = (
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    localEnv.VITE_SUPABASE_ANON_KEY ||
+    localEnv.SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
+
+  if (supabaseUrl && supabaseAnon) {
+    try {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/intelligence_posts?published=eq.true&select=id,slug,title,summary,body,image_url,published_at,updated_at&order=published_at.desc&limit=200`,
+        {
+          headers: {
+            apikey: supabaseAnon,
+            Authorization: `Bearer ${supabaseAnon}`,
+          },
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+      if (res.ok) {
+        const rows = (await res.json()) as Array<Record<string, unknown>>;
+        if (Array.isArray(rows)) {
+          for (const r of rows) {
+            const slug = String(r.slug || '').trim();
+            if (!slug || !/^[a-z0-9-]+$/i.test(slug)) continue;
+            bySlug.set(slug, {
+              id: String(r.id || slug),
+              slug,
+              title: String(r.title || ''),
+              summary: typeof r.summary === 'string' ? r.summary : null,
+              body: String(r.body || ''),
+              imageUrl: typeof r.image_url === 'string' ? r.image_url : null,
+              publishedAt: String(r.published_at || new Date().toISOString()),
+              updatedAt: String(r.updated_at || r.published_at || new Date().toISOString()),
+            });
+          }
+        }
+      }
+    } catch {
+      // Non-blocking: table may not exist yet or CI offline
+    }
+  }
+
+  const localPostsPath = path.join(ROOT_DIR, '.data/intelligence-posts.json');
+  if (fs.existsSync(localPostsPath)) {
+    try {
+      const localRows = JSON.parse(fs.readFileSync(localPostsPath, 'utf8')) as Array<
+        Record<string, unknown>
+      >;
+      if (Array.isArray(localRows)) {
+        for (const r of localRows) {
+          if (r.published === false) continue;
+          const slug = String(r.slug || '').trim();
+          if (!slug || !/^[a-z0-9-]+$/i.test(slug) || bySlug.has(slug)) continue;
+          bySlug.set(slug, {
+            id: String(r.id || slug),
+            slug,
+            title: String(r.title || ''),
+            summary: typeof r.summary === 'string' ? r.summary : null,
+            body: String(r.body || ''),
+            imageUrl: typeof r.imageUrl === 'string' ? r.imageUrl : null,
+            publishedAt: String(r.publishedAt || new Date().toISOString()),
+            updatedAt: String(r.updatedAt || r.publishedAt || new Date().toISOString()),
+          });
+        }
+      }
+    } catch {
+      // Ignore local file read errors
+    }
+  }
+
+  return Array.from(bySlug.values()).sort(
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
+  );
 }
 
 function buildBaseSchemas(canonicalUrl: string): Record<string, unknown>[] {
@@ -253,8 +433,7 @@ function renderSiteShell(
       <nav aria-label="Main navigation" class="flex items-center gap-5 text-sm font-medium text-[#57544D]">
         <a href="/cluster-map" class="hover:text-[#1C1B18]">Cluster Map</a>
         <a href="/market-forecast" class="hover:text-[#1C1B18]">Market Forecast</a>
-        <a href="/methodology" class="hover:text-[#1C1B18]">Scope &amp; Method</a>
-        <a href="/privacy" class="hover:text-[#1C1B18]">Privacy</a>
+        <a href="/intelligence" class="hover:text-[#1C1B18]">Intelligence</a>
       </nav>
       <a href="#weekly-brief" class="px-4 py-2 text-xs font-medium bg-[#1E40AF] text-white rounded-md whitespace-nowrap">Get Weekly Brief</a>
     </div>
@@ -290,6 +469,7 @@ function renderSiteShell(
       <div class="flex flex-wrap gap-4">
         <a href="/cluster-map">Cluster Map</a>
         <a href="/market-forecast">Market Forecast</a>
+        <a href="/intelligence">Intelligence</a>
         <a href="/methodology">Scope &amp; Method</a>
         <a href="/privacy">Privacy &amp; UK GDPR</a>
       </div>
@@ -331,8 +511,30 @@ function injectIntoTemplate(templateHtml: string, page: PageSpec): string {
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
   );
+  if (page.ogType) {
+    html = html.replace(
+      /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:type" content="${escapeHtml(page.ogType)}" />`
+    );
+  }
+  if (page.imageUrl) {
+    html = html.replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${escapeHtml(page.imageUrl)}" />`
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${escapeHtml(page.imageUrl)}" />`
+    );
+  }
 
   const extraHeadParts: string[] = [];
+  if (page.publishedTime) {
+    extraHeadParts.push(`<meta property="article:published_time" content="${escapeHtml(page.publishedTime)}" />`);
+  }
+  if (page.modifiedTime) {
+    extraHeadParts.push(`<meta property="article:modified_time" content="${escapeHtml(page.modifiedTime)}" />`);
+  }
   if (page.noindex) {
     extraHeadParts.push(`<meta name="robots" content="noindex,follow" />`);
   }
@@ -424,7 +626,7 @@ function renderClusterTableRows(
   </tr>`;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const templatePath = path.join(DIST_DIR, 'index.html');
   if (!fs.existsSync(templatePath)) {
     throw new Error(`Missing Vite build output at ${templatePath}. Run vite build first.`);
@@ -432,6 +634,7 @@ function main(): void {
   const templateHtml = fs.readFileSync(templatePath, 'utf8');
   const { vacancies, lastSyncAt } = loadSnapshot();
   const forecast = loadForecast();
+  const intelligencePosts = await loadPublishedIntelligencePosts();
   const longDate = formatLongGmtDate(lastSyncAt);
   const isoDate = lastSyncAt.slice(0, 10);
 
@@ -800,6 +1003,71 @@ function main(): void {
       ],
     },
     {
+      routePath: '/intelligence',
+      canonicalPath: '/intelligence',
+      title: 'Weekly Market Intelligence | Boundry UK',
+      description:
+        'Weekly UK life science hiring notes, cluster visual breakdowns, and compensation takeaways from Boundry UK.',
+      h1: 'Weekly Market Intelligence',
+      bodyHtml: renderSiteShell(
+        'Weekly Market Intelligence',
+        `<section class="bg-white border border-[#E5E3DC] rounded-lg p-5 space-y-2 text-sm text-[#57544D]">
+          <h2 class="text-base font-semibold text-[#1C1B18]">UK Life Science Dispatch &amp; Charts</h2>
+          <p>Weekly written commentary and charts tracking UK life science cluster demand, salary disclosure benchmarks, and role-family growth across ${vacancies.length} live monitored openings (updated ${escapeHtml(longDate)}).</p>
+        </section>
+        ${
+          intelligencePosts.length > 0
+            ? `<section class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#E5E3DC]">
+            <h2 class="text-sm font-semibold text-[#1C1B18]">Published Editions (${intelligencePosts.length})</h2>
+          </div>
+          <div class="divide-y divide-[#E5E3DC]">
+            ${intelligencePosts
+              .map(
+                (post) => `<article class="p-4 space-y-1.5">
+              <div class="text-xs font-mono text-[#78756E]">${escapeHtml(formatLongGmtDate(post.publishedAt))}</div>
+              <h3 class="text-base font-semibold text-[#1C1B18]"><a href="/intelligence/${escapeHtml(post.slug)}" class="text-[#1E40AF] underline">${escapeHtml(post.title)}</a></h3>
+              <p class="text-sm text-[#57544D]">${escapeHtml(clipMetaDescription(post.summary || post.body))}</p>
+            </article>`
+              )
+              .join('\n')}
+          </div>
+        </section>`
+            : ''
+        }
+        ${clusterTableHtml}`,
+        eligibleClusterLinks,
+        eligibleRoleLinks,
+        allSalaryItems,
+        disclosedAll.length,
+        lastSyncAt
+      ),
+      schemas: [
+        ...buildBaseSchemas(`${SITE_ORIGIN}/intelligence`),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Blog',
+          name: 'Boundry UK Weekly Market Intelligence',
+          description:
+            'Weekly UK life science hiring notes, cluster visual breakdowns, and compensation takeaways from Boundry UK.',
+          url: `${SITE_ORIGIN}/intelligence`,
+          inLanguage: 'en-GB',
+          publisher: {
+            '@type': 'Organization',
+            name: 'Boundry UK',
+            url: SITE_ORIGIN,
+          },
+          blogPost: intelligencePosts.slice(0, 50).map((post) => ({
+            '@type': 'BlogPosting',
+            headline: post.title,
+            url: `${SITE_ORIGIN}/intelligence/${post.slug}`,
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt || post.publishedAt,
+          })),
+        },
+      ],
+    },
+    {
       routePath: '/methodology',
       canonicalPath: '/methodology',
       title: 'Scope, Method & Sources | Boundry UK',
@@ -1050,6 +1318,92 @@ function main(): void {
     });
   }
 
+  // Published Weekly Intelligence blog post routes (full SEO + GEO static HTML + BlogPosting JSON-LD)
+  for (const post of intelligencePosts) {
+    const canonicalPath = `/intelligence/${post.slug}`;
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+    const desc = clipMetaDescription(post.summary || post.body || `Weekly UK life science analysis: ${post.title}`);
+    const absImage =
+      post.imageUrl && /^https?:\/\//i.test(post.imageUrl)
+        ? post.imageUrl
+        : post.imageUrl
+        ? `${SITE_ORIGIN}${post.imageUrl}`
+        : `${SITE_ORIGIN}/assets/aistudio/image0_c88c1611.png`;
+    const pubDateLabel = formatLongGmtDate(post.publishedAt);
+    const bodyBlocksHtml = renderIntelligenceBodyHtml(post.body);
+
+    pages.push({
+      routePath: canonicalPath,
+      canonicalPath,
+      title: clipSeoTitle(post.title),
+      description: desc,
+      h1: post.title,
+      ogType: 'article',
+      imageUrl: absImage,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt || post.publishedAt,
+      lastmod: (post.updatedAt || post.publishedAt).slice(0, 10),
+      changefreq: 'weekly',
+      priority: '0.85',
+      bodyHtml: renderSiteShell(
+        post.title,
+        `<article class="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+          <div class="px-5 py-4 border-b border-[#E5E3DC] space-y-1.5">
+            <div class="text-xs font-mono text-[#78756E]"><time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(pubDateLabel)}</time> · <a href="/intelligence" class="text-[#1E40AF] underline">All Intelligence editions</a></div>
+            ${post.summary ? `<p class="text-sm text-[#57544D]">${escapeHtml(post.summary)}</p>` : ''}
+          </div>
+          ${
+            post.imageUrl
+              ? `<figure class="bg-[#FAF9F6] border-b border-[#E5E3DC] p-4"><img src="${escapeHtml(absImage)}" alt="${escapeHtml(post.title)} visual chart" class="max-h-[520px] mx-auto" /></figure>`
+              : ''
+          }
+          <div class="px-5 py-5 space-y-4 text-sm text-[#3E3C37] leading-relaxed">
+            ${bodyBlocksHtml}
+            <p class="pt-3 border-t border-[#E5E3DC] text-xs font-mono text-[#78756E]">Cite this edition: Boundry UK, &quot;${escapeHtml(post.title)}&quot;, ${escapeHtml(pubDateLabel)}, ${escapeHtml(canonicalUrl)}</p>
+          </div>
+        </article>`,
+        eligibleClusterLinks,
+        eligibleRoleLinks,
+        allSalaryItems,
+        disclosedAll.length,
+        lastSyncAt
+      ),
+      schemas: [
+        ...buildBaseSchemas(canonicalUrl),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: desc,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt || post.publishedAt,
+          image: absImage,
+          inLanguage: 'en-GB',
+          isAccessibleForFree: true,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'Boundry UK',
+            url: SITE_ORIGIN,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Boundry UK',
+            url: SITE_ORIGIN,
+            logo: {
+              '@type': 'ImageObject',
+              url: `${SITE_ORIGIN}/assets/aistudio/image0_c88c1611.png`,
+            },
+          },
+          about: ['UK life sciences', 'UK biotech clusters', 'Life science salaries'],
+        },
+      ],
+    });
+  }
+
   // 404.html fallback (noindex, keeps clean GitHub Pages SPA support)
   const fallback404: PageSpec = {
     routePath: '/404.html',
@@ -1080,12 +1434,15 @@ function main(): void {
   }
   writePageFile(fallback404.routePath, injectIntoTemplate(templateHtml, fallback404));
 
-  // Write dist/sitemap.xml (indexable canonical routes only, lastmod = snapshot ISO date)
+  // Write dist/sitemap.xml (indexable canonical routes only, lastmod = snapshot ISO date or post updated date)
   const sitemapEntries = pages
     .map((p) => {
       const loc = `${SITE_ORIGIN}${p.canonicalPath === '/' ? '/' : p.canonicalPath}`;
-      const priority = p.canonicalPath === '/' ? '1.0' : p.canonicalPath.split('/').length === 2 ? '0.8' : '0.7';
-      return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${escapeHtml(isoDate)}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+      const priority =
+        p.priority ?? (p.canonicalPath === '/' ? '1.0' : p.canonicalPath.split('/').length === 2 ? '0.8' : '0.7');
+      const lastmod = p.lastmod ?? isoDate;
+      const changefreq = p.changefreq ?? 'daily';
+      return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${escapeHtml(lastmod)}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
     })
     .join('\n');
 
@@ -1093,6 +1450,16 @@ function main(): void {
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   // Write dist/llms.txt
+  const intelligenceLlmsSection =
+    intelligencePosts.length > 0
+      ? `\n## Weekly Market Intelligence Archive\n${intelligencePosts
+          .map(
+            (p) =>
+              `- [${p.title} (${formatLongGmtDate(p.publishedAt)})](${SITE_ORIGIN}/intelligence/${p.slug}): ${clipMetaDescription(p.summary || p.body)}`
+          )
+          .join('\n')}\n`
+      : '';
+
   const llmsTxt = `# Boundry (boundry.space)
 
 > ${BRAND_DISAMBIGUATION}. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
@@ -1104,9 +1471,10 @@ Disclosed salary median (live sample n=${disclosedAll.length}): ${formatGbp(over
 ## Core Pages
 - [Cluster Map](${SITE_ORIGIN}/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
 - [Market Forecast](${SITE_ORIGIN}/market-forecast): Modelled 2026-2035 hiring index, P25-P75 salary benchmarks, and sub-sector growth forecast.
+- [Weekly Intelligence](${SITE_ORIGIN}/intelligence): Weekly UK life science market notes and visual charts.
 - [Scope & Method](${SITE_ORIGIN}/methodology): Inclusion criteria, 75km Haversine cluster rules, and third-party API attribution.
 - [Privacy & UK GDPR](${SITE_ORIGIN}/privacy): Data Controller contact, one-click opt-in rules, and takedowns.
-
+${intelligenceLlmsSection}
 ## Programmatic Cluster, Role & Salary Pages (>= ${MIN_PROGRAMMATIC_COUNT} postings)
 ${eligibleClusters.map((c) => `- [${c.cluster.name} (${c.jobs.length} roles)](${SITE_ORIGIN}/clusters/${c.cluster.id})`).join('\n')}
 ${eligibleRoles.map((r) => `- [${r.roleFamily} (${r.jobs.length} roles)](${SITE_ORIGIN}/roles/${r.slug})`).join('\n')}
@@ -1179,4 +1547,7 @@ ${eligibleSalaries.map((s) => `- [${s.bracket.shortLabel} (${s.jobs.length} role
   );
 }
 
-main();
+main().catch((err) => {
+  console.error('Prerender failed:', err);
+  process.exit(1);
+});

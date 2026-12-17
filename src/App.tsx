@@ -40,8 +40,13 @@ const AnalyticsAndPipelineView = lazy(() =>
     default: m.AnalyticsAndPipelineView,
   }))
 );
+const IntelligenceView = lazy(() =>
+  import('./components/IntelligenceView').then((m) => ({
+    default: m.IntelligenceView,
+  }))
+);
 
-type PublicModule = 'clusters' | 'forecast' | 'scope' | 'privacy';
+type PublicModule = 'clusters' | 'forecast' | 'intelligence' | 'scope' | 'privacy';
 
 interface ParsedRoute {
   isOwner: boolean;
@@ -49,14 +54,14 @@ interface ParsedRoute {
   clusterId: string | null;
   roleFamily: RoleFamily | 'All';
   salarySlug: string | null;
+  intelligenceSlug: string | null;
   canonicalPath: string;
 }
 
 const DESKTOP_NAV_ITEMS: { id: PublicModule; label: string; href: string }[] = [
   { id: 'clusters', label: 'Cluster Map', href: '/cluster-map' },
   { id: 'forecast', label: 'Market Forecast', href: '/market-forecast' },
-  { id: 'scope', label: 'Scope & Method', href: '/methodology' },
-  { id: 'privacy', label: 'Privacy', href: '/privacy' },
+  { id: 'intelligence', label: 'Intelligence', href: '/intelligence' },
 ];
 
 function parseAppRoute(): ParsedRoute {
@@ -67,6 +72,7 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/',
     };
   }
@@ -85,6 +91,7 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/owner-analytics',
     };
   }
@@ -96,7 +103,33 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/market-forecast',
+    };
+  }
+
+  if (rawPath === '/intelligence') {
+    return {
+      isOwner: false,
+      module: 'intelligence',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      intelligenceSlug: null,
+      canonicalPath: '/intelligence',
+    };
+  }
+
+  if (rawPath.startsWith('/intelligence/')) {
+    const slug = decodeURIComponent(rawPath.slice('/intelligence/'.length)).trim();
+    return {
+      isOwner: false,
+      module: 'intelligence',
+      clusterId: null,
+      roleFamily: 'All',
+      salarySlug: null,
+      intelligenceSlug: slug || null,
+      canonicalPath: slug ? `/intelligence/${slug}` : '/intelligence',
     };
   }
 
@@ -107,6 +140,7 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/methodology',
     };
   }
@@ -118,6 +152,7 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/privacy',
     };
   }
@@ -132,6 +167,7 @@ function parseAppRoute(): ParsedRoute {
         clusterId: match.id,
         roleFamily: 'All',
         salarySlug: null,
+        intelligenceSlug: null,
         canonicalPath: `/clusters/${match.id}`,
       };
     }
@@ -147,6 +183,7 @@ function parseAppRoute(): ParsedRoute {
         clusterId: null,
         roleFamily: rf,
         salarySlug: null,
+        intelligenceSlug: null,
         canonicalPath: `/roles/${slug}`,
       };
     }
@@ -162,6 +199,7 @@ function parseAppRoute(): ParsedRoute {
         clusterId: null,
         roleFamily: 'All',
         salarySlug: bracket.slug,
+        intelligenceSlug: null,
         canonicalPath: `/salaries/${bracket.slug}`,
       };
     }
@@ -174,6 +212,7 @@ function parseAppRoute(): ParsedRoute {
       clusterId: null,
       roleFamily: 'All',
       salarySlug: null,
+      intelligenceSlug: null,
       canonicalPath: '/cluster-map',
     };
   }
@@ -184,6 +223,7 @@ function parseAppRoute(): ParsedRoute {
     clusterId: null,
     roleFamily: 'All',
     salarySlug: null,
+    intelligenceSlug: null,
     canonicalPath: '/',
   };
 }
@@ -223,6 +263,12 @@ function getRouteDocumentMeta(route: ParsedRoute): { title: string; description:
         title: 'UK Life Science Market Forecast 2026-2035 | Boundry UK',
         description:
           'UK biotech hiring index 2022-2035, P25-P75 salary benchmarks, and 2026-2035 skill projections by Boundry UK.',
+      };
+    case 'intelligence':
+      return {
+        title: 'Weekly Market Intelligence | Boundry UK',
+        description:
+          'Weekly UK life science hiring notes, cluster charts, and compensation takeaways from Boundry UK.',
       };
     case 'scope':
       return {
@@ -341,7 +387,7 @@ export default function App() {
     };
 
     try {
-      const res = await fetch('/api/market-data', { cache: 'no-store' });
+      const res = await fetch(`/api/market-data?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         applySnapshot((await res.json()) as SyncedMarketSnapshot);
         return;
@@ -351,7 +397,7 @@ export default function App() {
     }
 
     try {
-      const staticRes = await fetch('/data/live-snapshot.json', { cache: 'no-store' });
+      const staticRes = await fetch(`/data/live-snapshot.json?t=${Date.now()}`, { cache: 'no-store' });
       if (staticRes.ok) {
         applySnapshot((await staticRes.json()) as SyncedMarketSnapshot);
       }
@@ -362,7 +408,7 @@ export default function App() {
 
   const loadLiveForecastData = async () => {
     try {
-      const res = await fetch('/api/forecast-data', { cache: 'no-store' });
+      const res = await fetch(`/api/forecast-data?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         setForecastModel((await res.json()) as SyncedForecastModel);
         return;
@@ -372,7 +418,7 @@ export default function App() {
     }
 
     try {
-      const staticRes = await fetch('/data/live-forecast.json', { cache: 'no-store' });
+      const staticRes = await fetch(`/data/live-forecast.json?t=${Date.now()}`, { cache: 'no-store' });
       if (staticRes.ok) {
         setForecastModel((await staticRes.json()) as SyncedForecastModel);
       }
@@ -408,20 +454,25 @@ export default function App() {
   };
 
   const handleRefreshSync = async (token: string) => {
-    const res = await fetch('/api/sync/refresh', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { snapshot?: SyncedMarketSnapshot };
-      if (json.snapshot) {
-        setVacancies(json.snapshot.vacancies);
-        setFeeds(json.snapshot.feeds);
-        if (Array.isArray(json.snapshot.apiUsage)) setApiUsage(json.snapshot.apiUsage);
-        setLastSyncAt(json.snapshot.lastSyncAt);
-        setNextScheduledSyncAt(json.snapshot.nextScheduledSyncAt);
+    try {
+      const res = await fetch('/api/sync/refresh', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const json = (await res.json()) as { snapshot?: SyncedMarketSnapshot };
+        if (json.snapshot) {
+          setVacancies(json.snapshot.vacancies);
+          setFeeds(json.snapshot.feeds);
+          if (Array.isArray(json.snapshot.apiUsage)) setApiUsage(json.snapshot.apiUsage);
+          setLastSyncAt(json.snapshot.lastSyncAt);
+          setNextScheduledSyncAt(json.snapshot.nextScheduledSyncAt);
+        }
       }
+    } catch {
+      // Ignore in static Pages mode
     }
+    await Promise.all([loadLiveMarketData(), loadLiveForecastData()]);
   };
 
   const focusWeeklyBrief = () => {
@@ -499,7 +550,7 @@ export default function App() {
   };
 
   const mobileSubActive = useMemo(
-    () => !route.isOwner && (route.module === 'scope' || route.module === 'privacy'),
+    () => !route.isOwner && route.module === 'intelligence',
     [route.isOwner, route.module]
   );
 
@@ -626,24 +677,14 @@ export default function App() {
           {mobileMenuOpen && (
             <div className="absolute right-4 top-14 w-56 bg-white border border-[#E5E3DC] rounded-lg shadow-sm py-2 z-50">
               <a
-                href="/methodology"
+                href="/intelligence"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('/methodology');
+                  navigateTo('/intelligence');
                 }}
                 className="block px-4 py-2 text-xs font-medium text-[#1C1B18] hover:bg-[#FAF9F6]"
               >
-                Scope &amp; Method
-              </a>
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('/privacy');
-                }}
-                className="block px-4 py-2 text-xs font-medium text-[#1C1B18] hover:bg-[#FAF9F6]"
-              >
-                Privacy Policy
+                Intelligence
               </a>
               <div className="my-1 border-t border-[#E5E3DC]" />
               <button
@@ -695,7 +736,12 @@ export default function App() {
               apiUsage={apiUsage}
               lastSyncAt={lastSyncAt}
               nextScheduledSyncAt={nextScheduledSyncAt}
+              forecastGeneratedAt={forecastModel?.generatedAt}
               onRefreshSync={handleRefreshSync}
+              onReloadPublicData={async () => {
+                await Promise.all([loadLiveMarketData(), loadLiveForecastData()]);
+              }}
+              onNavigateRoute={navigateTo}
               onExitHiddenView={() => navigateTo('/')}
             />
           ) : (
@@ -721,6 +767,12 @@ export default function App() {
                   forecast={forecastModel}
                   onExportCsv={handlePrimaryExport}
                   onOpenMethodology={() => navigateTo('/methodology')}
+                />
+              )}
+              {route.module === 'intelligence' && (
+                <IntelligenceView
+                  initialSlug={route.intelligenceSlug}
+                  onNavigateRoute={navigateTo}
                 />
               )}
               {route.module === 'scope' && (
@@ -771,6 +823,16 @@ export default function App() {
               className="hover:text-[#1C1B18]"
             >
               Market Forecast
+            </a>
+            <a
+              href="/intelligence"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/intelligence');
+              }}
+              className="hover:text-[#1C1B18]"
+            >
+              Intelligence
             </a>
             <a
               href="/methodology"
