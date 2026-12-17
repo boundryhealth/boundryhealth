@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Calendar } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, Maximize2, X } from 'lucide-react';
 import { formatLongGmtDate } from '../utils/formatSnapshot';
 import {
   fetchPublicIntelligencePosts,
@@ -86,6 +86,22 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
   const [posts, setPosts] = useState<IntelligencePost[]>([]);
   const [loading, setLoading] = useState(true);
   const [activePostId, setActivePostId] = useState<string | null>(null);
+  const [isLandscapeChart, setIsLandscapeChart] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  useEffect(() => {
+    setIsLandscapeChart(false);
+    setZoomOpen(false);
+  }, [activePostId]);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomOpen]);
 
   useEffect(() => {
     let mounted = true;
@@ -334,11 +350,11 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Active Weekly Article Reader */}
+        <div className="space-y-6">
+          {/* Active Weekly Article Reader (Full Width so Chart + Prose Breathe) */}
           {activePost && (
-            <article className="lg:col-span-8 bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
-              <div className="px-5 sm:px-7 py-5 border-b border-[#E5E3DC] space-y-2">
+            <article className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+              <div className="px-5 sm:px-8 py-5 border-b border-[#E5E3DC] space-y-2">
                 {initialSlug && posts.length > 1 && (
                   <a
                     href="/intelligence"
@@ -368,40 +384,102 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                   </h2>
                 )}
                 {activePost.summary && (
-                  <p className="text-sm text-[#57544D] leading-relaxed">{activePost.summary}</p>
+                  <p className="text-sm text-[#57544D] leading-relaxed max-w-3xl">
+                    {activePost.summary}
+                  </p>
                 )}
               </div>
 
-              {activePost.imageUrl && (
-                <figure className="bg-[#FAF9F6] border-b border-[#E5E3DC] p-4 sm:p-6">
-                  <img
-                    src={activePost.imageUrl}
-                    alt={`${activePost.title} visual chart`}
-                    className="w-full max-h-[520px] object-contain mx-auto rounded border border-[#E5E3DC] bg-white"
-                  />
-                </figure>
-              )}
-
-              <div className="px-5 sm:px-7 py-6 space-y-6">
-                <PostBodyBlocks body={activePost.body} />
-                <div className="pt-4 border-t border-[#E5E3DC] text-xs text-[#78756E] font-mono">
-                  Cite this edition: Boundry UK, &ldquo;{activePost.title}&rdquo;,{' '}
-                  {formatLongGmtDate(activePost.publishedAt)}, https://boundry.space/intelligence/
-                  {activePost.slug}
+              {activePost.imageUrl ? (
+                isLandscapeChart ? (
+                  <div className="px-5 sm:px-8 py-6 space-y-6">
+                    <figure className="m-0 space-y-2">
+                      <img
+                        src={activePost.imageUrl}
+                        alt={`${activePost.title} visual chart`}
+                        onClick={() => setZoomOpen(true)}
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          setIsLandscapeChart(img.naturalWidth > img.naturalHeight * 1.15);
+                        }}
+                        className="block mx-auto w-auto max-w-full max-h-[700px] h-auto rounded-md cursor-zoom-in"
+                      />
+                      <figcaption className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setZoomOpen(true)}
+                          className="inline-flex items-center gap-1 text-[11px] font-mono text-[#78756E] hover:text-[#1C1B18] cursor-pointer"
+                        >
+                          <Maximize2 className="w-3 h-3" />
+                          View full size
+                        </button>
+                      </figcaption>
+                    </figure>
+                    <div className="max-w-3xl space-y-6">
+                      <PostBodyBlocks body={activePost.body} />
+                      <div className="pt-4 border-t border-[#E5E3DC] text-xs text-[#78756E] font-mono">
+                        Cite this edition: Boundry UK, &ldquo;{activePost.title}&rdquo;,{' '}
+                        {formatLongGmtDate(activePost.publishedAt)}, https://boundry.space/intelligence/
+                        {activePost.slug}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="px-5 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                    <figure className="m-0 lg:col-span-7 lg:order-last lg:sticky lg:top-20 space-y-2">
+                      <img
+                        src={activePost.imageUrl}
+                        alt={`${activePost.title} visual chart`}
+                        onClick={() => setZoomOpen(true)}
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          setIsLandscapeChart(img.naturalWidth > img.naturalHeight * 1.15);
+                        }}
+                        className="block w-full max-w-[680px] mx-auto lg:ml-auto h-auto rounded-md cursor-zoom-in"
+                      />
+                      <figcaption className="flex justify-end max-w-[680px] mx-auto lg:ml-auto">
+                        <button
+                          type="button"
+                          onClick={() => setZoomOpen(true)}
+                          className="inline-flex items-center gap-1 text-[11px] font-mono text-[#78756E] hover:text-[#1C1B18] cursor-pointer"
+                        >
+                          <Maximize2 className="w-3 h-3" />
+                          View full size
+                        </button>
+                      </figcaption>
+                    </figure>
+                    <div className="lg:col-span-5 lg:order-first space-y-6">
+                      <PostBodyBlocks body={activePost.body} />
+                      <div className="pt-4 border-t border-[#E5E3DC] text-xs text-[#78756E] font-mono">
+                        Cite this edition: Boundry UK, &ldquo;{activePost.title}&rdquo;,{' '}
+                        {formatLongGmtDate(activePost.publishedAt)}, https://boundry.space/intelligence/
+                        {activePost.slug}
+                      </div>
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div className="px-5 sm:px-8 py-6 max-w-3xl space-y-6">
+                  <PostBodyBlocks body={activePost.body} />
+                  <div className="pt-4 border-t border-[#E5E3DC] text-xs text-[#78756E] font-mono">
+                    Cite this edition: Boundry UK, &ldquo;{activePost.title}&rdquo;,{' '}
+                    {formatLongGmtDate(activePost.publishedAt)}, https://boundry.space/intelligence/
+                    {activePost.slug}
+                  </div>
                 </div>
-              </div>
+              )}
             </article>
           )}
 
-          {/* Weekly Archive Rail */}
-          <aside className="lg:col-span-4 bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#F3F2EE] flex items-center justify-between">
+          {/* Weekly Archive Strip Below Article */}
+          <section className="bg-white border border-[#E5E3DC] rounded-lg overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#E5E3DC] bg-[#F3F2EE] flex items-center justify-between">
               <h2 className="text-xs font-semibold text-[#1C1B18]">Weekly Archive</h2>
               <span className="text-[11px] font-mono tabular-nums text-[#78756E]">
-                {posts.length} posts
+                {posts.length} {posts.length === 1 ? 'edition' : 'editions'}
               </span>
             </div>
-            <div className="divide-y divide-[#E5E3DC]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#E5E3DC]">
               {posts.map((post) => {
                 const isSelected = activePost?.id === post.id;
                 return (
@@ -412,8 +490,8 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                       e.preventDefault();
                       handleSelectPost(post);
                     }}
-                    className={`w-full text-left p-4 transition-colors cursor-pointer flex items-start gap-3 ${
-                      isSelected ? 'bg-[#EFF6FF]/60' : 'hover:bg-[#FAF9F6]'
+                    className={`text-left p-4 transition-colors cursor-pointer flex items-start gap-3 ${
+                      isSelected ? 'bg-[#EFF6FF]/70' : 'bg-white hover:bg-[#FAF9F6]'
                     }`}
                   >
                     {post.imageUrl && (
@@ -446,7 +524,42 @@ export const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                 );
               })}
             </div>
-          </aside>
+          </section>
+        </div>
+      )}
+
+      {/* Full-Size Chart Modal */}
+      {zoomOpen && activePost?.imageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activePost.title} chart enlarged`}
+          onClick={() => setZoomOpen(false)}
+          className="fixed inset-0 z-50 bg-[#1C1B18]/75 p-4 sm:p-8 flex items-center justify-center overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-white border border-[#E5E3DC] rounded-lg p-3 sm:p-4"
+          >
+            <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E5E3DC]">
+              <span className="text-xs font-medium text-[#1C1B18] truncate">
+                {activePost.title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                aria-label="Close expanded chart"
+                className="p-1 text-[#57544D] hover:text-[#1C1B18] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={activePost.imageUrl}
+              alt={`${activePost.title} full size chart`}
+              className="block mx-auto w-auto max-w-full max-h-[82vh] h-auto rounded"
+            />
+          </div>
         </div>
       )}
     </div>

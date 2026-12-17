@@ -170,15 +170,27 @@ function readLocalEnvFallback(): Record<string, string> {
 
 function clipSeoTitle(rawTitle: string, suffix = ' | Boundry UK'): string {
   const clean = rawTitle.replace(/\s+/g, ' ').trim();
-  if (`${clean}${suffix}`.length <= 60) return `${clean}${suffix}`;
-  const maxBase = Math.max(12, 60 - suffix.length - 1);
-  return `${clean.slice(0, maxBase).trim()}…${suffix}`;
+  const full = `${clean}${suffix}`;
+  if (escapeHtml(full).length <= 60) return full;
+  let end = Math.min(clean.length, Math.max(8, 60 - suffix.length - 1));
+  while (end > 4) {
+    const candidate = `${clean.slice(0, end).trim()}…${suffix}`;
+    if (escapeHtml(candidate).length <= 60) return candidate;
+    end -= 1;
+  }
+  return `Market Note${suffix}`;
 }
 
 function clipMetaDescription(raw: string): string {
   const clean = raw.replace(/[#*_`>\-\n]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (clean.length <= 155) return clean;
-  return `${clean.slice(0, 152).trim()}...`;
+  if (escapeHtml(clean).length <= 155) return clean;
+  let end = Math.min(clean.length, 152);
+  while (end > 20) {
+    const candidate = `${clean.slice(0, end).trim()}...`;
+    if (escapeHtml(candidate).length <= 155) return candidate;
+    end -= 1;
+  }
+  return 'Weekly UK life sciences hiring analysis from Boundry UK.';
 }
 
 function renderInlineBoldHtml(text: string): string {
@@ -1354,7 +1366,7 @@ async function main(): Promise<void> {
           </div>
           ${
             post.imageUrl
-              ? `<figure class="bg-[#FAF9F6] border-b border-[#E5E3DC] p-4"><img src="${escapeHtml(absImage)}" alt="${escapeHtml(post.title)} visual chart" class="max-h-[520px] mx-auto" /></figure>`
+              ? `<figure class="px-5 pt-5"><img src="${escapeHtml(absImage)}" alt="${escapeHtml(post.title)} visual chart" class="block mx-auto w-auto max-w-full max-h-[640px] h-auto rounded-md" /></figure>`
               : ''
           }
           <div class="px-5 py-5 space-y-4 text-sm text-[#3E3C37] leading-relaxed">
