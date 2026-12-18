@@ -229,6 +229,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloadedAll, setDownloadedAll] = useState(false);
 
   useEffect(() => {
     fetch('/api/owner/auth-status')
@@ -746,6 +747,47 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleDownloadAllAnalytics = () => {
+    const exportedAt = new Date().toISOString();
+    const dateStamp = exportedAt.slice(0, 10);
+    const payload = {
+      exportedAt,
+      site: 'boundry.space',
+      syncMetadata: {
+        lastSyncAt,
+        nextScheduledSyncAt: nextScheduledSyncAt ?? null,
+        forecastGeneratedAt: forecastGeneratedAt ?? null,
+        backendMode,
+        historyFilter: {
+          days: historyDays,
+          roleFamily: historyRoleFamily,
+          clusterId: historyClusterId,
+        },
+      },
+      analytics: analytics ?? null,
+      marketHistory: marketHistory ?? null,
+      intelligencePosts,
+      newsletter: newsletter ?? null,
+      feeds,
+      apiUsage,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `boundry-all-analytics-${dateStamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setDownloadedAll(true);
+    setTimeout(() => setDownloadedAll(false), 2000);
+  };
+
   const formatTs = (iso?: string) => formatGmtDateTime(iso);
 
   const formatCountdown = (iso?: string) => {
@@ -964,7 +1006,21 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
             Latest refresh: {formatTs(lastSyncAt)} · Next refresh due: {formatTs(nextScheduledSyncAt)} ({formatCountdown(nextScheduledSyncAt)})
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleDownloadAllAnalytics}
+            disabled={!analytics && !newsletter && !marketHistory}
+            title="Download all loaded analytics, job engagement, market history, subscribers, intelligence posts, and feed status as JSON"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D6D3CB] rounded-md text-[#1C1B18] hover:bg-[#FAF9F6] disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            {downloadedAll ? (
+              <Check className="w-3.5 h-3.5 text-[#15803D]" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-[#57544D]" />
+            )}
+            {downloadedAll ? 'Downloaded' : 'Download All'}
+          </button>
           <button
             type="button"
             onClick={handleManualSync}
