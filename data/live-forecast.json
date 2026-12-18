@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T12:34:08.006Z",
+  "generatedAt": "2026-12-18T22:49:16.611Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,8 +21,8 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 405,
-    "liveDisclosedPayCount": 115
+    "liveVacancyCount": 400,
+    "liveDisclosedPayCount": 114
   },
   "hiringTrendSeries": [
     {
@@ -169,9 +169,9 @@
     {
       "quarter": "2026 Q4",
       "totalIndex": 120,
-      "biotechAiSharePct": 14,
+      "biotechAiSharePct": 15,
       "gradSharePct": 18,
-      "note": "Live monthly calibration (405 active UK roles): 14% AI/Bioinformatics, 18% Junior/Graduate."
+      "note": "Live monthly calibration (400 active UK roles): 15% AI/Bioinformatics, 18% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -230,14 +230,14 @@
       "gtP25": 43000,
       "gtMedian": 56100,
       "gtP75": 70600,
-      "regP25": 40300,
-      "regMedian": 46100,
-      "regP75": 56000,
+      "regP25": 40200,
+      "regMedian": 46200,
+      "regP75": 56100,
       "yoyChangePct": 5.3
     },
     {
       "roleFamily": "Med Chem & DMPK",
-      "gtP25": 35600,
+      "gtP25": 36000,
       "gtMedian": 46800,
       "gtP75": 93800,
       "regP25": 31000,
@@ -249,7 +249,7 @@
   "subSectorForecasts": [
     {
       "subSector": "AI & Computational Drug Discovery",
-      "ukSharePct": 16.8,
+      "ukSharePct": 16.9,
       "cagr2025_2035Pct": 15.1,
       "meanDaysToFill": 39,
       "juniorSharePct": 8.2,
@@ -272,24 +272,24 @@
       "ukSharePct": 20.8,
       "cagr2025_2035Pct": 8.2,
       "meanDaysToFill": 29,
-      "juniorSharePct": 20.4,
+      "juniorSharePct": 20.6,
       "salaryTransparencyPct": 33,
       "capitalMomentum": "Steady",
       "driverNote": "Big Pharma oncology pipelines anchoring Cambridge, London, and Thames Valley clinical & CMC hiring."
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 21.8,
-      "cagr2025_2035Pct": 11.2,
-      "meanDaysToFill": 31,
-      "juniorSharePct": 8.6,
+      "ukSharePct": 21.5,
+      "cagr2025_2035Pct": 11.1,
+      "meanDaysToFill": 28,
+      "juniorSharePct": 8.9,
       "salaryTransparencyPct": 36,
       "capitalMomentum": "Accelerating",
       "driverNote": "NHS Genomic Medicine Service expansion & MHRA AI Airlock driving IVDR/SaMD and bioinformatics demand."
     },
     {
       "subSector": "CRO / CDMO Contract Services",
-      "ukSharePct": 15.7,
+      "ukSharePct": 15.8,
       "cagr2025_2035Pct": 6.6,
       "meanDaysToFill": 29,
       "juniorSharePct": 25.4,
@@ -299,7 +299,7 @@
     },
     {
       "subSector": "Traditional Small-Molecule Wet Lab",
-      "ukSharePct": 15.1,
+      "ukSharePct": 15.2,
       "cagr2025_2035Pct": 2.8,
       "meanDaysToFill": 25,
       "juniorSharePct": 19.2,
@@ -336,7 +336,7 @@
     {
       "skill": "NHS Real-World Evidence (CPRD, OpenPrescribing, NICE RWE Framework)",
       "roleFamily": "Medical Affairs & HEOR",
-      "demandDelta2035Pct": 94,
+      "demandDelta2035Pct": 95,
       "direction": "Rising",
       "horizon": "2025–2028",
       "implication": "Commercial teams need analysts who link NICE managed-access conditions directly to ICB-level NHS prescribing data."
@@ -352,7 +352,7 @@
     {
       "skill": "Manual Non-Automated Wet-Lab Synthesis (Non-Targeted)",
       "roleFamily": "Med Chem & DMPK",
-      "demandDelta2035Pct": -18,
+      "demandDelta2035Pct": -17,
       "direction": "Shifting",
       "horizon": "2028–2035",
       "implication": "Routine bench execution consolidates into automated CROs; human value concentrates in route design and complex modalities."
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 33% pay transparency",
-      "summary": "Live snapshot tracks 405 active UK vacancies (18% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 400 active UK vacancies (18% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,12 +385,12 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 405,
-      "medianDisclosedGbp": 44038,
-      "aiSharePct": 14.3,
+      "totalVacancies": 400,
+      "medianDisclosedGbp": 44039,
+      "aiSharePct": 14.5,
       "cgtSharePct": 2.5,
-      "regSharePct": 10.6,
-      "wetLabSharePct": 30.1,
+      "regSharePct": 10.8,
+      "wetLabSharePct": 30.5,
       "onsAweYoYPct": 3.6
     }
   ]
