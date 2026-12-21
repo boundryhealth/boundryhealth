@@ -2339,7 +2339,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               API Usage &amp; Quota Limits to Watch ({apiUsage.length} Providers)
             </span>
             <span className="font-mono text-[11px] text-[#78756E]">
-              Month: {new Date().toISOString().slice(0, 7)}
+              Latest run · {new Date().toISOString().slice(0, 7)}
             </span>
           </summary>
           <div className="border-t border-[#E5E3DC] overflow-x-auto">
@@ -2347,8 +2347,8 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               <thead>
                 <tr className="bg-[#F3F2EE] border-b border-[#E5E3DC] text-[#57544D]">
                   <th className="py-2 px-4">Provider</th>
-                  <th className="py-2 px-3 text-right">Month</th>
-                  <th className="py-2 px-3 text-right">Total</th>
+                  <th className="py-2 px-3 text-right" title="Calls made during the latest build run (ephemeral in GitHub Actions; 0 means cached)">Last Run</th>
+                  <th className="py-2 px-3 text-right" title="Cumulative calls in local cache (resets each CI build)">Cache Total</th>
                   <th className="py-2 px-3">Limit</th>
                   <th className="py-2 px-3">Guardrail</th>
                   <th className="py-2 px-4 text-right">Risk</th>

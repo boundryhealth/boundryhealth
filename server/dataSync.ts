@@ -84,8 +84,8 @@ const PROVIDER_META: {
   {
     key: 'apify',
     provider: 'LinkedIn Jobs UK (Apify)',
-    quotaLimit: '$5/mo free credit ($0.0015/job)',
-    guardNote: '6 UK queries × 5 bio/pharma industries (max 80 items / $0.12 cap, CI-only) every 72h',
+    quotaLimit: '$5/mo free credit (~$0.001–$0.0015/job)',
+    guardNote: '8 UK life-science queries (incl. grad/placement, max 160 items / $0.25 cap, CI-only) every 48h',
     riskLevel: 'watch',
   },
   {
@@ -215,9 +215,29 @@ const HTML_NAMED_ENTITIES: Record<string, string> = {
   hellip: '…',
 };
 
+function repairMojibake(text: string): string {
+  return text
+    .replace(/â\u0080\u0093|â€“/g, '–')
+    .replace(/â\u0080\u0094|â€”/g, '—')
+    .replace(/â\u0080\u0098|â€˜/g, '‘')
+    .replace(/â\u0080\u0099|â€™/g, '’')
+    .replace(/â\u0080\u009c|â€œ/g, '“')
+    .replace(/â\u0080\u009d|â€\u009d/g, '”')
+    .replace(/â\u0080¢|â€¢/g, '•')
+    .replace(/â\u0096[\u0080-\u009f]?|â–[\u0080-\u009f]?/g, '·')
+    .replace(/Â£/g, '£')
+    .replace(/Â·/g, '·')
+    .replace(/Â\s/g, ' ')
+    .replace(/\sâ\s/g, ' – ')
+    .replace(/Ã©/g, 'é')
+    .replace(/Ã¶/g, 'ö')
+    .replace(/Ã¼/g, 'ü')
+    .replace(/\uFFFD/g, '');
+}
+
 export function decodeHtmlEntities(input?: string | null): string {
   if (!input) return '';
-  return input
+  const decoded = input
     .replace(/&([a-z]+);/gi, (m, name: string) => HTML_NAMED_ENTITIES[name.toLowerCase()] ?? m)
     .replace(/&#(\d+);/g, (_m, dec: string) => {
       const code = Number(dec);
@@ -226,9 +246,8 @@ export function decodeHtmlEntities(input?: string | null): string {
     .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => {
       const code = parseInt(hex, 16);
       return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : '';
-    })
-    .replace(/\s+/g, ' ')
-    .trim();
+    });
+  return repairMojibake(decoded).replace(/\s+/g, ' ').trim();
 }
 
 const UK_PLACE_COORDS: Record<string, [number, number]> = {
@@ -434,7 +453,7 @@ export function isUkLocation(locationText: string): boolean {
 
   // Explicitly reject non-UK locations such as "Cambridge, MA" or "London, ON"
   if (
-    /,\s*(ma|ca|ny|nj|pa|tx|wa|il|nc|on|qc|bc)\b|\b(massachusetts|usa|u\.s\.a\.|united states|california|new york|boston|san francisco|san diego|seattle|austin|ontario|canada|germany|munich|berlin|frankfurt|france|paris|switzerland|zurich|basel|geneva|ireland|dublin|netherlands|amsterdam|belgium|spain|italy|australia|singapore|india|us remote|remote - us)\b/i.test(
+    /,\s*(ma|ca|ny|nj|pa|tx|wa|il|nc|ga|fl|va|md|co|oh|mi|mn|ct|or|ut|az|tn|mo|in|wi|on|qc|bc|ab)\b|\b(massachusetts|usa|u\.s\.a\.|united states|california|new york|boston|san francisco|south san francisco|san diego|seattle|austin|chicago|philadelphia|raleigh|durham,\s*nc|ontario|canada|germany|munich|berlin|frankfurt|france|paris|switzerland|zurich|basel|geneva|ireland|dublin|netherlands|amsterdam|belgium|spain|italy|australia|singapore|india|us remote|remote - us|us & canada)\b/i.test(
       l
     )
   ) {
@@ -444,6 +463,52 @@ export function isUkLocation(locationText: string): boolean {
   return /(united kingdom|\buk\b|great britain|england|scotland|wales|northern ireland|london|cambridge|cambridgeshire|babraham|granta park|chesterford|royston|oxford|oxfordshire|milton park|didcot|abingdon|harwell|stevenage|hertfordshire|welwyn|hatfield|manchester|alderley|macclesfield|cheshire|chester|edinburgh|roslin|midlothian|dundee|glasgow|aberdeen|birmingham|nottingham|bristol|bath|leeds|bradford|sheffield|york|cardiff|belfast|craigavon|reading|slough|bracknell|maidenhead|guildford|liverpool|southampton|cornwall|truro|plymouth|exeter|norwich|newcastle|durham|hartlepool|wolverhampton|flintshire)/i.test(
     l
   );
+}
+
+export function isExplicitlyNonUkJob(
+  title: string,
+  employer: string,
+  locationText: string,
+  desc = '',
+  salaryMaxGbp: number | null = null
+): boolean {
+  const titleLoc = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(locationText)}`.toLowerCase();
+  const full = `${titleLoc} ${decodeHtmlEntities(employer)} ${decodeHtmlEntities(desc)}`.toLowerCase();
+  const hasStrongUkMarker =
+    /\b(united kingdom|uk|england|scotland|wales|northern ireland|london,\s*uk|cambridge,\s*uk|oxford,\s*uk|£|gbp)\b/i.test(
+      full
+    );
+
+  // Explicit US/foreign state/city codes in title or location
+  if (
+    /,\s*(ma|ca|ny|nj|pa|tx|wa|il|nc|ga|fl|va|md|co|oh|mi|mn|ct|or|ut|az|on|qc|bc)\b|\b(massachusetts|boston|san francisco|south san francisco|san diego|usa|u\.s\.a\.|united states|remote - us|us remote|ontario|zurich|basel|munich|dublin)\b/i.test(
+      titleLoc
+    )
+  ) {
+    return true;
+  }
+
+  // Flagship Pioneering venture roles from Jooble UK are Cambridge, MA USD listings unless explicitly marked UK
+  if (/flagship pioneering/i.test(employer) && !/\b(united kingdom|uk|england|london|oxford|£|gbp)\b/i.test(full)) {
+    return true;
+  }
+
+  // Schrödinger USD bands frequently bleed into Jooble UK Cambridge searches
+  if (
+    /schr[oö]dinger/i.test(employer) &&
+    typeof salaryMaxGbp === 'number' &&
+    salaryMaxGbp >= 100000 &&
+    !hasStrongUkMarker
+  ) {
+    return true;
+  }
+
+  // Explicit USD/EUR salary text without GBP marker
+  if (/(\$\s?\d{2,3}[,\d]*|\busd\b|\beur\b|€\s?\d)/i.test(desc) && !/(£|\bgbp\b)/i.test(desc)) {
+    return true;
+  }
+
+  return false;
 }
 
 function sanitizeHttpUrl(raw?: string): string | undefined {
@@ -472,7 +537,7 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
     return false;
   }
   if (
-    /(clinical negligence|solicitor|paralegal|legal counsel|corporate transactions|finance graduate|finance business partner|finance service centre|accountant|van driver|delivery driver|hgv|pipe fitter|welder|servicenow|media strategy|job evaluation|reward specialist|expert witness|talent attraction|recruitment consultant|business manager - life sciences recruitment|construction|geophysic|seismic|cryosphere|glaciolog|oceanograph|climate model|water quality|civil engineer|structural engineer|embodied ai|large geometry|semiconductor|autonomous driving|autonomous vehicle|quantum computing|robotics hardware|aerospace|telecommunications|oil and gas|petroleum|mining|environmental scientist|ecologist)/i.test(
+    /(clinical negligence|solicitor|paralegal|legal counsel|corporate transactions|finance graduate|finance business partner|finance service centre|financial services compliance|accountant|van driver|delivery driver|hgv|pipe fitter|welder|servicenow|media strategy|job evaluation|reward specialist|expert witness|talent attraction|recruitment consultant|internal recruiter|business manager - life sciences recruitment|sales development representative|\bsdr\b|commercial graduate|electric car|pareto|ai security institute|construction|geophysic|seismic|cryosphere|glaciolog|oceanograph|climate model|water quality|civil engineer|structural engineer|embodied ai|large geometry|semiconductor|autonomous driving|autonomous vehicle|quantum computing|robotics hardware|aerospace|telecommunications|oil and gas|petroleum|mining|environmental scientist|ecologist)/i.test(
       full
     )
   ) {
@@ -488,19 +553,20 @@ export function isLifeScienceInScope(title: string, employer: string, desc: stri
   }
 
   // Strong positive UK life science / R&D / biotech / pharma / medtech / diagnostics signal
+  // Word boundaries prevent false positives like "scheme" matching "chem" or "label" matching "lab"
   const hasExplicitLifeScienceSignal =
-    /(biotech|bioinformatic|computational biolog|pharma|medicinal|med chem|dmpk|toxicolog|pharmacology|assay|genomic|cell therapy|gene therapy|viral vector|bioprocess|biomanufactur|regulatory affairs|qualified person|pharmacovigilance|heor|market access|medical science liaison|clinical trial|clinical research|clinical data|biostatistic|biomedical scientist|diagnostic|ivd|medtech|laboratory|lab technician|molecular biology|cell biology|immunology|autoimmune|oncology|formulation|drug discovery|drug design|antibody|peptide|pathology|histology|microbiology|genetic counsellor|protein|toxicologist|life science|bioscience|biochemistry|analytical chemistry|synthetic chemistry|neuroscien|proteomic|metabolomic|crispr|single[- ]cell|(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).*(?:scien|lab|pharma|bio|chem|genom|clinic|medtech)|(?:scien|lab|pharma|bio|chem|genom|clinic|medtech|chemist|biologist|biochemist|pharmacist).*(?:industrial placement|year in industry|\bgraduate\b|\btrainee\b|\bintern\b|\binternship\b))/i.test(
+    /(\bbiotech|\bbioinformatic|computational biolog|\bpharma|\bmedicinal|\bmed chem|\bdmpk\b|\btoxicolog|\bpharmacology|\bassay|\bgenomic|cell therapy|gene therapy|viral vector|\bbioprocess|\bbiomanufactur|regulatory affairs|qualified person|pharmacovigilance|\bheor\b|market access|medical science liaison|medical advisor|final signatory|clinical trial|clinical research|clinical data|\bbiostatistic|biomedical scientist|\bdiagnostic|\bivd\b|\bmedtech|\blaboratory\b|\blab technician|molecular biology|cell biology|\bimmunology|autoimmune|\boncology|\bformulation|drug discovery|drug design|\bantibody|\bpeptide|\bpathology|\bhistology|\bmicrobiology|genetic counsellor|\bprotein\b|\btoxicologist|life[- ]?science|\bbioscience|\bbiochemistry|analytical chemistry|synthetic chemistry|\bneuroscien|\bproteomic|\bmetabolomic|\bcrispr\b|single[- ]cell|(?:industrial placement|year in industry|\bgraduate\b|\bgrad\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b).{0,45}\b(?:scien\w*|lab|labs|laboratory|pharma\w*|biotech\w*|biolog\w*|biochem\w*|chem|chemist\w*|chemistry|genom\w*|clinical|medtech)\b|\b(?:scien\w*|lab|labs|laboratory|pharma\w*|biotech\w*|biolog\w*|biochem\w*|chem|chemist\w*|chemistry|genom\w*|clinical|medtech)\b.{0,45}(?:industrial placement|year in industry|\bgraduate\b|\bgrad\b|\btrainee\b|\bstp\b|\bintern\b|\binternship\b))/i.test(
       full
     );
   if (hasExplicitLifeScienceSignal) return true;
 
   // Generic academic/research roles require a supporting bio/pharma/clinical/chemistry context
   const hasGenericResearchRole =
-    /(ml research|research scientist|research assistant|research engineer|research fellow|phd|studentship|postdoc)/i.test(
+    /(ml research|research scientist|research assistant|research engineer|research fellow|\bphd\b|studentship|postdoc)/i.test(
       full
     );
   const hasLifeScienceContext =
-    /(biolog|bio|pharma|chem|genom|clinic|medtech|diagnost|therapeut|drug|disease|cancer|immun|cell|gene|assay|nhs|health|hospital|lab|life|wet[- ]lab|bioprocess|regulatory|toxicolog|microbiolog|pathology|neuroscien|isomorphic|owkin|latent|basecamp|healx)/i.test(
+    /(\bbiolog|\bbio\b|\bpharma|\bchem|\bgenom|\bclinic|\bmedtech|\bdiagnost|\btherapeut|\bdrug|\bdisease|\bcancer|\bimmun|\bcell\b|\bgene\b|\bassay|\bnhs\b|\bhealth|\bhospital|\blab\b|\blabs\b|life science|wet[- ]lab|\bbioprocess|regulatory|\btoxicolog|\bmicrobiolog|\bpathology|\bneuroscien|isomorphic|owkin|latent|basecamp|healx)/i.test(
       full
     );
   return hasGenericResearchRole && hasLifeScienceContext;
@@ -530,7 +596,7 @@ export function classifyRoleFamily(title: string, desc: string): RoleFamily {
     return 'Regulatory & QA';
   }
   if (
-    /(heor|market access|medical science liaison|\bmsl\b|pharmacovigilance|medical affairs|safety data|medical writer|corporate development|life science.*accounts)/i.test(
+    /(heor|market access|medical science liaison|\bmsl\b|pharmacovigilance|medical affairs|medical advisor|final signatory|medical governance|medical director|safety data|medical writer|corporate development|life science.*accounts)/i.test(
       txt
     )
   ) {
@@ -616,7 +682,15 @@ function normalizeAnnualSalaryRange(
 
 function parseSalaryRangeGbp(salaryText?: string): { min: number | null; max: number | null } {
   if (!salaryText) return { min: null, max: null };
-  const expanded = salaryText
+  const clean = decodeHtmlEntities(salaryText);
+  // Reject non-GBP currencies and non-annual pay rates (hourly/daily/weekly/monthly)
+  if (/(\$|€|\busd\b|\beur\b|\bcad\b|\bchf\b|\baud\b)/i.test(clean) && !/(£|\bgbp\b)/i.test(clean)) {
+    return { min: null, max: null };
+  }
+  if (/(per\s+(hour|hr|day|week|month)|\/\s*(hr|hour|day|wk|week|mo|month)|\bp\/h\b|\bp\/d\b)/i.test(clean)) {
+    return { min: null, max: null };
+  }
+  const expanded = clean
     .replace(/,/g, '')
     .replace(/(\d+(?:\.\d+)?)\s*k\b/gi, (_m, num: string) => String(Math.round(Number(num) * 1000)));
   const matches = [...expanded.matchAll(/(\d{2,6})/g)].map((m) => Number(m[1]));
@@ -869,9 +943,28 @@ function loadPreviousFeedJobs(sourceLabel: string, maxAgeHours = 48): {
         ? parsed.vacancies
             .filter((v) => v.postedSource === sourceLabel)
             .map((v) => {
-              const norm = normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
-              return { ...v, salaryMinGbp: norm.min, salaryMaxGbp: norm.max };
+              const title = decodeHtmlEntities(v.title);
+              const employer = decodeHtmlEntities(v.employer);
+              const summary = decodeHtmlEntities(v.summary);
+              const isGrantFunding = /\bfounder in residence\b/i.test(title);
+              const norm = isGrantFunding
+                ? { min: null, max: null }
+                : normalizeAnnualSalaryRange(v.salaryMinGbp, v.salaryMaxGbp);
+              return {
+                ...v,
+                title,
+                employer,
+                summary,
+                roleFamily: classifyRoleFamily(title, summary),
+                salaryMinGbp: norm.min,
+                salaryMaxGbp: norm.max,
+              };
             })
+            .filter(
+              (v) =>
+                isLifeScienceInScope(v.title, v.employer, v.summary) &&
+                !isExplicitlyNonUkJob(v.title, v.employer, v.clusterName, v.summary, v.salaryMaxGbp)
+            )
         : [];
       if (jobs.length > 0 && Number.isFinite(ageMs) && ageMs <= maxAgeHours * 60 * 60 * 1000) {
         return { lastSyncedAt: syncIso, jobs };
@@ -1003,13 +1096,20 @@ async function fetchJoobleUkJobs(): Promise<{ feed: LiveFeedStatus; callsMade: n
         const snippet = decodeHtmlEntities((item.snippet || '').replace(/<[^>]+>/g, '')).slice(0, 220);
         const loc = decodeHtmlEntities(item.location ?? '');
         if (!isLifeScienceInScope(cleanTitle, employer, snippet)) continue;
+        if (loc && !isUkLocation(loc)) continue;
+        if (!loc && !isUkLocation(`${cleanTitle} ${snippet}`)) continue;
+
+        const isGrantFunding = /\bfounder in residence\b/i.test(cleanTitle);
+        const salary = isGrantFunding
+          ? { min: null, max: null }
+          : parseSalaryRangeGbp(decodeHtmlEntities(item.salary));
+        if (isExplicitlyNonUkJob(cleanTitle, employer, loc, snippet, salary.max)) continue;
 
         const id = `JBL-${item.id ?? Buffer.from(cleanTitle + employer).toString('base64').slice(0, 10)}`;
         if (seen.has(id)) continue;
         seen.add(id);
 
         const cluster = mapLocationToCluster(loc, undefined, undefined, `${cleanTitle} ${snippet}`);
-        const salary = parseSalaryRangeGbp(decodeHtmlEntities(item.salary));
         const updatedMs = Date.parse(item.updated || nowIso);
         const daysOpen = Math.max(1, Math.round((Date.now() - updatedMs) / (1000 * 60 * 60 * 24)));
 
@@ -1607,7 +1707,7 @@ async function fetchApifyLinkedInJobs(
         status: 'needs_key',
         lastSyncedAt: nowIso,
         recordsFetched: 0,
-        note: 'Set APIFY_API_TOKEN in Secrets (runs bebity/linkedin-jobs-scraper every 72h, max 60 items / $0.12).',
+        note: 'Set APIFY_API_TOKEN in Secrets (runs bebity/linkedin-jobs-scraper every 48h, max 160 items / $0.25).',
       },
       callsMade: 0,
       jobs: [],
@@ -1630,25 +1730,37 @@ async function fetchApifyLinkedInJobs(
         recordsFetched: cachedFallback.jobs.length,
         note:
           cachedFallback.jobs.length > 0
-            ? `Reusing ${cachedFallback.jobs.length} LinkedIn UK jobs (live Apify runs in GitHub Actions every 72h).`
-            : 'Skipped in dev preview to protect Apify $5/mo credit (runs automatically in GitHub Actions every 72h).',
+            ? `Reusing ${cachedFallback.jobs.length} LinkedIn UK jobs (live Apify runs in GitHub Actions every 48h).`
+            : 'Skipped in dev preview to protect Apify $5/mo credit (runs automatically in GitHub Actions every 48h).',
       },
       callsMade: 0,
       jobs: cachedFallback.jobs,
     };
   }
 
-  // Respect Apify $5/mo free credit: reuse cached jobs OR enforce 72h attempt cooldown even if prior run timed out
+  // Maximise $5/mo free credit safely: 48h cooldown (~15 runs/mo × $0.25 max = $3.75/mo ceiling, leaving $1.25 headroom)
   if (!force) {
     const prev = getCachedSnapshot();
     const prevFeed = prev.feeds.find((f) => f.source.toLowerCase().includes('apify'));
-    const prevJobs = prev.vacancies.filter((v) => v.postedSource === 'LinkedIn UK');
+    const prevJobs = prev.vacancies
+      .filter((v) => v.postedSource === 'LinkedIn UK')
+      .map((v) => {
+        const title = decodeHtmlEntities(v.title);
+        const employer = decodeHtmlEntities(v.employer);
+        const summary = decodeHtmlEntities(v.summary);
+        return { ...v, title, employer, summary, roleFamily: classifyRoleFamily(title, summary) };
+      })
+      .filter(
+        (v) =>
+          isLifeScienceInScope(v.title, v.employer, v.summary) &&
+          !isExplicitlyNonUkJob(v.title, v.employer, v.clusterName, v.summary, v.salaryMaxGbp)
+      );
     const prevFeedMs = prevFeed ? Date.parse(prevFeed.lastSyncedAt) : NaN;
     const lastAttemptMs = Math.max(
       getLastProviderAttemptMs('apify'),
       Number.isFinite(prevFeedMs) && prevJobs.length > 0 ? prevFeedMs : 0
     );
-    if (lastAttemptMs > 0 && Date.now() - lastAttemptMs < 72 * 60 * 60 * 1000) {
+    if (lastAttemptMs > 0 && Date.now() - lastAttemptMs < 48 * 60 * 60 * 1000) {
       return {
         feed: {
           source: 'LinkedIn Jobs UK (Apify)',
@@ -1657,8 +1769,8 @@ async function fetchApifyLinkedInJobs(
           recordsFetched: prevJobs.length,
           note:
             prevJobs.length > 0
-              ? `Reusing ${prevJobs.length} LinkedIn UK jobs (72h cooldown to stay inside Apify $5/mo credit).`
-              : '72h cooldown active after recent Apify run attempt.',
+              ? `Reusing ${prevJobs.length} LinkedIn UK jobs (48h cooldown to maximise Apify $5/mo credit safely).`
+              : '48h cooldown active after recent Apify run attempt.',
         },
         callsMade: 0,
         jobs: prevJobs,
@@ -1669,15 +1781,17 @@ async function fetchApifyLinkedInJobs(
   // Record attempt timestamp immediately before invoking Apify so retries/restarts never double-bill
   recordProviderAttempt('apify');
 
-  // Lock LinkedIn search to UK life-science/biotech/pharma/CRO/diagnostic industries so every paid item counts
-  const lifeScienceIndustryIds = ['12', '15', '2069', '17', '70'];
+  // Targeted UK life-science titles (including graduate scientist & industrial placement science)
+  // so every paid item in the 160-item / $0.25 cap counts instead of generic sales grad schemes
   const queries = [
-    'scientist',
-    'clinical',
-    'regulatory',
+    'biotech scientist',
+    'clinical research',
+    'regulatory affairs',
     'medical affairs',
-    'graduate',
-    'placement',
+    'bioinformatics',
+    'biomedical scientist',
+    'graduate scientist',
+    'industrial placement science',
   ];
 
   const jobs: JobVacancy[] = [];
@@ -1689,7 +1803,7 @@ async function fetchApifyLinkedInJobs(
   try {
     // Use /runs?waitForFinish=160 so even a partial run returns defaultDatasetId instead of discarding scraped jobs
     const runUrl =
-      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=80&maxTotalChargeUsd=0.12';
+      'https://api.apify.com/v2/acts/bebity~linkedin-jobs-scraper/runs?timeout=180&waitForFinish=160&maxItems=160&maxTotalChargeUsd=0.25';
     callsMade += 1;
     const runRes = await fetchWithTimeout(
       runUrl,
@@ -1703,9 +1817,8 @@ async function fetchApifyLinkedInJobs(
         body: JSON.stringify({
           titles: queries,
           locations: ['United Kingdom'],
-          industry: lifeScienceIndustryIds,
           publishedAt: 'r2592000',
-          rows: 15,
+          rows: 25,
           companyProfile: false,
           enrichCompany: false,
         }),
@@ -1722,7 +1835,7 @@ async function fetchApifyLinkedInJobs(
 
       if (datasetId) {
         const itemsRes = await fetchWithTimeout(
-          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=80`,
+          `https://api.apify.com/v2/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=160`,
           {
             headers: {
               Authorization: `Bearer ${apifyToken}`,
@@ -1778,7 +1891,7 @@ async function fetchApifyLinkedInJobs(
       recordsFetched: jobs.length,
       note:
         jobs.length > 0
-          ? `Merged ${jobs.length} live UK life science & early-career roles from LinkedIn via Apify (72h cooldown).`
+          ? `Merged ${jobs.length} live UK life science & early-career roles from LinkedIn via Apify (48h cooldown, $0.25 cap).`
           : lastHttpStatus
           ? `Apify returned HTTP ${lastHttpStatus}; verify APIFY_API_TOKEN and monthly free credit.`
           : 'APIFY_API_TOKEN configured; awaiting reachable Apify dataset response.',
@@ -2085,7 +2198,32 @@ export async function runLiveSync(force = false): Promise<SyncedMarketSnapshot> 
       ...googleJobsResult.jobs,
     ];
 
-    const dedupedLiveJobs = deduplicateVacancies(rawLiveJobs);
+    const cleanedLiveJobs = rawLiveJobs
+      .map((j) => {
+        const title = decodeHtmlEntities(j.title);
+        const employer = decodeHtmlEntities(j.employer);
+        const summary = decodeHtmlEntities(j.summary);
+        const isGrantFunding = /\bfounder in residence\b/i.test(title);
+        const salary = isGrantFunding
+          ? { min: null, max: null }
+          : normalizeAnnualSalaryRange(j.salaryMinGbp, j.salaryMaxGbp);
+        return {
+          ...j,
+          title,
+          employer,
+          summary,
+          roleFamily: classifyRoleFamily(title, summary),
+          salaryMinGbp: salary.min,
+          salaryMaxGbp: salary.max,
+        };
+      })
+      .filter(
+        (j) =>
+          isLifeScienceInScope(j.title, j.employer, j.summary) &&
+          !isExplicitlyNonUkJob(j.title, j.employer, j.clusterName, j.summary, j.salaryMaxGbp)
+      );
+
+    const dedupedLiveJobs = deduplicateVacancies(cleanedLiveJobs);
 
     // Preserve previous valid cached snapshot if live feeds fail (< 25 live jobs) so the real date stays intact
     if (dedupedLiveJobs.length < 25) {

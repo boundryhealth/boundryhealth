@@ -343,7 +343,19 @@ export async function runDailyHistoryRollup(
       dayMap.set(d.date, d);
     }
   }
-  dayMap.set(snapshotDate, dayPoint);
+  const existingDay = dayMap.get(snapshotDate);
+  const recentTotals = [...dayMap.values()]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-5)
+    .map((d) => d.totalRoles);
+  const baselineMax = recentTotals.length > 0 ? Math.max(...recentTotals) : 0;
+  const isCollapsedSnapshot =
+    dayPoint.totalRoles < 50 ||
+    (baselineMax >= 150 && dayPoint.totalRoles < Math.floor(baselineMax * 0.4));
+
+  if (!isCollapsedSnapshot || !existingDay || existingDay.totalRoles < dayPoint.totalRoles) {
+    dayMap.set(snapshotDate, dayPoint);
+  }
 
   // Keep rolling 365 days ordered chronologically
   const days = [...dayMap.values()]

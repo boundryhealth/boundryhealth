@@ -201,6 +201,28 @@ Deno.serve(async (req: Request) => {
   const supabase = createClient(supabaseUrl, serviceKey);
   const nowIso = new Date().toISOString();
 
+  const incomingTotalRoles = rollups.reduce((sum, r) => sum + (Math.max(0, Math.round(r.openRoles)) || 0), 0);
+  const { data: existingRollupRows } = await supabase
+    .from('market_daily_rollups')
+    .select('open_roles')
+    .eq('snapshot_date', snapshotDate);
+  const existingDayTotal = Array.isArray(existingRollupRows)
+    ? existingRollupRows.reduce((sum, r) => sum + (Number(r.open_roles) || 0), 0)
+    : 0;
+  const isCollapsed =
+    incomingTotalRoles < 50 || (existingDayTotal >= 150 && incomingTotalRoles < Math.floor(existingDayTotal * 0.4));
+
+  if (isCollapsed) {
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        skipped: true,
+        reason: `Rejected collapsed snapshot (${incomingTotalRoles} roles vs existing ${existingDayTotal} for ${snapshotDate}).`,
+      }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
   // 1. Replace / upsert today's rollup rows
   if (rollups.length > 0) {
     const rollupRows = rollups.map((r) => ({
