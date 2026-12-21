@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:05:43.632Z",
+  "generatedAt": "2026-12-21T14:59:19.711Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,8 +21,8 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 413,
-    "liveDisclosedPayCount": 107
+    "liveVacancyCount": 414,
+    "liveDisclosedPayCount": 108
   },
   "hiringTrendSeries": [
     {
@@ -171,7 +171,7 @@
       "totalIndex": 120,
       "biotechAiSharePct": 17,
       "gradSharePct": 17,
-      "note": "Live monthly calibration (413 active UK roles): 17% AI/Bioinformatics, 17% Junior/Graduate."
+      "note": "Live monthly calibration (414 active UK roles): 17% AI/Bioinformatics, 17% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -227,21 +227,21 @@
     },
     {
       "roleFamily": "MedTech & Diagnostics",
-      "gtP25": 43000,
-      "gtMedian": 56100,
-      "gtP75": 70600,
+      "gtP25": 43300,
+      "gtMedian": 54900,
+      "gtP75": 70100,
       "regP25": 38600,
       "regMedian": 46300,
-      "regP75": 55000,
+      "regP75": 56500,
       "yoyChangePct": 5.3
     },
     {
       "roleFamily": "Med Chem & DMPK",
       "gtP25": 36400,
-      "gtMedian": 47700,
+      "gtMedian": 48400,
       "gtP75": 94200,
-      "regP25": 31000,
-      "regMedian": 37500,
+      "regP25": 30800,
+      "regMedian": 37300,
       "regP75": 47500,
       "yoyChangePct": 2.5
     }
@@ -279,11 +279,11 @@
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 20.3,
-      "cagr2025_2035Pct": 10.9,
+      "ukSharePct": 20.4,
+      "cagr2025_2035Pct": 11,
       "meanDaysToFill": 29,
-      "juniorSharePct": 8.6,
-      "salaryTransparencyPct": 36,
+      "juniorSharePct": 8.5,
+      "salaryTransparencyPct": 37,
       "capitalMomentum": "Accelerating",
       "driverNote": "NHS Genomic Medicine Service expansion & MHRA AI Airlock driving IVDR/SaMD and bioinformatics demand."
     },
@@ -291,7 +291,7 @@
       "subSector": "CRO / CDMO Contract Services",
       "ukSharePct": 15.6,
       "cagr2025_2035Pct": 6.6,
-      "meanDaysToFill": 29,
+      "meanDaysToFill": 30,
       "juniorSharePct": 26.2,
       "salaryTransparencyPct": 33,
       "capitalMomentum": "Steady",
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 33% pay transparency",
-      "summary": "Live snapshot tracks 413 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 414 active UK vacancies (17% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,12 +385,12 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 413,
+      "totalVacancies": 414,
       "medianDisclosedGbp": 44038,
       "aiSharePct": 17.4,
       "cgtSharePct": 3.4,
       "regSharePct": 9.2,
-      "wetLabSharePct": 31,
+      "wetLabSharePct": 30.9,
       "onsAweYoYPct": 3.6
     }
   ]
