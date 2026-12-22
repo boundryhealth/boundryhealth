@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T00:16:49.710Z",
+  "generatedAt": "2026-12-22T06:05:33.073Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -230,9 +230,9 @@
       "gtP25": 45300,
       "gtMedian": 57400,
       "gtP75": 72700,
-      "regP25": 37200,
-      "regMedian": 45200,
-      "regP75": 56500,
+      "regP25": 36900,
+      "regMedian": 45000,
+      "regP75": 57200,
       "yoyChangePct": 5.3
     },
     {
@@ -240,9 +240,9 @@
       "gtP25": 38700,
       "gtMedian": 50300,
       "gtP75": 64200,
-      "regP25": 32300,
-      "regMedian": 41800,
-      "regP75": 53900,
+      "regP25": 32200,
+      "regMedian": 41700,
+      "regP75": 53600,
       "yoyChangePct": 2.5
     }
   ],
@@ -279,10 +279,10 @@
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 19.8,
-      "cagr2025_2035Pct": 10.9,
-      "meanDaysToFill": 26,
-      "juniorSharePct": 9.4,
+      "ukSharePct": 19.7,
+      "cagr2025_2035Pct": 10.8,
+      "meanDaysToFill": 27,
+      "juniorSharePct": 9.5,
       "salaryTransparencyPct": 34,
       "capitalMomentum": "Accelerating",
       "driverNote": "NHS Genomic Medicine Service expansion & MHRA AI Airlock driving IVDR/SaMD and bioinformatics demand."
@@ -299,11 +299,11 @@
     },
     {
       "subSector": "Traditional Small-Molecule Wet Lab",
-      "ukSharePct": 15.3,
+      "ukSharePct": 15.4,
       "cagr2025_2035Pct": 2.8,
       "meanDaysToFill": 22,
-      "juniorSharePct": 22.3,
-      "salaryTransparencyPct": 31,
+      "juniorSharePct": 22.1,
+      "salaryTransparencyPct": 32,
       "capitalMomentum": "Consolidating",
       "driverNote": "Routine synthesis shifting toward automated CRO hubs while senior targeted-degrader/PROTAC chemists stay scarce."
     }
@@ -352,7 +352,7 @@
     {
       "skill": "Manual Non-Automated Wet-Lab Synthesis (Non-Targeted)",
       "roleFamily": "Med Chem & DMPK",
-      "demandDelta2035Pct": -18,
+      "demandDelta2035Pct": -17,
       "direction": "Shifting",
       "horizon": "2028–2035",
       "implication": "Routine bench execution consolidates into automated CROs; human value concentrates in route design and complex modalities."
@@ -386,11 +386,11 @@
     {
       "month": "2026-12",
       "totalVacancies": 382,
-      "medianDisclosedGbp": 44019,
+      "medianDisclosedGbp": 43919,
       "aiSharePct": 16.8,
       "cgtSharePct": 2.6,
       "regSharePct": 13.9,
-      "wetLabSharePct": 30.1,
+      "wetLabSharePct": 30.4,
       "onsAweYoYPct": 3.6
     }
   ]
