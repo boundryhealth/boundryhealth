@@ -204,6 +204,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [intelligencePosts, setIntelligencePosts] = useState<IntelligencePost[]>([]);
   const [intelTitle, setIntelTitle] = useState('');
   const [intelDate, setIntelDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [intelTime, setIntelTime] = useState(() => `${new Date().toISOString().slice(11, 13)}:00`);
   const [intelSummary, setIntelSummary] = useState('');
   const [intelBody, setIntelBody] = useState('');
   const [intelImagePreview, setIntelImagePreview] = useState<string | null>(null);
@@ -216,6 +217,7 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingDateId, setEditingDateId] = useState<string | null>(null);
   const [editingDateVal, setEditingDateVal] = useState<string>('');
+  const [editingTimeVal, setEditingTimeVal] = useState<string>('07:00');
   const [savingDateId, setSavingDateId] = useState<string | null>(null);
   const [confirmDeleteSubEmail, setConfirmDeleteSubEmail] = useState<string | null>(null);
   const [deletingSubEmail, setDeletingSubEmail] = useState<string | null>(null);
@@ -629,11 +631,12 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
 
     setIntelSubmitting(true);
     try {
+      const scheduledIso = intelDate ? buildIntelIso(intelDate, intelTime) : undefined;
       const result = await publishOwnerIntelligencePost(backendMode, ownerToken, {
         title,
         summary: intelSummary.trim() || null,
         body,
-        publishedAt: intelDate || undefined,
+        publishedAt: scheduledIso,
         imageDataBase64: intelImagePreview,
         imageMimeType: intelImageMime,
         imageFilename: intelImageName,
@@ -651,25 +654,57 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       setIntelImageName(null);
       setIntelNotice(
         Date.parse(result.post.publishedAt) > Date.now()
-          ? `Scheduled "${result.post.title}" to go live on ${result.post.publishedAt.slice(0, 10)} at 07:00 GMT.`
-          : `Published "${result.post.title}" to /intelligence.`
+          ? `Scheduled "${result.post.title}" to go live on ${result.post.publishedAt.slice(0, 10)} at ${extractIntelUtcTime(result.post.publishedAt)} GMT.`
+          : `Published "${result.post.title}" to /intelligence (${result.post.publishedAt.slice(0, 10)} · ${extractIntelUtcTime(result.post.publishedAt)} GMT).`
       );
     } finally {
       setIntelSubmitting(false);
     }
   };
 
+  const intelHourOptions = Array.from(
+    { length: 24 },
+    (_, hour) => `${String(hour).padStart(2, '0')}:00`
+  );
+
+  const buildIntelIso = (dateStr: string, timeStr: string): string => {
+    const hourMatch = /^(\d{2})/.exec(timeStr);
+    const hour = hourMatch ? hourMatch[1] : '07';
+    return `${dateStr}T${hour}:00:00.000Z`;
+  };
+
+  const extractIntelUtcTime = (iso: string): string => {
+    const timePart = iso.slice(11, 16);
+    return /^\d{2}:\d{2}$/.test(timePart) ? timePart : '07:00';
+  };
+
+  const extractIntelUtcHour = (iso: string): string => {
+    const hourPart = iso.slice(11, 13);
+    return /^\d{2}$/.test(hourPart) ? `${hourPart}:00` : '07:00';
+  };
+
+  const intelScheduledIso = intelDate ? buildIntelIso(intelDate, intelTime) : '';
+  const intelIsScheduledFuture = Boolean(
+    intelScheduledIso && Date.parse(intelScheduledIso) > Date.now()
+  );
+
   const handleSaveIntelligenceDate = async (postId: string) => {
-    if (!ownerToken || (backendMode !== 'express' && backendMode !== 'supabase') || !editingDateVal) {
+    if (
+      !ownerToken ||
+      (backendMode !== 'express' && backendMode !== 'supabase') ||
+      !editingDateVal ||
+      !editingTimeVal
+    ) {
       return;
     }
     setIntelError(null);
     setIntelNotice(null);
     setSavingDateId(postId);
     try {
-      const result = await updateOwnerIntelligenceDate(backendMode, ownerToken, postId, editingDateVal);
+      const nextIso = buildIntelIso(editingDateVal, editingTimeVal);
+      const result = await updateOwnerIntelligenceDate(backendMode, ownerToken, postId, nextIso);
       if (!result.ok || !result.post) {
-        setIntelError(result.error || 'Could not update publication date.');
+        setIntelError(result.error || 'Could not update publication date & time.');
         return;
       }
       setIntelligencePosts((prev) =>
@@ -680,8 +715,8 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
       setEditingDateId(null);
       setIntelNotice(
         Date.parse(result.post.publishedAt) > Date.now()
-          ? `Moved "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} at 07:00 GMT.`
-          : `Updated "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} (live now).`
+          ? `Moved "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} at ${extractIntelUtcTime(result.post.publishedAt)} GMT.`
+          : `Updated "${result.post.title}" to ${result.post.publishedAt.slice(0, 10)} · ${extractIntelUtcTime(result.post.publishedAt)} GMT (live now).`
       );
     } finally {
       setSavingDateId(null);
@@ -2018,26 +2053,50 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label
-                  htmlFor="intel-date"
-                  className="block text-xs font-medium text-[#1C1B18] mb-1"
-                >
-                  Publication date
-                </label>
-                <input
-                  id="intel-date"
-                  type="date"
-                  value={intelDate}
-                  onChange={(e) => setIntelDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-                />
-                <div className="mt-1 text-[11px] text-[#78756E]">
-                  Future dates go live at 07:00 GMT.
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="intel-date"
+                    className="block text-xs font-medium text-[#1C1B18] mb-1"
+                  >
+                    Publication date (GMT)
+                  </label>
+                  <input
+                    id="intel-date"
+                    type="date"
+                    value={intelDate}
+                    onChange={(e) => setIntelDate(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="intel-time"
+                    className="block text-xs font-medium text-[#1C1B18] mb-1"
+                  >
+                    Publication hour (GMT)
+                  </label>
+                  <select
+                    id="intel-time"
+                    value={intelTime}
+                    onChange={(e) => setIntelTime(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded-md text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                  >
+                    {intelHourOptions.map((hour) => (
+                      <option key={hour} value={hour}>
+                        {hour} GMT
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2 -mt-1.5 text-[11px] text-[#78756E]">
+                  {intelIsScheduledFuture
+                    ? `Scheduled to go live on ${intelDate} at ${intelTime || '07:00'} GMT.`
+                    : 'Goes live immediately when saved.'}
                 </div>
               </div>
-              <div className="sm:col-span-2">
+              <div>
                 <label
                   htmlFor="intel-summary"
                   className="block text-xs font-medium text-[#1C1B18] mb-1"
@@ -2149,8 +2208,8 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
               >
                 {intelSubmitting
                   ? 'Saving...'
-                  : intelDate > new Date().toISOString().slice(0, 10)
-                  ? 'Schedule Post (07:00 GMT)'
+                  : intelIsScheduledFuture
+                  ? `Schedule Post (${intelTime || '07:00'} GMT)`
                   : 'Publish Weekly Post'}
               </button>
             </div>
@@ -2190,11 +2249,13 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                       <div className="min-w-0">
                         <div className="font-medium text-[#1C1B18] truncate">{post.title}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#78756E]">
-                          <span>{post.publishedAt.slice(0, 10)}</span>
+                          <span>
+                            {post.publishedAt.slice(0, 10)} · {extractIntelUtcTime(post.publishedAt)} GMT
+                          </span>
                           {Date.parse(post.publishedAt) > Date.now() && (
                             <>
                               <span>·</span>
-                              <span className="text-[#92400E] font-medium">Scheduled 07:00 GMT</span>
+                              <span className="text-[#92400E] font-medium">Scheduled</span>
                             </>
                           )}
                           <span>·</span>
@@ -2212,13 +2273,25 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                               aria-label={`New publication date for ${post.title}`}
                               className="px-2 py-1 text-[11px] font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
                             />
+                            <select
+                              value={editingTimeVal}
+                              onChange={(e) => setEditingTimeVal(e.target.value)}
+                              aria-label={`New publication hour (GMT) for ${post.title}`}
+                              className="px-2 py-1 text-[11px] font-mono bg-[#FAF9F6] border border-[#D6D3CB] rounded text-[#1C1B18] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                            >
+                              {intelHourOptions.map((hour) => (
+                                <option key={hour} value={hour}>
+                                  {hour} GMT
+                                </option>
+                              ))}
+                            </select>
                             <button
                               type="button"
-                              disabled={savingDateId === post.id || !editingDateVal}
+                              disabled={savingDateId === post.id || !editingDateVal || !editingTimeVal}
                               onClick={() => handleSaveIntelligenceDate(post.id)}
                               className="px-2 py-1 text-[11px] font-medium bg-[#1C1B18] text-white rounded hover:bg-[#3E3C37] disabled:opacity-50 cursor-pointer"
                             >
-                              {savingDateId === post.id ? 'Saving...' : 'Save date'}
+                              {savingDateId === post.id ? 'Saving...' : 'Save'}
                             </button>
                             <button
                               type="button"
@@ -2242,13 +2315,14 @@ export const AnalyticsAndPipelineView: React.FC<AnalyticsAndPipelineViewProps> =
                           } else {
                             setEditingDateId(post.id);
                             setEditingDateVal(post.publishedAt.slice(0, 10));
+                            setEditingTimeVal(extractIntelUtcHour(post.publishedAt));
                           }
                         }}
-                        title="Move publication / queued date"
+                        title="Edit publish date & time (GMT)"
                         className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium border border-[#D6D3CB] rounded text-[#57544D] hover:text-[#1C1B18] hover:bg-[#FAF9F6] cursor-pointer"
                       >
                         <Calendar className="w-3 h-3" />
-                        <span>Date</span>
+                        <span>Schedule</span>
                       </button>
                       <button
                         type="button"
