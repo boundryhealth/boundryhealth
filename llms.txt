@@ -2,9 +2,9 @@
 
 > Boundry UK maps the UK life sciences landscape: tracking where biotech, pharma, and medtech are hiring and growing via a job cluster map and forecast. Operator & UK GDPR Data Controller: Boundry (United Kingdom), contact boundryhealth@gmail.com.
 
-Last synced: 23/12/2026, 06:05 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
+Last synced: 23/12/2026, 13:37 GMT (scheduled daily 06:00 GMT + CI/deploy runs)
 Total active UK life science vacancies in snapshot: 390
-Disclosed salary median (live sample n=84): £42,968
+Disclosed salary median (live sample n=84): £43,919
 
 ## Core Pages
 - [Cluster Map](https://boundry.space/cluster-map): Live UK life science job cluster map tracking where biotech, pharma, and medtech are hiring across 16 regional hubs.
@@ -29,7 +29,7 @@ Disclosed salary median (live sample n=84): £42,968
 - [Nottingham (12 roles)](https://boundry.space/clusters/nottingham)
 - [Birmingham (6 roles)](https://boundry.space/clusters/birmingham)
 - [Bristol & Bath (8 roles)](https://boundry.space/clusters/bristol)
-- [Leeds & Bradford (16 roles)](https://boundry.space/clusters/leeds)
+- [Leeds & Bradford (15 roles)](https://boundry.space/clusters/leeds)
 - [Bioinformatics & AI (57 roles)](https://boundry.space/roles/bioinformatics-ai)
 - [Bioprocess & CGT (15 roles)](https://boundry.space/roles/bioprocess-cgt)
 - [Clinical Trials & Ops (61 roles)](https://boundry.space/roles/clinical-trials-ops)
@@ -37,8 +37,8 @@ Disclosed salary median (live sample n=84): £42,968
 - [Med Chem & DMPK (120 roles)](https://boundry.space/roles/med-chem-dmpk)
 - [Medical Affairs & HEOR (6 roles)](https://boundry.space/roles/medical-affairs-heor)
 - [MedTech & Diagnostics (98 roles)](https://boundry.space/roles/medtech-diagnostics)
-- [Under £35,000 (22 roles)](https://boundry.space/salaries/entry-level-under-35k)
-- [£35,000 – £55,000 (47 roles)](https://boundry.space/salaries/mid-35k-to-55k)
+- [Under £35,000 (21 roles)](https://boundry.space/salaries/entry-level-under-35k)
+- [£35,000 – £55,000 (48 roles)](https://boundry.space/salaries/mid-35k-to-55k)
 - [£55,000+ (15 roles)](https://boundry.space/salaries/senior-55k-plus)
 
 ## Public Open Data Downloads

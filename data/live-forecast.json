@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T06:05:51.145Z",
+  "generatedAt": "2026-12-23T13:37:36.694Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -208,11 +208,11 @@
     {
       "roleFamily": "Clinical Trials & Ops",
       "gtP25": 46800,
-      "gtMedian": 62500,
-      "gtP75": 80100,
-      "regP25": 36100,
-      "regMedian": 45700,
-      "regP75": 59800,
+      "gtMedian": 61500,
+      "gtP75": 79100,
+      "regP25": 36600,
+      "regMedian": 47400,
+      "regP75": 63200,
       "yoyChangePct": 4.7
     },
     {
@@ -227,11 +227,11 @@
     },
     {
       "roleFamily": "MedTech & Diagnostics",
-      "gtP25": 44700,
-      "gtMedian": 56600,
-      "gtP75": 69700,
-      "regP25": 37800,
-      "regMedian": 46400,
+      "gtP25": 44600,
+      "gtMedian": 56800,
+      "gtP75": 70400,
+      "regP25": 38000,
+      "regMedian": 46300,
       "regP75": 55300,
       "yoyChangePct": 5.3
     },
@@ -386,7 +386,7 @@
     {
       "month": "2026-12",
       "totalVacancies": 390,
-      "medianDisclosedGbp": 42968,
+      "medianDisclosedGbp": 43919,
       "aiSharePct": 14.6,
       "cgtSharePct": 3.8,
       "regSharePct": 10,
