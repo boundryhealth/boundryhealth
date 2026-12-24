@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:06:28.245Z",
+  "generatedAt": "2026-12-24T13:43:08.997Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,7 +21,7 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 385,
+    "liveVacancyCount": 394,
     "liveDisclosedPayCount": 85
   },
   "hiringTrendSeries": [
@@ -73,11 +73,11 @@
     {
       "year": 2027,
       "isForecast": true,
-      "aiBioinformatics": 199,
+      "aiBioinformatics": 198,
       "cellGeneTherapy": 152,
       "regulatoryHeor": 144,
       "wetLabChem": 96,
-      "totalIndex": 148
+      "totalIndex": 147
     },
     {
       "year": 2028,
@@ -100,7 +100,7 @@
     {
       "year": 2032,
       "isForecast": true,
-      "aiBioinformatics": 316,
+      "aiBioinformatics": 315,
       "cellGeneTherapy": 219,
       "regulatoryHeor": 195,
       "wetLabChem": 106,
@@ -109,7 +109,7 @@
     {
       "year": 2035,
       "isForecast": true,
-      "aiBioinformatics": 417,
+      "aiBioinformatics": 415,
       "cellGeneTherapy": 273,
       "regulatoryHeor": 234,
       "wetLabChem": 112,
@@ -169,9 +169,9 @@
     {
       "quarter": "2026 Q4",
       "totalIndex": 120,
-      "biotechAiSharePct": 16,
+      "biotechAiSharePct": 15,
       "gradSharePct": 15,
-      "note": "Live monthly calibration (385 active UK roles): 16% AI/Bioinformatics, 15% Junior/Graduate."
+      "note": "Live monthly calibration (394 active UK roles): 15% AI/Bioinformatics, 15% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -228,11 +228,11 @@
     {
       "roleFamily": "MedTech & Diagnostics",
       "gtP25": 44700,
-      "gtMedian": 56500,
-      "gtP75": 69000,
-      "regP25": 37100,
-      "regMedian": 45500,
-      "regP75": 55900,
+      "gtMedian": 56600,
+      "gtP75": 69700,
+      "regP25": 37400,
+      "regMedian": 45900,
+      "regP75": 55700,
       "yoyChangePct": 5.3
     },
     {
@@ -249,8 +249,8 @@
   "subSectorForecasts": [
     {
       "subSector": "AI & Computational Drug Discovery",
-      "ukSharePct": 17.3,
-      "cagr2025_2035Pct": 15.2,
+      "ukSharePct": 17.1,
+      "cagr2025_2035Pct": 15.1,
       "meanDaysToFill": 40,
       "juniorSharePct": 9.2,
       "salaryTransparencyPct": 33,
@@ -272,24 +272,24 @@
       "ukSharePct": 21,
       "cagr2025_2035Pct": 8.2,
       "meanDaysToFill": 28,
-      "juniorSharePct": 12.8,
-      "salaryTransparencyPct": 32,
+      "juniorSharePct": 12.7,
+      "salaryTransparencyPct": 31,
       "capitalMomentum": "Steady",
       "driverNote": "Big Pharma oncology pipelines anchoring Cambridge, London, and Thames Valley clinical & CMC hiring."
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 22.1,
-      "cagr2025_2035Pct": 11.2,
-      "meanDaysToFill": 28,
-      "juniorSharePct": 8.8,
-      "salaryTransparencyPct": 34,
+      "ukSharePct": 22.7,
+      "cagr2025_2035Pct": 11.3,
+      "meanDaysToFill": 27,
+      "juniorSharePct": 8.4,
+      "salaryTransparencyPct": 31,
       "capitalMomentum": "Accelerating",
       "driverNote": "NHS Genomic Medicine Service expansion & MHRA AI Airlock driving IVDR/SaMD and bioinformatics demand."
     },
     {
       "subSector": "CRO / CDMO Contract Services",
-      "ukSharePct": 14.5,
+      "ukSharePct": 14.4,
       "cagr2025_2035Pct": 6.4,
       "meanDaysToFill": 31,
       "juniorSharePct": 16.8,
@@ -299,11 +299,11 @@
     },
     {
       "subSector": "Traditional Small-Molecule Wet Lab",
-      "ukSharePct": 14.7,
-      "cagr2025_2035Pct": 2.8,
+      "ukSharePct": 14.6,
+      "cagr2025_2035Pct": 2.7,
       "meanDaysToFill": 24,
-      "juniorSharePct": 24,
-      "salaryTransparencyPct": 35,
+      "juniorSharePct": 23.8,
+      "salaryTransparencyPct": 36,
       "capitalMomentum": "Consolidating",
       "driverNote": "Routine synthesis shifting toward automated CRO hubs while senior targeted-degrader/PROTAC chemists stay scarce."
     }
@@ -320,7 +320,7 @@
     {
       "skill": "MHRA / UKCA AI SaMD & Post-Brexit Dual Regulatory Strategy",
       "roleFamily": "Regulatory & QA",
-      "demandDelta2035Pct": 124,
+      "demandDelta2035Pct": 123,
       "direction": "Rising",
       "horizon": "2025–2028",
       "implication": "Regulatory specialists fluent in MHRA AI Airlock, Project Orbis, and Windsor Framework command 18–25% pay premiums."
@@ -352,7 +352,7 @@
     {
       "skill": "Manual Non-Automated Wet-Lab Synthesis (Non-Targeted)",
       "roleFamily": "Med Chem & DMPK",
-      "demandDelta2035Pct": -17,
+      "demandDelta2035Pct": -18,
       "direction": "Shifting",
       "horizon": "2028–2035",
       "implication": "Routine bench execution consolidates into automated CROs; human value concentrates in route design and complex modalities."
@@ -360,8 +360,8 @@
   ],
   "headlines": [
     {
-      "title": "AI & Computational Drug Discovery leads 10-year hiring growth (+15.2% CAGR)",
-      "summary": "Modelled demand climbs to index 417 by 2035, led by Generative Protein & Small-Molecule Diffusion (+182% signal)."
+      "title": "AI & Computational Drug Discovery leads 10-year hiring growth (+15.1% CAGR)",
+      "summary": "Modelled demand climbs to index 415 by 2035, led by Generative Protein & Small-Molecule Diffusion (+182% signal)."
     },
     {
       "title": "UK wage inflation anchors life science pay (ONS AWE +3.6%)",
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 22% pay transparency",
-      "summary": "Live snapshot tracks 385 active UK vacancies (15% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 394 active UK vacancies (15% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,12 +385,12 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 385,
+      "totalVacancies": 394,
       "medianDisclosedGbp": 43395,
-      "aiSharePct": 15.6,
+      "aiSharePct": 15.2,
       "cgtSharePct": 3.6,
-      "regSharePct": 9.4,
-      "wetLabSharePct": 30.4,
+      "regSharePct": 9.1,
+      "wetLabSharePct": 29.7,
       "onsAweYoYPct": 3.6
     }
   ]
