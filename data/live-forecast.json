@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T06:05:32.726Z",
+  "generatedAt": "2026-12-27T13:03:33.234Z",
   "generatedMonth": "2026-12",
   "nextScheduledUpdateAt": "2027-01-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -21,8 +21,8 @@
       "aiBioinformatics": 1825,
       "wetLabChem": 8012
     },
-    "liveVacancyCount": 417,
-    "liveDisclosedPayCount": 84
+    "liveVacancyCount": 416,
+    "liveDisclosedPayCount": 83
   },
   "hiringTrendSeries": [
     {
@@ -169,16 +169,16 @@
     {
       "quarter": "2026 Q4",
       "totalIndex": 120,
-      "biotechAiSharePct": 19,
+      "biotechAiSharePct": 18,
       "gradSharePct": 15,
-      "note": "Live monthly calibration (417 active UK roles): 19% AI/Bioinformatics, 15% Junior/Graduate."
+      "note": "Live monthly calibration (416 active UK roles): 18% AI/Bioinformatics, 15% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
     {
       "roleFamily": "Bioinformatics & AI",
-      "gtP25": 55100,
-      "gtMedian": 70200,
+      "gtP25": 55000,
+      "gtMedian": 70800,
       "gtP75": 91900,
       "regP25": 43000,
       "regMedian": 52100,
@@ -207,9 +207,9 @@
     },
     {
       "roleFamily": "Clinical Trials & Ops",
-      "gtP25": 46800,
+      "gtP25": 47000,
       "gtMedian": 61500,
-      "gtP75": 80000,
+      "gtP75": 81000,
       "regP25": 39000,
       "regMedian": 50100,
       "regP75": 65800,
@@ -227,12 +227,12 @@
     },
     {
       "roleFamily": "MedTech & Diagnostics",
-      "gtP25": 44600,
-      "gtMedian": 56800,
-      "gtP75": 70100,
-      "regP25": 38200,
+      "gtP25": 44700,
+      "gtMedian": 56600,
+      "gtP75": 69700,
+      "regP25": 38100,
       "regMedian": 46500,
-      "regP75": 56500,
+      "regP75": 55700,
       "yoyChangePct": 5.3
     },
     {
@@ -249,11 +249,11 @@
   "subSectorForecasts": [
     {
       "subSector": "AI & Computational Drug Discovery",
-      "ukSharePct": 18.5,
+      "ukSharePct": 18.4,
       "cagr2025_2035Pct": 15.4,
       "meanDaysToFill": 39,
-      "juniorSharePct": 9.5,
-      "salaryTransparencyPct": 28,
+      "juniorSharePct": 9.6,
+      "salaryTransparencyPct": 27,
       "capitalMomentum": "Accelerating",
       "driverNote": "King’s Cross & Cambridge ML labs competing with frontier tech for PyTorch/structural biology talent."
     },
@@ -269,20 +269,20 @@
     },
     {
       "subSector": "Biologics, ADCs & Immunotherapy",
-      "ukSharePct": 21.6,
+      "ukSharePct": 21.5,
       "cagr2025_2035Pct": 8.3,
       "meanDaysToFill": 28,
-      "juniorSharePct": 18.6,
+      "juniorSharePct": 18.8,
       "salaryTransparencyPct": 29,
       "capitalMomentum": "Steady",
       "driverNote": "Big Pharma oncology pipelines anchoring Cambridge, London, and Thames Valley clinical & CMC hiring."
     },
     {
       "subSector": "Genomic Diagnostics & AI MedTech",
-      "ukSharePct": 22,
+      "ukSharePct": 22.1,
       "cagr2025_2035Pct": 11.2,
       "meanDaysToFill": 27,
-      "juniorSharePct": 9.8,
+      "juniorSharePct": 9.7,
       "salaryTransparencyPct": 31,
       "capitalMomentum": "Accelerating",
       "driverNote": "NHS Genomic Medicine Service expansion & MHRA AI Airlock driving IVDR/SaMD and bioinformatics demand."
@@ -369,7 +369,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 23% pay transparency",
-      "summary": "Live snapshot tracks 417 active UK vacancies (15% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 416 active UK vacancies (15% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -385,9 +385,9 @@
     },
     {
       "month": "2026-12",
-      "totalVacancies": 417,
-      "medianDisclosedGbp": 44019,
-      "aiSharePct": 18.5,
+      "totalVacancies": 416,
+      "medianDisclosedGbp": 44000,
+      "aiSharePct": 18.3,
       "cgtSharePct": 3.1,
       "regSharePct": 9.1,
       "wetLabSharePct": 27.6,
