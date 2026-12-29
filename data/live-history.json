@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T06:05:33.544Z",
+  "generatedAt": "2026-12-29T14:55:39.387Z",
   "retentionDays": 365,
   "days": [
     {
@@ -18897,9 +18897,9 @@
     },
     {
       "date": "2026-12-29",
-      "totalRoles": 389,
-      "entryRoles": 56,
-      "disclosedPayCount": 78,
+      "totalRoles": 387,
+      "entryRoles": 57,
+      "disclosedPayCount": 77,
       "medianSalaryGbp": 44038,
       "cells": [
         {
@@ -18910,7 +18910,7 @@
           "entryRoles": 2,
           "disclosedPayCount": 8,
           "medianSalaryGbp": 44038,
-          "meanDaysOpen": 26.6
+          "meanDaysOpen": 27.3
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -18920,27 +18920,17 @@
           "entryRoles": 5,
           "disclosedPayCount": 3,
           "medianSalaryGbp": 42000,
-          "meanDaysOpen": 31.7
+          "meanDaysOpen": 32
         },
         {
           "roleFamily": "Bioinformatics & AI",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 25,
-          "entryRoles": 0,
-          "disclosedPayCount": 5,
-          "medianSalaryGbp": 51430,
-          "meanDaysOpen": 42.9
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "unspecified",
-          "clusterName": "Unspecified UK / Remote",
-          "openRoles": 20,
-          "entryRoles": 3,
+          "openRoles": 26,
+          "entryRoles": 1,
           "disclosedPayCount": 6,
-          "medianSalaryGbp": 61085,
-          "meanDaysOpen": 19.9
+          "medianSalaryGbp": 51430,
+          "meanDaysOpen": 41.3
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -18950,7 +18940,17 @@
           "entryRoles": 4,
           "disclosedPayCount": 7,
           "medianSalaryGbp": 33000,
-          "meanDaysOpen": 20
+          "meanDaysOpen": 20.6
+        },
+        {
+          "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "unspecified",
+          "clusterName": "Unspecified UK / Remote",
+          "openRoles": 19,
+          "entryRoles": 3,
+          "disclosedPayCount": 5,
+          "medianSalaryGbp": 52407,
+          "meanDaysOpen": 20.2
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -18960,7 +18960,7 @@
           "entryRoles": 3,
           "disclosedPayCount": 5,
           "medianSalaryGbp": 40800,
-          "meanDaysOpen": 58.7
+          "meanDaysOpen": 58.8
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -18970,17 +18970,17 @@
           "entryRoles": 0,
           "disclosedPayCount": 6,
           "medianSalaryGbp": 52407,
-          "meanDaysOpen": 21.3
+          "meanDaysOpen": 21.6
         },
         {
           "roleFamily": "Clinical Trials & Ops",
           "clusterId": "london",
           "clusterName": "London",
-          "openRoles": 15,
+          "openRoles": 14,
           "entryRoles": 3,
-          "disclosedPayCount": 4,
-          "medianSalaryGbp": 44038,
-          "meanDaysOpen": 11.1
+          "disclosedPayCount": 3,
+          "medianSalaryGbp": 42670,
+          "meanDaysOpen": 11.2
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -18990,7 +18990,7 @@
           "entryRoles": 3,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 36.3
+          "meanDaysOpen": 36.6
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19000,7 +19000,7 @@
           "entryRoles": 3,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 36500,
-          "meanDaysOpen": 39.7
+          "meanDaysOpen": 40.3
         },
         {
           "roleFamily": "Regulatory & QA",
@@ -19010,7 +19010,7 @@
           "entryRoles": 3,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 34.4
+          "meanDaysOpen": 34.6
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19020,7 +19020,7 @@
           "entryRoles": 2,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 44439,
-          "meanDaysOpen": 13.4
+          "meanDaysOpen": 13.7
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19030,7 +19030,17 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 80000,
-          "meanDaysOpen": 37.8
+          "meanDaysOpen": 38.8
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "manchester",
+          "clusterName": "Manchester",
+          "openRoles": 9,
+          "entryRoles": 0,
+          "disclosedPayCount": 4,
+          "medianSalaryGbp": 44040,
+          "meanDaysOpen": 8.1
         },
         {
           "roleFamily": "Regulatory & QA",
@@ -19040,7 +19050,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 86400,
-          "meanDaysOpen": 20.4
+          "meanDaysOpen": 20.7
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -19050,17 +19060,7 @@
           "entryRoles": 2,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 55355,
-          "meanDaysOpen": 37.8
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "manchester",
-          "clusterName": "Manchester",
-          "openRoles": 8,
-          "entryRoles": 0,
-          "disclosedPayCount": 3,
-          "medianSalaryGbp": 44040,
-          "meanDaysOpen": 8.4
+          "meanDaysOpen": 38.4
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19080,7 +19080,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 16.4
+          "meanDaysOpen": 16.6
         },
         {
           "roleFamily": "Regulatory & QA",
@@ -19090,7 +19090,7 @@
           "entryRoles": 2,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 32500,
-          "meanDaysOpen": 8.4
+          "meanDaysOpen": 8.6
         },
         {
           "roleFamily": "Bioprocess & CGT",
@@ -19100,7 +19100,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 24.8
+          "meanDaysOpen": 25
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19110,7 +19110,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 60000,
-          "meanDaysOpen": 23.8
+          "meanDaysOpen": 24.2
         },
         {
           "roleFamily": "Medical Affairs & HEOR",
@@ -19130,7 +19130,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 52951,
-          "meanDaysOpen": 39.7
+          "meanDaysOpen": 40
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -19150,7 +19150,7 @@
           "entryRoles": 2,
           "disclosedPayCount": 3,
           "medianSalaryGbp": 36500,
-          "meanDaysOpen": 31.2
+          "meanDaysOpen": 31.6
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19160,7 +19160,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 36.2
+          "meanDaysOpen": 37.2
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -19170,7 +19170,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 2,
           "medianSalaryGbp": 61139,
-          "meanDaysOpen": 18.3
+          "meanDaysOpen": 18.5
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -19179,18 +19179,8 @@
           "openRoles": 4,
           "entryRoles": 1,
           "disclosedPayCount": 1,
-          "medianSalaryGbp": 61139,
-          "meanDaysOpen": 35.8
-        },
-        {
-          "roleFamily": "MedTech & Diagnostics",
-          "clusterId": "bristol",
-          "clusterName": "Bristol & Bath",
-          "openRoles": 4,
-          "entryRoles": 0,
-          "disclosedPayCount": 1,
-          "medianSalaryGbp": 35558,
-          "meanDaysOpen": 32
+          "medianSalaryGbp": 52951,
+          "meanDaysOpen": 34.5
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19200,7 +19190,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 31.8
+          "meanDaysOpen": 32.3
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -19240,7 +19230,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 19
+          "meanDaysOpen": 19.3
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19250,7 +19240,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 44040,
-          "meanDaysOpen": 18.7
+          "meanDaysOpen": 19
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19260,7 +19250,17 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 12
+          "meanDaysOpen": 12.7
+        },
+        {
+          "roleFamily": "MedTech & Diagnostics",
+          "clusterId": "bristol",
+          "clusterName": "Bristol & Bath",
+          "openRoles": 3,
+          "entryRoles": 0,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 40.7
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19270,7 +19270,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 20
+          "meanDaysOpen": 21
         },
         {
           "roleFamily": "Bioprocess & CGT",
@@ -19284,23 +19284,13 @@
         },
         {
           "roleFamily": "Clinical Trials & Ops",
-          "clusterId": "nottingham",
-          "clusterName": "Nottingham",
-          "openRoles": 2,
-          "entryRoles": 1,
-          "disclosedPayCount": 0,
-          "medianSalaryGbp": null,
-          "meanDaysOpen": 47
-        },
-        {
-          "roleFamily": "Clinical Trials & Ops",
           "clusterId": "stevenage",
           "clusterName": "Stevenage",
           "openRoles": 2,
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 35558,
-          "meanDaysOpen": 20.5
+          "meanDaysOpen": 21
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -19310,7 +19300,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 20.5
+          "meanDaysOpen": 21
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19330,7 +19320,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 25272,
-          "meanDaysOpen": 36.5
+          "meanDaysOpen": 37
         },
         {
           "roleFamily": "Med Chem & DMPK",
@@ -19340,7 +19330,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 27.5
+          "meanDaysOpen": 28
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19350,7 +19340,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 52951,
-          "meanDaysOpen": 8
+          "meanDaysOpen": 8.5
         },
         {
           "roleFamily": "MedTech & Diagnostics",
@@ -19370,7 +19360,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 1,
           "medianSalaryGbp": 111000,
-          "meanDaysOpen": 21
+          "meanDaysOpen": 21.5
         },
         {
           "roleFamily": "Bioinformatics & AI",
@@ -19454,6 +19444,16 @@
         },
         {
           "roleFamily": "Clinical Trials & Ops",
+          "clusterId": "nottingham",
+          "clusterName": "Nottingham",
+          "openRoles": 1,
+          "entryRoles": 1,
+          "disclosedPayCount": 0,
+          "medianSalaryGbp": null,
+          "meanDaysOpen": 27
+        },
+        {
+          "roleFamily": "Clinical Trials & Ops",
           "clusterId": "alderley",
           "clusterName": "Alderley Park & Cheshire",
           "openRoles": 1,
@@ -19470,7 +19470,7 @@
           "entryRoles": 1,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 50
+          "meanDaysOpen": 51
         },
         {
           "roleFamily": "Clinical Trials & Ops",
@@ -19520,7 +19520,7 @@
           "entryRoles": 0,
           "disclosedPayCount": 0,
           "medianSalaryGbp": null,
-          "meanDaysOpen": 35
+          "meanDaysOpen": 36
         },
         {
           "roleFamily": "Regulatory & QA",

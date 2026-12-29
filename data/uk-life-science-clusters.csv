@@ -1,18 +1,18 @@
 Cluster ID,Cluster Name,Region,Vacancy Count,Disclosed Salaries (n),Median Disclosed GBP,Anchor Employers
 cambridge,Cambridge,East of England,15,4,43375,AstraZeneca; Wellcome Sanger Institute; Illumina; Abcam; Bicycle Therapeutics
-london,London,Greater London,107,18,49143,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
+london,London,Greater London,107,18,46250,GSK HQ; Isomorphic Labs; Francis Crick Institute; BenevolentAI; MSD UK
 oxford,Oxford,South East,23,2,39220,Oxford Nanopore; OMass Therapeutics; Immunocore; Evox Therapeutics; Adaptimmune
 stevenage,Stevenage,East of England,13,2,73279,GSK R&D; Autolus Therapeutics; Quell Therapeutics; CGT Catapult
 alderley,Alderley Park & Cheshire,North West,7,3,36500,AstraZeneca Macclesfield; Sygnature Discovery; Infex Therapeutics; Peakdale Molecular
 edinburgh,Edinburgh,Scotland,10,0,,RoslinCT; Resolution Therapeutics; Charles River; MiNA Therapeutics
-manchester,Manchester,North West,29,7,44040,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
+manchester,Manchester,North West,30,8,48496,QIAGEN; Yourgene Health; APIS Assay; Christie Clinical Trials
 reading,Reading & Thames Valley,South East,33,2,34500,UCB Pharma; Bayer UK; Johnson & Johnson; AbbVie UK
 dundee,Dundee,Scotland,0,0,,Recursion / Exscientia UK; Ubiquigent; Concept Life Sciences; Cellexus
-nottingham,Nottingham,East Midlands,10,0,,Sygnature Discovery; Quotient Sciences; Source BioScience
+nottingham,Nottingham,East Midlands,9,0,,Sygnature Discovery; Quotient Sciences; Source BioScience
 birmingham,Birmingham,West Midlands,6,4,48108,The Binding Site (Thermo Fisher); Linear Diagnostics; Nonacus
-bristol,Bristol & Bath,South West,9,4,52589,Carbometrics; Rosa Biotech; Imophoron; CytoSeek
+bristol,Bristol & Bath,South West,8,3,61139,Carbometrics; Rosa Biotech; Imophoron; CytoSeek
 glasgow,Glasgow,Scotland,3,0,,Thermo Fisher Inchinnan; BioClavis; Precision Medicine Scotland
 leeds,Leeds & Bradford,Yorkshire,13,3,52951,DePuy Synthes (J&J); Tissue Regenix; LabCorp Leeds
 belfast,Belfast & Craigavon,Northern Ireland,1,0,,Almac Group; Randox Laboratories; Fusion Antibodies
 cardiff,Cardiff,Wales,2,2,36094,CatSci; Simbec-Orion; PCI Pharma Services
-unspecified,Unspecified UK / Remote,UK-wide,108,27,41832,National / Remote
+unspecified,Unspecified UK / Remote,UK-wide,107,26,41316,National / Remote
