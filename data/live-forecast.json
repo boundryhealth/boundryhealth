@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T06:05:27.140Z",
+  "generatedAt": "2027-01-02T13:32:08.865Z",
   "generatedMonth": "2027-01",
   "nextScheduledUpdateAt": "2027-02-01T06:00:00.000Z",
   "cadence": "monthly",
@@ -8,7 +8,7 @@
     "onsAwePeriod": "2026 OCT",
     "europePmcTopicsEvaluated": 6,
     "europePmcGrowthPctBySkill": {
-      "Generative Protein & Small-Molecule Diffusion": 14.2,
+      "Generative Protein & Small-Molecule Diffusion": 14.6,
       "MHRA / UKCA AI SaMD": -29.5,
       "Closed-System GMP Viral Vector": -39.9,
       "NHS Real-World Evidence": -22.2,
@@ -16,8 +16,8 @@
       "Manual Non-Automated Wet-Lab Synthesis": -45
     },
     "ukriActiveProjects": {},
-    "liveVacancyCount": 360,
-    "liveDisclosedPayCount": 71
+    "liveVacancyCount": 361,
+    "liveDisclosedPayCount": 72
   },
   "hiringTrendSeries": [
     {
@@ -88,7 +88,7 @@
       "isForecast": true,
       "aiBioinformatics": 259,
       "cellGeneTherapy": 189,
-      "regulatoryHeor": 172,
+      "regulatoryHeor": 173,
       "wetLabChem": 101,
       "totalIndex": 180
     },
@@ -97,18 +97,18 @@
       "isForecast": true,
       "aiBioinformatics": 310,
       "cellGeneTherapy": 218,
-      "regulatoryHeor": 194,
+      "regulatoryHeor": 195,
       "wetLabChem": 105,
-      "totalIndex": 206
+      "totalIndex": 207
     },
     {
       "year": 2035,
       "isForecast": true,
       "aiBioinformatics": 407,
       "cellGeneTherapy": 271,
-      "regulatoryHeor": 231,
+      "regulatoryHeor": 233,
       "wetLabChem": 111,
-      "totalIndex": 254
+      "totalIndex": 255
     }
   ],
   "quarterlyBreakdown": [
@@ -166,7 +166,7 @@
       "totalIndex": 120,
       "biotechAiSharePct": 17,
       "gradSharePct": 13,
-      "note": "Live monthly calibration (360 active UK roles): 17% AI/Bioinformatics, 13% Junior/Graduate."
+      "note": "Live monthly calibration (361 active UK roles): 17% AI/Bioinformatics, 13% Junior/Graduate."
     }
   ],
   "salaryBenchmarks": [
@@ -202,12 +202,12 @@
     },
     {
       "roleFamily": "Clinical Trials & Ops",
-      "gtP25": 47900,
-      "gtMedian": 62000,
-      "gtP75": 80500,
-      "regP25": 40000,
-      "regMedian": 51500,
-      "regP75": 65600,
+      "gtP25": 48000,
+      "gtMedian": 62700,
+      "gtP75": 81700,
+      "regP25": 39600,
+      "regMedian": 51400,
+      "regP75": 65000,
       "yoyChangePct": 4.4
     },
     {
@@ -264,11 +264,11 @@
     },
     {
       "subSector": "Biologics, ADCs & Immunotherapy",
-      "ukSharePct": 20.3,
-      "cagr2025_2035Pct": 8,
+      "ukSharePct": 20.4,
+      "cagr2025_2035Pct": 8.1,
       "meanDaysToFill": 30,
-      "juniorSharePct": 15.7,
-      "salaryTransparencyPct": 35,
+      "juniorSharePct": 15.5,
+      "salaryTransparencyPct": 36,
       "capitalMomentum": "Steady",
       "driverNote": "Big Pharma oncology pipelines anchoring Cambridge, London, and Thames Valley clinical & CMC hiring."
     },
@@ -286,7 +286,7 @@
       "subSector": "CRO / CDMO Contract Services",
       "ukSharePct": 14.4,
       "cagr2025_2035Pct": 6.4,
-      "meanDaysToFill": 33,
+      "meanDaysToFill": 34,
       "juniorSharePct": 16.6,
       "salaryTransparencyPct": 24,
       "capitalMomentum": "Steady",
@@ -364,7 +364,7 @@
     },
     {
       "title": "CRO/CDMO & regional science parks hold 24% pay transparency",
-      "summary": "Live snapshot tracks 360 active UK vacancies (13% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
+      "summary": "Live snapshot tracks 361 active UK vacancies (13% entry-level), balancing Golden Triangle concentration with regional manufacturing scale-up."
     }
   ],
   "monthlyHistory": [
@@ -390,12 +390,12 @@
     },
     {
       "month": "2027-01",
-      "totalVacancies": 360,
+      "totalVacancies": 361,
       "medianDisclosedGbp": 44038,
       "aiSharePct": 17.2,
-      "cgtSharePct": 3.1,
-      "regSharePct": 6.7,
-      "wetLabSharePct": 26.4,
+      "cgtSharePct": 3,
+      "regSharePct": 6.6,
+      "wetLabSharePct": 26.3,
       "onsAweYoYPct": 3.3
     }
   ]
